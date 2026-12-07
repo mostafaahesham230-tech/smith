@@ -433,7 +433,6 @@
     var t = cartTotals(st);
     var rows = cart.lines.map(function (l, i) {
       var line = h('div', { class: 'cu-line', 'data-d': REDUCE ? null : String(Math.min(i + 1, 6)) }, [
-        h('button', { type: 'button', class: 'cu-line__del', 'aria-label': T('delete') + ' ' + S.nm(l), onclick: function () { bump(l, -l.q); } }, ['✕']),
         h('div', { class: 'cu-line__in' }, [
           h('div', { class: 'cu-line__b' }, [
             h('div', { class: 'cu-line__n', text: S.nm(l) }),
@@ -441,10 +440,13 @@
           ]),
           h('div', { class: 'cu-line__meta' }, [
             h('div', { class: 'cu-line__p' }, [S.moneyEl((l.price + (l.opts || []).reduce(function (a, o) { return a + o.price; }, 0)) * l.q)]),
-            h('div', { class: 'cu-step' }, [
-              h('button', { type: 'button', 'aria-label': '-', onclick: function () { bump(l, -1); } }, ['−']),
-              h('b', { text: String(l.q) }),
-              h('button', { type: 'button', 'aria-label': '+', onclick: function () { bump(l, 1); } }, ['+'])
+            h('div', { class: 'cu-line__act' }, [
+              h('div', { class: 'cu-step' }, [
+                h('button', { type: 'button', 'aria-label': '-', onclick: function () { bump(l, -1); } }, ['−']),
+                h('b', { text: String(l.q) }),
+                h('button', { type: 'button', 'aria-label': '+', onclick: function () { bump(l, 1); } }, ['+'])
+              ]),
+              h('button', { type: 'button', class: 'cu-line__del', 'aria-label': T('delete') + ' ' + S.nm(l), onclick: function () { bump(l, -l.q); } }, ['✕'])
             ])
           ])
         ])
@@ -611,7 +613,10 @@
         ]),
         h('div', { class: 'cu-foot__row' }, [
           h('a', { class: 'cu-foot__v', href: 'tel:+201092215373', text: '01092215373' }),
-          h('a', { class: 'cu-foot__v', href: 'https://www.instagram.com/the_smith_cafe/', target: '_blank', rel: 'noopener noreferrer', text: T('ft_social') })
+          h('a', { class: 'cu-foot__v', href: 'https://www.instagram.com/the_smith_cafe/', target: '_blank', rel: 'noopener noreferrer' }, [
+            h('span', { class: 'cu-foot__badge', text: 'Instagram' }),
+            h('span', { text: 'the_smith_cafe' })
+          ])
         ])
       ])
     );
