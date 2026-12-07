@@ -22,7 +22,7 @@ jobs:
       - name: JavaScript syntax
         run: |
           set -e
-          for f in *.js; do node --check "$f"; echo "ok $f"; done
+          for f in docs/*.js; do node --check "$f"; echo "ok $f"; done
 
       - name: Site checks (CSP, links, i18n, data, wording)
         run: node tools/check.mjs
@@ -30,7 +30,7 @@ jobs:
       - name: Serve and fetch every entry point
         run: |
           set -e
-          python3 -m http.server 8080 >/dev/null 2>&1 &
+          python3 -m http.server 8080 --directory docs >/dev/null 2>&1 &
           sleep 1
           for p in index.html app.html kitchen.html admin.html \
                    i18n.js data.js store.js app.js kitchen.js admin.js landing.js qr.js \

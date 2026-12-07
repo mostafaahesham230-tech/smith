@@ -16,7 +16,8 @@ STYLE = re.compile(r'style\s*=\s*["\'][^"\']*url\(\s*["\']?https?://', re.I)
 CSSURL = re.compile(r'(?:url\(\s*["\']?|@import\s+(?:url\(\s*["\']?)?)https?://', re.I)
 
 bad = []
-for p in sorted(pathlib.Path('.').rglob('*')):
+site = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'docs')
+for p in sorted(site.rglob('*')):
     if p.suffix.lower() not in ('.html', '.css') or '.git' in p.parts:
         continue
     text = p.read_text(encoding='utf-8', errors='replace')

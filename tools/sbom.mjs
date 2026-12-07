@@ -7,9 +7,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const out = process.argv[2] || 'sbom.files.cyclonedx.json';
-const skipDirs = new Set(['.git', 'node_modules', 'tools', '.github']);
+const skipDirs = new Set(['.git', 'node_modules']);
 const skipFiles = new Set([out, 'sbom.files.cyclonedx.json', 'sbom.dependencies.cyclonedx.json']);
 const media = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',

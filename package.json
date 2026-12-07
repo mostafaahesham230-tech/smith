@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "check": "node tools/check.mjs",
-    "syntax": "for f in *.js; do node --check \"$f\"; done",
-    "serve": "python3 -m http.server 8080",
+    "syntax": "for f in docs/*.js; do node --check \"$f\"; done",
+    "serve": "python3 -m http.server 8080 --directory docs",
     "test": "npm run syntax && npm run check"
   },
   "license": "UNLICENSED"

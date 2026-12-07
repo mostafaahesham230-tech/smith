@@ -4,7 +4,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', process.argv[2] || 'docs');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const pages = ['index.html', 'app.html', 'kitchen.html', 'admin.html'];
 

@@ -46,7 +46,7 @@ jobs:
           node -e "const s=JSON.parse(require('fs').readFileSync('sbom.files.cyclonedx.json','utf8'));const n=(s.components||[]).length;console.log('cyclonedx '+s.specVersion+', components: '+n);if(s.bomFormat!=='CycloneDX'||n<50)process.exit(1)"
       - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
-          path: .
+          path: docs
           format: cyclonedx-json
           artifact-name: sbom.dependencies.cyclonedx.json
           output-file: sbom.dependencies.cyclonedx.json
