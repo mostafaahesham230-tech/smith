@@ -684,7 +684,10 @@
   /* the strip sits under the place: name, address, hours, who is in, and the way out */
   function paintHeader() {
     var meta = document.getElementById('placeMeta');
-    if (meta) meta.textContent = T('ft_addr') + ' · ' + T('ft_hours');
+    if (meta) S.mount(meta, [
+      h('span', { class: 'ad-place__line', text: T('ft_addr') }),
+      h('span', { class: 'ad-place__line', text: T('ft_hours') })
+    ]);
     var act = document.getElementById('adAct');
     if (!act) return;
     var stf = S.apiSupa() && S.staff();
