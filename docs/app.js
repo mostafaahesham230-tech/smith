@@ -1055,7 +1055,8 @@
   }
 
   /* ---------- render ---------- */
-  /* the ordering app still carries the place: address, hours, phone, social */
+  /* the ordering app still carries the place: address, phones, social. No hours:
+     the cafe publishes none, so the site states none. */
   function paintFoot() {
     var f = document.getElementById('foot');
     if (!f) return;
@@ -1066,10 +1067,7 @@
           h('span', { class: 'cu-foot__v', text: T('ft_addr') })
         ]),
         h('div', { class: 'cu-foot__row' }, [
-          h('b', { class: 'cu-foot__k', text: T('lg_hours') }),
-          h('span', { class: 'cu-foot__v', text: T('ft_hours') })
-        ]),
-        h('div', { class: 'cu-foot__row' }, [
+          h('a', { class: 'cu-foot__v', href: 'tel:+201005083950', text: '01005083950' }),
           h('a', { class: 'cu-foot__v', href: 'tel:+201092215373', text: '01092215373' }),
           h('a', { class: 'cu-foot__v', href: 'https://www.instagram.com/the_smith_cafe/', target: '_blank', rel: 'noopener noreferrer' }, [
             h('span', { class: 'cu-foot__badge', text: 'Instagram' }),

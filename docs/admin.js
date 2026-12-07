@@ -850,12 +850,11 @@
     }).catch(function () { roleChecked = false; });
   }
 
-  /* the strip sits under the place: name, address, hours, who is in, and the way out */
+  /* the strip sits under the place: name, address, who is in, and the way out */
   function paintHeader() {
     var meta = document.getElementById('placeMeta');
     if (meta) S.mount(meta, [
-      h('span', { class: 'ad-place__line', text: T('ft_addr') }),
-      h('span', { class: 'ad-place__line', text: T('ft_hours') })
+      h('span', { class: 'ad-place__line', text: T('ft_addr') })
     ]);
     var act = document.getElementById('adAct');
     if (!act) return;
