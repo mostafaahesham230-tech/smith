@@ -21,7 +21,7 @@
   --ctl-h:48px; --ctl-h-sm:40px; --ctl-h-lg:56px; --ctl-r:999px;
   --ctl-lift:0 2px 0 rgba(0,0,0,.45);
   --ctl-lift-hover:0 8px 18px rgba(0,0,0,.40);
-  --head:'Aref Ruqaa','Times New Roman',serif; --body:'Almarai',system-ui,sans-serif;
+  --head:'Playfair Display','Almarai',serif; --body:'Almarai',system-ui,sans-serif;
   --lat:'Playfair Display','Amiri',serif;
 }
 [data-theme="light"]{
