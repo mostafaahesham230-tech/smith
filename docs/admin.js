@@ -322,7 +322,6 @@
     p.then(function () { optsReload(); })
       .catch(function (e) { optsSay(e); });
   }
-  function optLine(kids) { return h('div', { class: 'ad-optline' }, kids); }
   function grpSummary(g) {
     var bits = [g.req ? T('ad_opts_required') : T('cu_opt')];
     bits.push(T('ad_opts_min') + ' ' + g.min);
