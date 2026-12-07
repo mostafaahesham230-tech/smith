@@ -209,6 +209,7 @@
       cu_order_again: 'Order something else', cu_view_kitchen: 'See the kitchen screen',
       cu_track: 'Order tracking', cu_order_word: 'Order',
       cu_opened: 'Opened {t}', cu_your_order: 'Your order', cu_service_and_tax: 'Service and VAT',
+      cu_loading_t: 'Loading your order…', cu_loading_s: 'One moment.',
       cu_not_found_t: 'We can\u2019t find that order',
       cu_not_found_s: 'The link may be old, or the order was cleared on this device.',
       cu_canceled: 'This order was cancelled. Ask a waiter if you need anything.',
