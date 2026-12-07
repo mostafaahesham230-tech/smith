@@ -288,10 +288,12 @@
           price: Number(o.price_delta != null ? o.price_delta : (o.price || 0)) || 0
         };
       });
-      var mx = g.max == null ? choices.length : Number(g.max);
       return {
         id: g.group_id || g.id, ar: g.name_ar || g.ar || '', en: g.name_en || g.en || '',
-        req: !!g.required, min: Number(g.min || 0), max: mx || choices.length,
+        req: !!g.required, min: Number(g.min || 0),
+        /* the server's cap, or nothing: an uncapped group is not given a number
+           the menu never printed */
+        max: (g.max == null || g.max === '') ? null : Number(g.max),
         choices: choices
       };
     });
@@ -467,7 +469,13 @@
   /* a group can be required or optional, and can ask for a range of picks:
      one size, exactly two sides, or up to three extras */
   function optMin(g) { return g.req ? Math.max(1, Number(g.min || 1)) : Number(g.min || 0); }
-  function optMax(g) { return Number(g.max || (g.req ? 1 : (g.choices || []).length || 9)); }
+  /* how many picks the UI allows: the printed cap, or for a required group the
+     minimum. An optional group with no cap allows any number of picks. */
+  function optMax(g) {
+    if (g.max != null) return Number(g.max);
+    if (g.req) return Math.max(1, Number(g.min || 1));
+    return (g.choices || []).length || 9;
+  }
   function optOk(g) { return (ui.opts[g.id] || []).length >= optMin(g); }
   function optBadge(g) {
     var mn = optMin(g), mx = optMax(g);
@@ -475,11 +483,10 @@
     if (g.req && mn === mx) return T('cu_pick_exact', { n: mn });
     if (g.req && mx > mn) return T('cu_pick_range', { min: mn, max: mx });
     if (g.req) return T('cu_req');
-    /* an optional group with no printed cap is just optional: the server says
-       max null, so the site does not invent a number */
-    if (g.max == null) return T('cu_opt');
-    if (mx > 1) return T('cu_choose_up_to', { n: mx });
-    return T('cu_opt');
+    /* an optional group with no printed cap is just optional: no number is shown
+       because the menu prints none */
+    if (g.max == null || mx <= 1) return T('cu_opt');
+    return T('cu_choose_up_to', { n: mx });
   }
   /* a required group that is not answered stops the add and says which one */
   function sheetAdd(it) {
