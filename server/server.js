@@ -15,6 +15,9 @@ const PORT = process.env.PORT || 8787;
 const ORIGIN = process.env.ALLOW_ORIGIN || '*';
 const STAFF_KEY = process.env.STAFF_KEY || '';
 const FILE = process.env.DATA_FILE || path.join(__dirname, 'reservations.json');
+/* optional: serve the site pointed at Supabase instead of the local file store */
+const SUPA_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPA_KEY = String(process.env.SUPABASE_ANON_KEY || '');
 const STATUSES = ['new', 'confirmed', 'canceled'];
 
 function load() {
@@ -71,11 +74,16 @@ function serveStatic(req, res, pathname) {
     let body = buf;
     const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-store' : 'public, max-age=300' };
     if (ext === '.html') {
-      body = Buffer.from(String(buf).replace("connect-src 'none'", "connect-src 'self'"), 'utf8');
-      headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self'";
+      var conn = "'self'" + (SUPA_URL ? " " + SUPA_URL : '');
+      body = Buffer.from(String(buf).replace("connect-src 'none'", "connect-src " + conn), 'utf8');
+      headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src " + conn;
     }
     if (path.basename(file) === 'config.js') {
-      body = Buffer.from("window.SMITH_API = '/api';\n", 'utf8');
+      body = Buffer.from(
+        SUPA_URL && SUPA_KEY
+          ? "window.SMITH_SUPA = " + JSON.stringify({ url: SUPA_URL, key: SUPA_KEY }) + ";\nwindow.SMITH_API = '';\n"
+          : "window.SMITH_SUPA = { url: '', key: '' };\nwindow.SMITH_API = '/api';\n",
+        'utf8');
     }
     res.writeHead(200, headers);
     res.end(body);

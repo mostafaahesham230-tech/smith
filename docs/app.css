@@ -865,3 +865,7 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 /* the no-photo badge: a quiet mark, never an accent letter in a frame */
 .cu-item .cu-item__ph--type,.cu-item__ph.cu-item__ph--type{color:var(--ink-2);border:0;box-shadow:none;background:var(--bg-2);font-family:var(--body);font-size:16px;font-weight:600}
 .cu-item .cu-item__ph--type::after{display:none}
+
+.ad-sign{display:grid;gap:14px;margin-top:14px}
+.ad-err{margin:0;font-size:14px;color:var(--red-text);font-weight:600}
+.ad-staff{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
