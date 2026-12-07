@@ -501,3 +501,43 @@ body{background:var(--bg);color:var(--ink)}
 .sm-next__t{color:var(--amber)}
 .sm-next .sm-btn--cream{background:var(--amber);color:#2A1E08;border-color:transparent}
 .sm-next .sm-btn--cream:hover{background:var(--amber-hi)}
+
+/* ================= B language: landing ================= */
+.sm-hero{background:var(--bg-2);color:var(--ink);border-bottom:1px solid var(--line)}
+.sm-hero__title{color:var(--ink)}
+.sm-hero__title em{color:var(--amber)}
+.sm-hero__ar,.sm-hero__en{color:var(--ink-2)}
+.sm-hero__edge{background:var(--red)}
+.sm-eyebrow{color:var(--amber-text)}
+.sm-eyebrow--amber{color:var(--amber)}
+.sm-h2{color:var(--ink)}
+.sm-h2--light{color:var(--ink)}
+.sm-card{background:var(--card);border:0;border-radius:18px;box-shadow:var(--shadow-card);padding:20px 18px 16px}
+.sm-card__title{color:var(--ink);font-size:28px}
+.sm-card__en{color:var(--amber-text)}
+.sm-door{background:var(--card);border:0;border-radius:16px;box-shadow:var(--shadow-card);color:var(--ink);padding:15px 16px 14px}
+.sm-door__n{color:var(--amber-text)}
+.sm-frame{border-radius:14px;border:1px solid var(--img-ring);background:var(--card-2)}
+.sm-board{background:var(--card-2);border:1px solid var(--line)}
+.sm-foot{background:var(--card);color:var(--ink-2);border-top:1px solid var(--line)}
+.sm-btn--cream{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
+.sm-btn--ghost,.sm-btn--line{color:var(--ink);border-color:var(--line-strong)}
+.sm-chip{background:var(--card);border:0;color:var(--ink-2);border-radius:var(--ctl-r)}
+.sm-pill{background:var(--card-2);color:var(--ink);border:0}
+.sm-next{background:var(--card-2);border:1px dashed var(--line-strong)}
+.sm-next__t{color:var(--ink)}
+.sm-next__d{color:var(--ink-2)}
+.sm-gal__dots i{background:var(--line-strong)}
+.sm-prog li{color:var(--ink-3)}
+.sm-prog .dot{background:var(--card-2)}
+
+/* motion: press and hover on every control, the reveal on scroll stays */
+.sm-btn,.sm-door,.sm-chip,.sm-qb,.langsw,.themesw{transition:transform .12s ease,background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.sm-btn:active,.sm-chip:active,.sm-qb:active,.langsw:active,.themesw:active{transform:scale(.96)}
+.sm-door:active{transform:translateY(2px) scale(.995)}
+@media (prefers-reduced-motion:reduce){
+  .sm-btn:active,.sm-chip:active,.sm-qb:active,.sm-door:active{transform:none}
+}
+.sm-eyebrow--amber{color:var(--amber-hi)}
+.sm-lang.langsw{color:var(--ink);border-color:var(--line-strong)}
+.sm-lang.langsw:hover{background:var(--card-2)}
