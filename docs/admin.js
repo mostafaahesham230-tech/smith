@@ -306,29 +306,41 @@
      Every write goes through the owner function and the screen prints the server's
      own sentence when it refuses. Deleting a group takes its choices with it, and
      the button says so. */
-  var optsUi = { item: null, groups: null, err: '', host: null };
+  var optsUi = { item: null, groups: null, err: '', host: null, adminRead: true };
 
   function optsSay(err) {
     optsUi.err = err ? (S.srvMessage(err) || T('ad_menu_save_fail')) : '';
     paintOpts();
   }
+  function shapeGroups(gs) {
+    return (gs || []).map(function (g) {
+      return {
+        id: g.group_id || g.id, ar: g.name_ar || '', en: g.name_en || '',
+        req: !!g.required, min: Number(g.min || 0),
+        max: (g.max == null || g.max === '') ? null : Number(g.max),
+        choices: (g.options || []).map(function (o) {
+          return { id: o.id, ar: o.name_ar || '', en: o.name_en || '', price: Number(o.price_delta) || 0, active: o.active !== false };
+        })
+      };
+    });
+  }
   function optsReload() {
     optsUi.groups = null; optsUi.err = '';
     paintOpts();
-    S.menuPublic().then(function (rows) {
-      var r = (rows || []).filter(function (x) { return x.id === optsUi.item.id; })[0];
-      optsUi.groups = r ? (r.options || []).map(function (g) {
-        return {
-          id: g.group_id || g.id, ar: g.name_ar || '', en: g.name_en || '',
-          req: !!g.required, min: Number(g.min || 0),
-          max: (g.max == null || g.max === '') ? null : Number(g.max),
-          choices: (g.options || []).map(function (o) {
-            return { id: o.id, ar: o.name_ar || '', en: o.name_en || '', price: Number(o.price_delta) || 0, active: o.active !== false };
-          })
-        };
-      }) : [];
-      paintOpts();
-    }).catch(function (e) { optsUi.err = (e && e.status === 401) ? T('ad_menu_session') : T('ad_menu_net'); paintOpts(); });
+    /* the staff read carries every choice, hidden ones included, so the screen
+       that hides a choice can bring it back. A server without it falls back to
+       the guest feed, which only carries what a guest may see. */
+    S.menuOptionsAdmin(optsUi.item.id).then(function (gs) {
+      optsUi.adminRead = true; optsUi.groups = shapeGroups(gs); paintOpts();
+    }).catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) { optsUi.err = T('ad_menu_session'); paintOpts(); return; }
+      optsUi.adminRead = false;
+      S.menuPublic().then(function (rows) {
+        var r = (rows || []).filter(function (x) { return x.id === optsUi.item.id; })[0];
+        optsUi.groups = r ? shapeGroups(r.options) : [];
+        paintOpts();
+      }).catch(function (e2) { optsUi.err = (e2 && e2.status === 401) ? T('ad_menu_session') : T('ad_menu_net'); paintOpts(); });
+    });
   }
   function optsWrite(p) {
     p.then(function () { optsReload(); })
@@ -395,6 +407,7 @@
     var move = sel(optsUi.groups.map(function (x) { return [x.id, x.ar || T('ad_opts_group_name')]; }), g.id, { 'aria-label': T('ad_opts_move') });
     return h('div', { class: 'ad-optrow' + (o.active ? '' : ' is-off') }, [
       field(T('ad_opts_option_name'), name),
+      o.active ? null : h('small', { class: 'ad-offtag', text: T('ad_opts_hidden') }),
       h('div', { class: 'ad-opts__2' }, [
         field(T('ad_opts_price'), price),
         field(T('ad_opts_move'), move)
@@ -467,7 +480,12 @@
     if (optsUi.err) kids.push(h('p', { class: 'ad-note ad-note--bad', role: 'alert', text: optsUi.err }));
     if (optsUi.groups === null) kids.push(h('p', { class: 'muted', text: T('ad_loading') }));
     else if (!optsUi.groups.length) kids.push(h('p', { class: 'muted', text: T('ad_opts_none') }));
-    (optsUi.groups || []).forEach(function (g) { kids.push(groupCard(g)); });
+    var hiddenCount = 0;
+    (optsUi.groups || []).forEach(function (g) {
+      (g.choices || []).forEach(function (o) { if (!o.active) hiddenCount++; });
+      kids.push(groupCard(g));
+    });
+    if (hiddenCount) kids.push(h('p', { class: 'ad-note', text: T('ad_opts_hidden_note') }));
     kids.push(newGroupCard());
     kids.push(h('p', { class: 'ad-note', text: T('ad_opts_note') }));
     S.mount(host, kids);
