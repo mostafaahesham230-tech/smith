@@ -187,6 +187,7 @@
     return rpc('place_order', {
       p_table_no: o.table === null || o.table === undefined ? null : String(o.table),
       p_note: o.note || '',
+      p_customer_name: (o.customer || '').trim() || null,
       p_subtotal: o.subtotal, p_service: o.service, p_tax: o.tax, p_total: o.total,
       p_items: (o.items || []).map(function (l) {
         return { name: l.name || l.ar || '', qty: Number(l.q || l.qty) || 1, unit_price: Number(l.price || l.unit_price) || 0, line_total: Number(l.line_total) || (Number(l.price) || 0) * (Number(l.q) || 1) };
