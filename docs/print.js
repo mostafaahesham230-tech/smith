@@ -14,6 +14,13 @@
 
   var tables = (data && data.tables) || [];
   document.getElementById('prCount').textContent = String(tables.length);
+  if (!tables.length) {
+    var none = document.createElement('p');
+    none.className = 'pr-none';
+    none.textContent = T('pr_none');
+    grid.parentNode.insertBefore(none, grid);
+    document.getElementById('go').hidden = true;
+  }
 
   tables.forEach(function (t) {
     var box = document.createElement('div');
