@@ -303,6 +303,12 @@
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('menu_sections_list', {}, false);
   }
+  /* staff read for the option editor: a hidden choice is still the owner's data,
+     so the screen that hides it has to be able to see it and bring it back */
+  function menuOptionsAdmin(itemId) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_item_options_admin', { p_item_id: itemId }, true);
+  }
   function staffList() {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('staff_list', {}, true);
@@ -422,7 +428,7 @@
     menuList: menuList, menuSave: menuSave, menuSetActive: menuSetActive,
     menuGroupSave: menuGroupSave, menuOptionSave: menuOptionSave,
     menuOptionSetActive: menuOptionSetActive, menuGroupDelete: menuGroupDelete,
-    menuGroupDetach: menuGroupDetach,
+    menuGroupDetach: menuGroupDetach, menuOptionsAdmin: menuOptionsAdmin,
     srvMessage: srvMessage,
     staffCreate: staffCreate, staffSetRole: staffSetRole, staffSetActive: staffSetActive,
     signIn: signIn,

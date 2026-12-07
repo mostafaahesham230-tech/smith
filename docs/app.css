@@ -1000,4 +1000,6 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .ad-optrow{border-top:1px dotted var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .ad-optrow--new{border-top-style:dashed}
 .ad-optrow.is-off{opacity:.62}
+.ad-offtag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:transparent}
+.ad-optrow.is-off .ad-input,.ad-optrow.is-off .ad-select{color:var(--ink-2)}
 .ad-optgrp .ad-input,.ad-optgrp .ad-select{max-width:none;width:100%}
