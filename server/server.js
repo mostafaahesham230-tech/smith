@@ -55,11 +55,42 @@ function valid(b) {
   return null;
 }
 
+/* ---------- static hosting ----------
+   The same files that go to Pages, served here with two substitutions:
+   the CSP meta allows this origin's API, and config.js points at /api. */
+const DOCS = path.join(__dirname, '..', 'docs');
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon' };
+
+function serveStatic(req, res, pathname) {
+  const rel = pathname === '/' ? '/index.html' : pathname;
+  const file = path.normalize(path.join(DOCS, rel));
+  if (!file.startsWith(DOCS)) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
+    const ext = path.extname(file).toLowerCase();
+    let body = buf;
+    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-store' : 'public, max-age=300' };
+    if (ext === '.html') {
+      body = Buffer.from(String(buf).replace("connect-src 'none'", "connect-src 'self'"), 'utf8');
+      headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self'";
+    }
+    if (path.basename(file) === 'config.js') {
+      body = Buffer.from("window.SMITH_API = '/api';\n", 'utf8');
+    }
+    res.writeHead(200, headers);
+    res.end(body);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   cors(res);
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const u = new URL(req.url, 'http://x');
-  const p = u.pathname;
+  let p = u.pathname;
+
+  /* the API lives under /api so the page can reach it with connect-src 'self' */
+  if (p === '/api' || p.indexOf('/api/') === 0) p = p.slice(4) || '/';
+  else if (req.method === 'GET') return serveStatic(req, res, p);
 
   if (p === '/health' && req.method === 'GET') return send(res, 200, { ok: true });
 

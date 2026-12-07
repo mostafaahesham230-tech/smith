@@ -25,3 +25,15 @@ GitHub Pages link does today.
 
 Storage is `reservations.json` beside the file. Back it up, or swap the two functions
 `load()`/`save()` for Postgres when it outgrows one venue.
+
+## How it serves the site
+
+The same process also serves `docs/` as static files, so one small host covers both the site and its API:
+
+- `GET /` and every other non-`/api` path serve `docs/` unchanged, except two substitutions:
+  - the CSP meta gets `connect-src 'self'` instead of `'none'`, plus the matching response header;
+  - `config.js` is served as `window.SMITH_API = '/api'`.
+- The API lives under `/api`: `GET /api/health`, `GET|POST /api/reservations`, `PATCH /api/reservations/:id`.
+
+The copy published to GitHub Pages keeps `connect-src 'none'` and `SMITH_API = ''`, so the static demo
+makes no network calls at all and falls back to the on-device store.
