@@ -78,7 +78,7 @@
   }
 
   function render() {
-    if (S.apiSupa() && !S.staff()) { S.mount(warnEl, []); S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders')]); return; }
+    if (S.apiSupa() && !S.staff()) { S.mount(warnEl, []); S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders', 'kt_live')]); return; }
     if (S.apiSupa() && S.staff()) S.orderSync();
     /* a status the server refused is rolled back and said out loud, so nobody
        reads a board that disagrees with the guest's page */

@@ -227,7 +227,7 @@
 
   /* ---------- one sign-in card, used by every staff surface ---------- */
   var signState = { busy: false, err: '', email: '' };
-  function signInCard(onDone, subtitleKey) {
+  function signInCard(onDone, subtitleKey, labelKey) {
     function submit(e) {
       if (e) e.preventDefault();
       var em = document.getElementById('ad_email'), pw = document.getElementById('ad_pass');
@@ -245,7 +245,7 @@
       });
     }
     return h('div', { class: 'ad-card rise' }, [
-      h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T('ad_admin') })]),
+      h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T(labelKey || 'ad_admin') })]),
       h('p', { class: 'ad-note', text: T(subtitleKey || 'ad_signin_s') }),
       h('form', { class: 'ad-sign', onsubmit: submit }, [
         h('div', { class: 'bk-field' }, [

@@ -76,7 +76,6 @@
   function ordersView(st) {
     /* orders live on the server, so a signed-out tab shows the gate, never the
        browser's cached copy of somebody else's shift */
-    if (S.apiSupa() && !S.staff()) return signView('tab_orders', 'ad_signin_s_orders');
     var t0 = todayStart();
     var today = st.orders.filter(function (o) { return o.born >= t0 && o.status !== 'canceled'; });
     var open = st.orders.filter(function (o) { return o.status === 'new' || o.status === 'cooking' || o.status === 'ready'; });
@@ -225,7 +224,6 @@
   }
 
   function resView(st) {
-    if (S.apiSupa() && !S.staff()) return signView();
     var all = (st.reservations || []).slice().sort(function (a, b) { return b.born - a.born; });
     var counts = { new: 0, confirmed: 0, canceled: 0 };
     all.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
@@ -422,6 +420,12 @@
 
   /* ================= staff ================= */
   function staffView(st) {
+    /* the hosted build has no roster: the people who can sign in are the accounts
+       on the server, so there is nothing here to invent or delete */
+    if (S.apiSupa()) return [h('div', { class: 'ad-card rise' }, [
+      h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_staff') }), h('span', { class: 'muted', text: T('ad_signed') + ' ' + ((S.staff() || {}).email || '') })]),
+      h('p', { class: 'ad-note', text: T('ad_staff_live') })
+    ])];
     var roles = st.roles;
     var rows = st.staff.map(function (p) {
       var roleSel = sel(roles.map(function (r) { return [r.id, S.roleLabel(r.id)]; }), p.role, { 'aria-label': T('ad_role') + ' — ' + p.name });
@@ -548,7 +552,6 @@
 
   /* ================= statistics ================= */
   function statsView(st) {
-    if (S.apiSupa() && !S.staff()) return signView('tab_stats', 'ad_signin_s_orders');
     var t0 = todayStart();
     var today = st.orders.filter(function (o) { return o.born >= t0 && o.status !== 'canceled'; });
     var revenue = today.reduce(function (a, o) { return a + o.total; }, 0);
@@ -661,7 +664,7 @@
       h('div', { class: 'ad-card rise', 'data-d': '2' }, [
         h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_data') })]),
         h('p', { class: 'muted', text: T(S.apiSupa() ? 'ad_data_note_live' : 'ad_data_note') }),
-        h('button', {
+        S.apiSupa() ? null : h('button', {
           type: 'button', class: 'btn btn--sm btn--danger', onclick: function () {
             if (!window.confirm(T('ad_reset_q'))) return;
             S.reset();
@@ -678,7 +681,10 @@
     var t = tab();
     renderTabs();
     var kids;
-    if (t === 'res') kids = resView(st);
+    /* with the hosted backend configured, nothing in the panel is readable or
+       editable without a staff session - every tab, no exceptions */
+    if (S.apiSupa() && !S.staff()) kids = signView('tab_' + t, 'ad_signin_s_panel');
+    else if (t === 'res') kids = resView(st);
     else if (t === 'menu') kids = menuView(st);
     else if (t === 'staff') kids = staffView(st);
     else if (t === 'tables') kids = tablesView(st);
@@ -698,14 +704,10 @@
   }
 
   document.getElementById('adminTag').textContent = T('ad_admin');
-  document.getElementById('toKitchen').textContent = T('ad_kitchen_link');
-  document.getElementById('toMenu').textContent = T('ad_customer_link');
   if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('ad-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('ad-lang'));
   window.I18N.onChange(function () {
     document.getElementById('adminTag').textContent = T('ad_admin');
-    document.getElementById('toKitchen').textContent = T('ad_kitchen_link');
-    document.getElementById('toMenu').textContent = T('ad_customer_link');
     render();
   });
   document.title = 'The Smith · ' + T('ad_admin');
