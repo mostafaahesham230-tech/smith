@@ -115,6 +115,7 @@
     }
   }
 
+  if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('kt-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('kt-lang'));
   window.I18N.onChange(function () { render(); });
   document.title = 'The Smith · ' + T('kt_live');

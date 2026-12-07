@@ -594,6 +594,7 @@
   document.getElementById('adminTag').textContent = T('ad_admin');
   document.getElementById('toKitchen').textContent = T('ad_kitchen_link');
   document.getElementById('toMenu').textContent = T('ad_customer_link');
+  if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('ad-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('ad-lang'));
   window.I18N.onChange(function () {
     document.getElementById('adminTag').textContent = T('ad_admin');

@@ -70,7 +70,7 @@
       catsFade();
     }
     subLeft.textContent = r.name === 'order' ? T('cu_track') : (r.name === 'cart' ? T('cu_cart') : (r.name === 'table' ? T('table_word') : T('cu_menu')));
-    subRight.textContent = cart.table ? T('table_n', { n: cart.table }) : T('cu_prices_note');
+    subRight.textContent = T('cu_prices_note');
     if (r.name === 'order') {
       var ord = st.orders.filter(function (x) { return x.id === r.id; })[0];
       if (ord) {
@@ -280,8 +280,8 @@
         h('button', { type: 'button', class: 'cu-sheet__x', id: 'sheetClose', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
       ]),
       h('div', { class: 'cu-sheet__meta' }, [
-        S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null,
-        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) })
+        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) }),
+        S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null
       ]),
       it.img ? h('div', { class: 'cu-sheet__ph' }, [h('img', { src: it.img, alt: '', loading: 'lazy' })]) : null,
       it.desc ? h('p', { class: 'cu-sheet__d', text: it.desc }) : null,
@@ -628,9 +628,25 @@
       if (e.target.closest('input,button,a,textarea')) return;
       x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); lock = null;
     };
+    view.onpointermove = function (e) {
+      if (!t0) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!lock) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      }
+      if (lock !== 'x' || ui.q) return;
+      var host = document.getElementById('menuList');
+      if (!host || REDUCE) return;
+      host.style.transition = 'none';
+      host.style.transform = 'translateX(' + (dx * 0.36) + 'px)';
+      host.style.opacity = String(1 - Math.min(.3, Math.abs(dx) / 620));
+    };
     view.onpointerup = function (e) {
       if (!t0) return;
       var dx = e.clientX - x0, dy = e.clientY - y0;
+      var hostEl = document.getElementById('menuList');
+      if (hostEl) { hostEl.style.transition = ''; hostEl.style.transform = ''; hostEl.style.opacity = ''; }
       var quick = Date.now() - t0 < 700;
       t0 = 0;
       if (ui.q) return;
@@ -660,6 +676,7 @@
   });
 
   /* language */
+  if (window.themeSwitch) langSlot.appendChild(window.themeSwitch('cu-theme'));
   langSlot.appendChild(window.langSwitch('cu-lang'));
   window.I18N.onChange(function () { ui.ink = null; render(); setTimeout(catsFade, 40); });
   catsEl.addEventListener('scroll', catsFade, { passive: true });

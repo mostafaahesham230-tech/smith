@@ -304,6 +304,44 @@
     onChange: function (fn) { listeners.push(fn); },
     other: function () { return lang === 'ar' ? 'en' : 'ar'; }
   };
+
+  /* ---------- theme ----------
+     dark is the house default; the choice is remembered per visitor and applied in the
+     page head before the first paint, so there is no flash and no re-layout. */
+  var TKEY = 'smith.theme';
+  function themeNow() {
+    try { var t = localStorage.getItem(TKEY); return t === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.style.colorScheme = t;
+  }
+  applyTheme(themeNow());
+  window.themeSwitch = function (cls) {
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'themesw ' + (cls || '');
+    el.innerHTML = '<svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>'
+      + '<svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>';
+    function label() {
+      var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+      var ar = lang === 'ar';
+      var name = dark ? (ar ? 'الوضع الفاتح' : 'Light mode') : (ar ? 'الوضع الداكن' : 'Dark mode');
+      el.setAttribute('aria-label', name);
+      el.setAttribute('title', name);
+      el.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+    el.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem(TKEY, next); } catch (e) {}
+      label();
+    });
+    listeners.push(label);
+    label();
+    return el;
+  };
+
   /* a small, quiet switch: shows the language you are not reading */
   window.langSwitch = function (cls) {
     var el = document.createElement('button');
