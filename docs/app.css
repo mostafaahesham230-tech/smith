@@ -773,3 +773,45 @@ body{background:var(--bg);color:var(--ink)}
 .kt-tk.is-late{box-shadow:0 0 0 2px var(--red),var(--shadow-card)}
 .ad-kpi{box-shadow:var(--shadow-card)}
 .ad-card,.ad-qr,.ad-modal__in{box-shadow:var(--shadow-card)}
+
+/* ============ one currency unit + one surface per row ============ */
+.money{display:inline-flex;align-items:baseline;gap:.3em;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1;white-space:nowrap}
+.money__n{font-family:var(--body);font-style:normal;font-weight:inherit;font-size:1em;line-height:1;color:inherit;font-variant-numeric:tabular-nums lining-nums}
+.money__u{font-family:var(--body);font-style:normal;font-size:.6em;font-weight:600;color:var(--ink-3);letter-spacing:.01em;line-height:1}
+.btn .money__u,.cu-bar__sum .money__u,.cu-item__add .money__u{color:inherit;opacity:.8}
+.ad-kpi__n .money{gap:.22em}
+.ad-kpi__n .money__u{font-size:.5em}
+
+/* cart: flat rows on the page surface, one hairline between items */
+.cu-lines{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+.cu-line{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:14px 2px;display:flex;gap:10px;align-items:flex-start}
+.cu-line:last-child{border-bottom:0}
+.cu-line__in{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-width:0}
+.cu-line__n{font-size:16px;font-weight:600;line-height:1.35}
+.cu-line__o{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.cu-line__meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cu-line__p{color:var(--ink);font-size:16px;font-weight:700;display:inline-flex;align-items:baseline}
+.cu-line__p .money__u{color:var(--ink-2)}
+.cu-step{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow-card)}
+.cu-step button{width:34px;min-height:34px;border-radius:999px;font-size:18px}
+.cu-step b{min-width:26px;border:0;font-size:15px;font-variant-numeric:tabular-nums}
+.cu-line__del{width:26px;height:26px;min-width:26px;border-radius:50%;background:transparent;border:0;color:var(--ink-3);font-size:13px;opacity:1;display:grid;place-items:center;box-shadow:none;margin-top:2px}
+.cu-line__del:hover{background:var(--card-2);color:var(--ink)}
+/* totals sit on the page, not in a card */
+.cu-tot{background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0;box-shadow:none;margin:16px 0 0;padding:12px 2px 0}
+.cu-tot__r{padding:4px 0;font-size:14px}
+.cu-tot__r--sum{font-size:19px;font-weight:700;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.cu-tot__r--sum .money__n{font-weight:700}
+.cu-note{background:transparent;border:1px dashed var(--line-strong);border-radius:12px;box-shadow:none}
+/* admin: order rows are rows, not cards inside the orders card */
+.ad-row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
+.ad-row:last-child{border-bottom:0}
+.ad-row:active{background:transparent;transform:none}
+
+/* footer: the place still shows inside the ordering app */
+.cu-foot{padding:20px 16px calc(104px + env(safe-area-inset-bottom));max-width:640px;margin-inline:auto;border-top:1px solid var(--line);margin-top:22px}
+.cu-foot__in{display:grid;gap:8px}
+.cu-foot__row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.cu-foot__k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700;min-width:74px}
+.cu-foot__v{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}

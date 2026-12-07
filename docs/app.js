@@ -84,11 +84,11 @@
       barEl.hidden = false;
       if (!barEl.firstChild) {
         S.mount(barEl, [h('div', { class: 'cu-bar__in' }, [
-          h('div', { class: 'cu-bar__sum' }, [h('b', { text: S.money(tt.subtotal) }), h('span', { id: 'barMeta' })]),
+          h('div', { class: 'cu-bar__sum' }, [h('b', null, [S.moneyEl(tt.subtotal)]), h('span', { id: 'barMeta' })]),
           h('button', { type: 'button', class: 'btn btn--red', onclick: function () { go('#/cart'); } }, [T('cu_review')])
         ])]);
       } else {
-        barEl.querySelector('.cu-bar__sum b').textContent = S.money(tt.subtotal);
+        var bSum = barEl.querySelector('.cu-bar__sum b'); if (bSum) bSum.replaceChildren(S.moneyEl(tt.subtotal));
       }
       var meta = document.getElementById('barMeta');
       if (meta) meta.textContent = T('cu_items_n', { n: cartQty() }) + ' · ' + T('table_n', { n: cart.table || '—' });
@@ -195,7 +195,7 @@
       h('div', { class: 'cu-item__b' }, [
         h('div', { class: 'cu-item__n' }, [name, alt ? h('span', { class: 'cu-item__en', text: alt }) : null]),
         it.desc ? h('p', { class: 'cu-item__d', text: it.desc }) : null,
-        h('div', { class: 'cu-item__p' }, [it.from ? h('small', { text: T('cu_from') + ' ' }) : null, S.money(it.price)])
+        h('div', { class: 'cu-item__p' }, [it.from ? h('small', { text: T('cu_from') + ' ' }) : null, S.moneyEl(it.price)])
       ]),
       h('button', {
         type: 'button', class: 'cu-item__add', 'aria-label': (out ? T('cu_out') + ': ' : T('cu_add_cart') + ': ') + name,
@@ -264,11 +264,11 @@
                   ui.opts[g.id] = cur;
                 }
                 var priceEl = document.getElementById('sheetPrice');
-                if (priceEl) priceEl.textContent = S.money(sheetUnit(it));
+                if (priceEl) priceEl.replaceChildren(S.moneyEl(sheetUnit(it)));
               }
             }),
             h('span', { text: ch.ar }),
-            h('span', { class: 'cu-item__p', text: ch.price ? '+' + S.money(ch.price) : '0' })
+            h('span', { class: 'cu-item__p' }, [ch.price ? h('span', { text: '+' }) : null, S.moneyEl(ch.price || 0)])
           ]);
         }))
       ]));
@@ -280,7 +280,7 @@
         h('button', { type: 'button', class: 'cu-sheet__x', id: 'sheetClose', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
       ]),
       h('div', { class: 'cu-sheet__meta' }, [
-        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) }),
+        h('p', { class: 'cu-sheet__p', id: 'sheetPrice' }, [S.moneyEl(sheetUnit(it))]),
         S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null
       ]),
       it.img ? h('div', { class: 'cu-sheet__ph' }, [h('img', { src: it.img, alt: '', loading: 'lazy' })]) : null,
@@ -300,7 +300,7 @@
       ]),
       h('button', { type: 'button', class: 'btn btn--red btn--full btn--order', onclick: function () { addToCart(it); } }, [
         h('span', { text: T('cu_add_cart') }),
-        h('b', { class: 'btn__sum', id: 'sheetBtnSum', text: S.money(sheetUnit(it) * ui.qty) })
+        h('b', { class: 'btn__sum', id: 'sheetBtnSum' }, [S.moneyEl(sheetUnit(it) * ui.qty)])
       ])
       ])
     ]);
@@ -317,7 +317,7 @@
     var sum = document.getElementById('sheetBtnSum');
     if (num) { num.textContent = String(ui.qty); num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
     if (minus) minus.disabled = ui.qty <= 1;
-    if (sum && it) sum.textContent = S.money(sheetUnit(it) * ui.qty);
+    if (sum && it) sum.replaceChildren(S.moneyEl(sheetUnit(it) * ui.qty));
   }
   function sheetUnit(it) {
     var extra = 0;
@@ -439,12 +439,14 @@
             h('div', { class: 'cu-line__n', text: S.nm(l) }),
             l.opts && l.opts.length ? h('div', { class: 'cu-line__o', text: l.opts.map(function (o) { return o.ar; }).join(' · ') }) : null
           ]),
-          h('div', { class: 'cu-step' }, [
-            h('button', { type: 'button', 'aria-label': '-', onclick: function () { bump(l, -1); } }, ['−']),
-            h('b', { text: String(l.q) }),
-            h('button', { type: 'button', 'aria-label': '+', onclick: function () { bump(l, 1); } }, ['+'])
-          ]),
-          h('div', { class: 'cu-line__p', text: S.money((l.price + (l.opts || []).reduce(function (a, o) { return a + o.price; }, 0)) * l.q) })
+          h('div', { class: 'cu-line__meta' }, [
+            h('div', { class: 'cu-line__p' }, [S.moneyEl((l.price + (l.opts || []).reduce(function (a, o) { return a + o.price; }, 0)) * l.q)]),
+            h('div', { class: 'cu-step' }, [
+              h('button', { type: 'button', 'aria-label': '-', onclick: function () { bump(l, -1); } }, ['−']),
+              h('b', { text: String(l.q) }),
+              h('button', { type: 'button', 'aria-label': '+', onclick: function () { bump(l, 1); } }, ['+'])
+            ])
+          ])
         ])
       ]);
       swipeLine(line, l);
@@ -461,7 +463,7 @@
       disabled: !cart.table, onclick: send
     }, [
       h('span', { class: 'btn__lbl', text: cart.table ? T('cu_send') : T('cu_choose_table') }),
-      cart.table ? h('b', { class: 'btn__sum', text: S.money(t.total) }) : null
+      cart.table ? h('b', { class: 'btn__sum' }, [S.moneyEl(t.total)]) : null
     ]);
     return [
       h('h2', { class: 'h2 rise' }, [T('cu_cart')]),
@@ -473,10 +475,10 @@
       h('label', { class: 'ad-field' }, [h('span', { text: T('cu_note_label') })]),
       noteEl,
       h('div', { class: 'cu-tot' }, [
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', { text: S.money(t.subtotal) })]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', { text: S.money(t.service) })]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', { text: S.money(t.tax) })]),
-        h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', { text: S.money(t.total) })])
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', null, [S.moneyEl(t.subtotal)])]),
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', null, [S.moneyEl(t.service)])]),
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', null, [S.moneyEl(t.tax)])]),
+        h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(t.total)])])
       ]),
       sendBtn,
       h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { go('#/menu'); } }, [T('cu_more_items')])
@@ -578,13 +580,13 @@
         steps
       ]),
       h('div', { class: 'ad-card rise', 'data-d': '2' }, [
-        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('cu_your_order') }), h('span', { class: 'muted', text: S.money(o.total) })]),
+        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('cu_your_order') }), h('span', { class: 'muted' }, [S.moneyEl(o.total)])]),
         items,
         o.note ? h('p', { class: 'kt-tk__note', text: T('ad_note_prefix', { t: o.note }) }) : null,
         h('div', { class: 'cu-tot' }, [
-          h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', { text: S.money(o.subtotal) })]),
-          h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service_and_tax') }), h('span', { text: S.money(o.service + o.tax) })]),
-          h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', { text: S.money(o.total) })])
+          h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', null, [S.moneyEl(o.subtotal)])]),
+          h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service_and_tax') }), h('span', null, [S.moneyEl(o.service + o.tax)])]),
+          h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(o.total)])])
         ])
       ]),
       h('button', { type: 'button', class: 'btn btn--red btn--full', onclick: function () { go('#/menu'); } }, [T('cu_order_again')]),
@@ -593,6 +595,28 @@
   }
 
   /* ---------- render ---------- */
+  /* the ordering app still carries the place: address, hours, phone, social */
+  function paintFoot() {
+    var f = document.getElementById('foot');
+    if (!f) return;
+    f.replaceChildren(
+      h('div', { class: 'cu-foot__in' }, [
+        h('div', { class: 'cu-foot__row' }, [
+          h('b', { class: 'cu-foot__k', text: 'The Smith' }),
+          h('span', { class: 'cu-foot__v', text: T('ft_addr') })
+        ]),
+        h('div', { class: 'cu-foot__row' }, [
+          h('b', { class: 'cu-foot__k', text: T('lg_hours') }),
+          h('span', { class: 'cu-foot__v', text: T('ft_hours') })
+        ]),
+        h('div', { class: 'cu-foot__row' }, [
+          h('a', { class: 'cu-foot__v', href: 'tel:+201092215373', text: '01092215373' }),
+          h('a', { class: 'cu-foot__v', href: 'https://www.instagram.com/the_smith_cafe/', target: '_blank', rel: 'noopener noreferrer', text: T('ft_social') })
+        ])
+      ])
+    );
+  }
+
   function render() {
     var st = S.load();
     var r = route();
@@ -619,7 +643,8 @@
       ui.flash = null;
     }
     if (r.name === 'menu' && !r.item) { attachCatSwipe(); moveInk(); }
-  }
+      paintFoot();
+}
 
   /* swipe the menu sideways to change section */
   function attachCatSwipe() {

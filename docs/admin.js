@@ -67,7 +67,7 @@
     return { close: close, box: box };
   }
   function statusPill(st) { return h('span', { class: 'pill pill--' + st, text: S.statusLabel(st) }); }
-  function kpi(n, l) { return h('div', { class: 'ad-kpi' }, [h('div', { class: 'ad-kpi__n', text: n }), h('div', { class: 'ad-kpi__l', text: l })]); }
+  function kpi(n, l) { return h('div', { class: 'ad-kpi' }, [h('div', { class: 'ad-kpi__n' }, [n]), h('div', { class: 'ad-kpi__l', text: l })]); }
 
   /* ================= orders ================= */
   function todayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
@@ -82,8 +82,8 @@
     var kpis = h('div', { class: 'ad-kpis rise' }, [
       kpi(String(open.length), T('kpi_open')),
       kpi(String(today.length), T('kpi_today')),
-      kpi(S.money(revenue), T('kpi_revenue')),
-      kpi(S.money(avg), T('kpi_avg'))
+      kpi(S.moneyEl(revenue), T('kpi_revenue')),
+      kpi(S.moneyEl(avg), T('kpi_avg'))
     ]);
 
     var filters = ['all', 'new', 'cooking', 'ready', 'served', 'canceled'];
@@ -114,7 +114,7 @@
       return h('div', { class: 'ad-row' }, [
         h('button', { type: 'button', class: 'ad-row__main', onclick: function () { openOrder(st, o); } }, [
           h('b', { text: '#' + o.no + ' · ' + T('table_n', { n: o.table }) }),
-          h('small', { text: S.dayLabel(o.born) + ' · ' + T('cu_items_n', { n: o.items.length }) + ' · ' + S.money(o.total) })
+          h('small', null, [S.dayLabel(o.born) + ' · ' + T('cu_items_n', { n: o.items.length }) + ' · ', S.moneyEl(o.total)])
         ]),
         statusPill(o.status),
         h('div', { class: 'ad-row__act' }, [
@@ -141,7 +141,7 @@
           h('b', { text: l.q + '× ' + S.nm(l) }),
           l.opts && l.opts.length ? h('small', { text: l.opts.map(function (x) { return x.ar; }).join(' · ') }) : null
         ]),
-        h('span', { text: S.money((l.price + (l.opts || []).reduce(function (a, x) { return a + x.price; }, 0)) * l.q) })
+        h('span', null, [S.moneyEl((l.price + (l.opts || []).reduce(function (a, x) { return a + x.price; }, 0)) * l.q)])
       ]);
     });
     var moves = (o.moves || []).map(function (m) {
@@ -158,10 +158,10 @@
       h('div', null, rows),
       o.note ? h('p', { class: 'kt-tk__note', text: T('ad_note_prefix', { t: o.note }) }) : null,
       h('div', { class: 'cu-tot' }, [
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', { text: S.money(o.subtotal) })]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', { text: S.money(o.service) })]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', { text: S.money(o.tax) })]),
-        h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', { text: S.money(o.total) })])
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', null, [S.moneyEl(o.subtotal)])]),
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', null, [S.moneyEl(o.service)])]),
+        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', null, [S.moneyEl(o.tax)])]),
+        h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(o.total)])])
       ]),
       h('h3', { class: 'h3', text: T('ad_movement') }),
       h('div', null, moves)
@@ -183,7 +183,7 @@
       return h('div', { class: 'ad-row' }, [
         h('div', { class: 'ad-row__main' }, [
           h('b', { text: S.nm(it) }),
-          h('small', { text: (S.nmAlt(it) || '—') + ' · ' + (it.from ? T('ad_from') + ' ' : '') + S.money(it.price) + (it.avail === false ? ' · ' + T('ad_out') : '') })
+          h('small', null, [(S.nmAlt(it) || '—') + ' · ' + (it.from ? T('ad_from') + ' ' : ''), S.moneyEl(it.price), (it.avail === false ? ' · ' + T('ad_out') : '')])
         ]),
         h('div', { class: 'ad-row__act' }, [
           h('button', {
@@ -510,8 +510,8 @@
     return [
       h('div', { class: 'ad-kpis rise' }, [
         kpi(String(today.length), T('kpi_today')),
-        kpi(S.money(revenue), T('kpi_revenue')),
-        kpi(S.money(avg), T('kpi_avg')),
+        kpi(S.moneyEl(revenue), T('kpi_revenue')),
+        kpi(S.moneyEl(avg), T('kpi_avg')),
         kpi(String(open.length), T('kpi_open'))
       ]),
       h('div', { class: 'ad-card rise', 'data-d': '1' }, [
