@@ -268,9 +268,9 @@ button.ad-row__main:hover{border-color:var(--red)}
 .langsw{display:inline-grid;place-items:center;min-width:36px;height:34px;padding:0 9px;border-radius:999px;border:1.5px solid currentColor;background:transparent;font-size:12px;font-weight:700;letter-spacing:.06em;line-height:1;transition:transform .14s,opacity .18s}
 .langsw:hover{opacity:1}
 .langsw:active{transform:scale(.93)}
-.cu-lang .langsw{color:var(--cream);border-color:rgba(253,253,251,.55)}
-.kt-lang .langsw{color:var(--amber);border-color:rgba(228,190,74,.5)}
-.ad-lang .langsw{color:var(--cream);border-color:rgba(253,253,251,.4)}
+.cu-lang.langsw{color:var(--cream);border-color:rgba(253,253,251,.55)}
+.kt-lang.langsw{color:var(--amber);border-color:rgba(228,190,74,.5)}
+.ad-lang.langsw{color:var(--cream);border-color:rgba(253,253,251,.4)}
 .kt-top__lang{margin-inline-start:auto}
 .kt-top__lang + .kt-clock{margin-inline-start:10px}
 .ad-top__lang{margin-inline-start:auto}
