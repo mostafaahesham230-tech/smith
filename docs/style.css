@@ -563,3 +563,19 @@ body{background:var(--bg);color:var(--ink)}
 /* no card anywhere draws a flat offset block: one shadow token, soft in light */
 .sm-card,.sm-where__card,.sm-door{box-shadow:var(--shadow-card)}
 .sm-door:hover{box-shadow:0 12px 26px rgba(48,34,31,.18)}
+
+/* ============ the room: their own photos, editorial band ============ */
+.sm-room{background:var(--bg-2)}
+.sm-room__band{display:grid;grid-template-columns:1fr;gap:12px;margin:20px 0 0}
+.sm-room__band figure{margin:0;position:relative;overflow:hidden;border-radius:12px;background:#2A211D}
+.sm-room__band img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.sm-room__b img,.sm-room__c img{aspect-ratio:1/1}
+.sm-room__band figcaption{position:absolute;inset-inline:0;bottom:0;padding:22px 12px 9px;font-size:11px;letter-spacing:.07em;color:#FDFDFB;background:linear-gradient(to top,rgba(20,16,15,.82),rgba(20,16,15,0))}
+.sm-room__text{display:grid;gap:12px;margin:20px 0 0;font-size:15.5px;line-height:1.75;color:var(--ink)}
+.sm-room__text p{margin:0}
+@media(min-width:680px){
+  .sm-room__band{grid-template-columns:1.45fr 1fr;grid-template-rows:1fr 1fr;gap:14px;grid-template-areas:"a b" "a c"}
+  .sm-room__a{grid-area:a}.sm-room__b{grid-area:b}.sm-room__c{grid-area:c}
+  .sm-room__a img{aspect-ratio:3/4}
+  .sm-room__text{grid-template-columns:1fr 1fr;gap:24px}
+}

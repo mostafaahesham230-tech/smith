@@ -161,6 +161,20 @@
 
   /* ---------- helpers ---------- */
   function money(n) { return (Math.round(n) || 0) + ' ' + T('currency'); }
+  /* one unit treatment everywhere: tabular figures plus a small currency unit on the same baseline */
+  function moneyEl(n) {
+    var box = document.createElement('span');
+    box.className = 'money';
+    var num = document.createElement('b');
+    num.className = 'money__n';
+    num.textContent = String(Math.round(n) || 0);
+    var unit = document.createElement('i');
+    unit.className = 'money__u';
+    unit.textContent = T('currency');
+    box.appendChild(num);
+    box.appendChild(unit);
+    return box;
+  }
   function two(n) { return n < 10 ? '0' + n : '' + n; }
   function clock(ts) {
     var d = new Date(ts);
@@ -218,7 +232,7 @@
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
-    totals: totals, money: money, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    totals: totals, money: money, moneyEl: moneyEl, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
