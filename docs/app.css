@@ -6,7 +6,7 @@
   /* the dark theme, the default */
   --bg:#14100F; --bg-2:#1A1513; --card:#1F1815; --card-2:#2A211D;
   --ink:#F4ECDD; --ink-2:rgba(244,236,221,.68); --ink-3:rgba(244,236,221,.46);
-  --line:rgba(244,236,221,.20); --line-strong:rgba(244,236,221,.36);
+  --line:rgba(244,236,221,.20); --line-strong:rgba(244,236,221,.36); --field:#100D0C;
   --solid-bg:#2E2420; --solid-fg:#F4ECDD;
   --red-text:#FF6E70; --terra-text:#EFA48C; --amber-text:#F2CE6A;
   --warn-bg:#3A2E14; --warn-fg:#F7DE9B; --warn-line:#8A6E22;
@@ -28,7 +28,7 @@
   --kt-bg:#F6F1E6; --kt-top:#FFFFFF; --red-hover:#B3111A;
   --bg:#FDFDFB; --bg-2:#F6F1E6; --card:#FFFFFF; --card-2:#F1EADF;
   --ink:#30221F; --ink-2:rgba(48,34,31,.70); --ink-3:rgba(48,34,31,.52);
-  --line:rgba(48,34,31,.20); --line-strong:rgba(48,34,31,.36);
+  --line:rgba(48,34,31,.20); --line-strong:rgba(48,34,31,.36); --field:#F6F1E6;
   --solid-bg:#30221F; --solid-fg:#FDFDFB;
   --red-text:#C9141E; --terra-text:#8F3520; --amber-text:#6B5314;
   --warn-bg:#FBF1D4; --warn-fg:#6B5314; --warn-line:#E4BE4A;
@@ -353,6 +353,7 @@ button.ad-row__main:hover{border-color:var(--red)}
 .pr-card b{display:block;font-size:15px;margin-bottom:3mm}
 .pr-card small{display:block;font-size:10px;color:#444;margin-top:2mm}
 .pr-card canvas{width:100%;height:auto;max-width:180px}
+.pr-none{margin:14mm auto;max-width:120mm;text-align:center;color:#444;font-size:14px}
 .pr-noprint{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6mm}
 .pr-noprint .btn--ghost{color:#111;border-color:#111;background:#fff}
 .pr-noprint .btn--red{color:#fff}
@@ -866,7 +867,7 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .bk-form{display:grid;gap:12px;margin:16px 0 0}
 .bk-field{display:grid;gap:6px}
 .bk-field label{font-size:12px;letter-spacing:.05em;color:var(--ink-2);font-weight:600}
-.bk-field input,.bk-field .bk-area{width:100%;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
+.bk-field input,.bk-field .bk-area{width:100%;background:var(--field);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
 .bk-field .bk-area{resize:vertical;min-height:56px}
 .bk-field input:focus-visible,.bk-field .bk-area:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .bk-field.is-bad input,.bk-field.is-bad .bk-area{border-color:var(--red-text)}
