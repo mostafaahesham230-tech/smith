@@ -37,16 +37,27 @@ login(){ curl -s -X POST "$U/auth/v1/token?grant_type=password" -H "apikey: $ANO
 T1=$(( (RANDOM % 400) + 100 )); T2=$(( T1 + 1 )); T3=$(( T1 + 2 )); T4=$(( T1 + 3 ))
 PH1="+2010000$(( (RANDOM % 9000) + 1000 ))"; PH2="+2010001$(( (RANDOM % 9000) + 1000 ))"; PH3="+2010002$(( (RANDOM % 9000) + 1000 ))"
 
+# The order fixtures take a real item from the live menu instead of a hardcoded id,
+# so reseeding the menu cannot break the suite. An item with no option groups keeps
+# the payload to id + qty; the expected totals are computed the way the server does.
+FIX=$(curl -s -X POST "$U/rest/v1/rpc/menu_public_list" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" -H 'Content-Type: application/json' -d '{}' \
+  | jq -c '[.[] | select(((.options|length)==0) and (.active != false))][0] // empty')
+MID=$(printf '%s' "$FIX" | jq -r '.id // empty')
+MPRICE=$(printf '%s' "$FIX" | jq -r '.price // 0')
+[ -n "$MID" ] && ok "found a plain menu item to order ($MID at $MPRICE)" || no "found a plain menu item to order"
+calc(){ awk -v s="$1" -v svc=0.12 -v txp=0.14 'BEGIN{ sub=s; srv=int(sub*svc+0.5); tax=int((sub+srv)*txp+0.5); printf "%d %d %d %d", sub, srv, tax, sub+srv+tax }'; }
+read -r SUB SVC TAX TOTAL <<<"$(calc "$(awk -v p="$MPRICE" 'BEGIN{printf "%d", p*2}')")"
+
 OWNER=$(staff admin@smithcafe.app); KITCHEN=$(staff kitchen@smithcafe.app)
 [ ${#OWNER} -gt 100 ] && ok "owner staff session" || no "owner staff session"
 [ ${#KITCHEN} -gt 100 ] && ok "kitchen staff session" || no "kitchen staff session"
 
 echo "--- guest write paths ---"
-call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T1'","p_note":"suite","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"m1","qty":2}],"p_customer_name":"SUITE"}'
+call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T1'","p_note":"suite","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"'"$MID"'","qty":2}],"p_customer_name":"SUITE"}'
 chk "place_order accepted for a guest" "$HTTP" 200
 OID=$(printf '%s' "$BODY" | jq -r '. // empty')
 call GET "/rest/v1/orders?select=subtotal,service,tax,total&id=eq.$OID" "$OWNER"
-has "server priced the order (150/18/24/192)" "$BODY" '"total":192'
+has "server priced the order ($SUB/$SVC/$TAX/$TOTAL)" "$BODY" "\"total\":$TOTAL"
 call POST /rest/v1/orders "$ANON" '{}'
 chk_in "anon direct insert into orders refused" "$HTTP" 401 403
 call POST /rest/v1/order_items "$ANON" '{"order_id":"00000000-0000-0000-0000-000000000000","name":"x","qty":1}'
@@ -70,12 +81,12 @@ call POST /rest/v1/rpc/create_reservation "$ANON" '{"p_name":"normal","p_phone":
 chk "a different guest is unaffected" "$HTTP" 200
 
 BURST=()
-for i in 1 2 3 4 5; do call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T2'","p_note":"burst","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"m1","qty":1}]}'; BURST+=("$HTTP"); done
-chk "first 5 orders at one table accepted" "${BURST[*]}" "200 200 200 200 200"
-call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T2'","p_note":"burst","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"m1","qty":1}]}'
-chk "6th order at the same table refused" "$HTTP" 400
+for i in $(seq 1 10); do call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T2'","p_note":"burst","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"'"$MID"'","qty":1}]}'; BURST+=("$HTTP"); done
+chk "first 10 orders at one table accepted" "${BURST[*]}" "200 200 200 200 200 200 200 200 200 200"
+call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T2'","p_note":"burst","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"'"$MID"'","qty":1}]}'
+chk "11th order at the same table refused" "$HTTP" 400
 has "  refusal names rate limiting" "$BODY" "too many requests"
-call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T3'","p_note":"normal","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"m1","qty":1}]}'
+call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$T3'","p_note":"normal","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"id":"'"$MID"'","qty":1}]}'
 chk "a normal order at another table is unaffected" "$HTTP" 200
 
 echo "--- staff status changes ---"
@@ -175,7 +186,7 @@ echo "--- tracking ---"
 call POST /rest/v1/rpc/track_order "$ANON" "{\"p_order_id\":\"$NID\"}"
 chk "track_order still answers for a guest" "$HTTP" 200
 chk "  order keys are pinned" "$(printf '%s' "$BODY" | jq -r '.order|keys|join(",")')" "created_at,customer_name,id,note,service,status,subtotal,table_no,tax,total"
-chk "  item keys are pinned" "$(printf '%s' "$BODY" | jq -r '.items[0]|keys|join(",")')" "id,line_total,name,qty,unit_price"
+chk "  item keys are pinned" "$(printf '%s' "$BODY" | jq -r '.items[0]|keys|join(",")')" "id,line_total,name,options,qty,unit_price"
 
 echo "--- cleanup ---"
 sql "delete from public.order_items where order_id in (select id from public.orders where note in ('suite','burst','normal','pre-fix probe'))" >/dev/null
