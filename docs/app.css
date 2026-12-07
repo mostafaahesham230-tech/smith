@@ -692,3 +692,6 @@ body{background:var(--bg);color:var(--ink)}
 .cu-item__ph--type span{font-size:30px;color:var(--amber);opacity:1;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 [data-theme="light"] .cu-item__ph--type span{color:var(--red-deep);text-shadow:none}
 .cu-item__ph--type{background:linear-gradient(155deg,var(--card-2),var(--bg) 78%)}
+/* the monogram tile sets its own type: the letter is the whole graphic */
+.cu-item__ph--type{font-family:var(--head);font-size:34px;line-height:1;color:var(--amber);display:grid;place-items:center;letter-spacing:0}
+[data-theme="light"] .cu-item__ph--type{color:var(--red-deep)}
