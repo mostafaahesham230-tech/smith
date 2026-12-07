@@ -51,7 +51,7 @@
       rev: 1, seq: 412,
       menu: { cats: S.cats, items: S.items },
       tables: S.tables, staff: S.staff, roles: S.roles,
-      settings: S.settings, orders: []
+      settings: S.settings, orders: [], reservations: []
     };
     var rnd = (function () { var x = 17; return function () { x = (x * 16807) % 2147483647; return x / 2147483647; }; })();
     var now = Date.now(), DAY = 86400000;
@@ -102,6 +102,7 @@
     if (cache) return cache;
     var s = readRaw();
     if (!s) { s = seedState(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    if (!s.reservations) s.reservations = [];
     cache = s;
     return s;
   }
@@ -216,6 +217,27 @@
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
   function mount(el, kids) { clear(el); (kids || []).forEach(function (k) { if (k) el.appendChild(k); }); }
 
+  /* ---------- reservations: saved on this device, staff move the state ---------- */
+  function resAdd(rec) {
+    return write(function (st) {
+      if (!st.reservations) st.reservations = [];
+      st.seq = (st.seq || 0) + 1;
+      var r = {
+        id: 'R-' + st.seq, no: st.seq, name: rec.name, phone: rec.phone, party: rec.party,
+        date: rec.date, time: rec.time, note: rec.note || '', status: 'new', born: Date.now()
+      };
+      st.reservations.push(r);
+      return r;
+    });
+  }
+  function resSet(id, status) {
+    return write(function (st) {
+      var r = (st.reservations || []).filter(function (x) { return x.id === id; })[0];
+      if (r) { r.status = status; r.movedAt = Date.now(); }
+      return r;
+    });
+  }
+
   /* ---------- cart (per device) ---------- */
   function cartGet() {
     try {
@@ -232,7 +254,7 @@
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
-    totals: totals, money: money, moneyEl: moneyEl, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
