@@ -757,9 +757,9 @@
     noteEl.value = cart.note || '';
     var sendBtn = h('button', {
       type: 'button', class: 'btn btn--red btn--full btn--order', id: 'sendBtn',
-      disabled: cart.lines.length ? null : true, onclick: send
+      disabled: (cart.lines.length && !ui.sending) ? null : true, onclick: send
     }, [
-      h('span', { class: 'btn__lbl', text: T('cu_send') }),
+      h('span', { class: 'btn__lbl', text: ui.sending ? T('cu_sending') : T('cu_send') }),
       h('b', { class: 'btn__sum' }, [S.moneyEl(t.total)])
     ]);
     return [
@@ -787,6 +787,10 @@
         h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', null, [S.moneyEl(t.tax)])]),
         h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(t.total)])])
       ]),
+      ui.sendErr ? h('div', { class: 'cu-send-err', role: 'alert' }, [
+        h('b', { text: T('cu_send_fail') }),
+        h('p', { text: T('cu_fail_' + ui.sendErr) })
+      ]) : null,
       sendBtn,
       h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { go('#/menu'); } }, [T('cu_more_items')]),
       h('button', { type: 'button', class: 'btn btn--line btn--full', onclick: function () { go('#/book'); } }, [T('bk_h')])
@@ -842,20 +846,44 @@
       if (f) f.focus();
       return;
     }
+    var live = !!(S.apiOn() && S.apiSupa());
+    if (ui.sending) return;
     var btn = document.getElementById('sendBtn');
     if (btn) {
       btn.classList.add('is-busy');
       var lbl = btn.querySelector('.btn__lbl');
       if (lbl) lbl.textContent = T('cu_send');
     }
+    if (live) {
+      ui.sending = true;
+      ui.sendErr = null;
+      render();
+    }
     var finish = function () {
       var id = S.createOrder({
         table: cart.table, items: cart.lines, note: cart.note, customer: who,
         onId: function (serverId, localId) {
           /* the guest's link is the server id from the moment it exists */
-          if (location.hash === '#/order/' + localId) { go('#/order/' + serverId); render(); }
+          ui.sending = false; ui.sendErr = null;
+          var h = location.hash;
+          if (h !== '#/cart' && h !== '#/order/' + localId) {
+            /* the guest wandered off while the server was answering: keep the
+               order, drop the cart, and let them find it from the menu */
+            S.cartClear(); cart = S.cartGet(); render(); return;
+          }
+          S.cartClear();
+          cart = S.cartGet();
+          go('#/order/' + serverId);
+          render();
+        },
+        onFail: function (err) {
+          /* a refused write is loud: the reason on screen, the cart untouched */
+          ui.sending = false;
+          ui.sendErr = (err && err.code) || 'server';
+          render();
         }
       });
+      if (live) return;   /* the server has the last word - wait for onId or onFail */
       S.cartClear();
       cart = S.cartGet();
       go('#/order/' + id);

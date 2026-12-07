@@ -229,7 +229,18 @@
       p_items: (o.items || []).map(function (l) {
         return { name: l.name || l.ar || '', qty: Number(l.q || l.qty) || 1, unit_price: Number(l.price || l.unit_price) || 0, line_total: Number(l.line_total) || (Number(l.price) || 0) * (Number(l.q) || 1) };
       })
-    }, false);
+    }, false).catch(function (err) {
+      /* the database refuses a send with a message ("too many requests", closed,
+         etc). Keep the reason so the cart can say what happened instead of
+         leaving the guest on a button that looks dead. */
+      var body = String((err && err.body) || '');
+      var code = 'server';
+      if (/rate|limit|too many/i.test(body)) code = 'rate';
+      else if (/closed|paused|not accepting|not open/i.test(body)) code = 'closed';
+      else if (err && !err.status) code = 'net';
+      var e2 = new Error(code); e2.code = code; e2.status = err && err.status; e2.body = body;
+      throw e2;
+    });
   }
 
   /* what this account may open: "owner", "kitchen", or null when it has no
