@@ -1,0 +1,1880 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T09:12:35.396Z",
+    "tools": [
+      {
+        "vendor": "the-smith-site",
+        "name": "tools/sbom.mjs",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "the-smith-site",
+      "version": "3.0.0"
+    },
+    "properties": [
+      {
+        "name": "npm:dependencies",
+        "value": "none"
+      },
+      {
+        "name": "files:count",
+        "value": "84"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": ".nojekyll",
+      "name": ".nojekyll",
+      "version": "e3b0c44298fc",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "0"
+        },
+        {
+          "name": "media:type",
+          "value": "application/octet-stream"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "admin.html",
+      "name": "admin.html",
+      "version": "db5e59de7847",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db5e59de7847d2a39f74efc3b5b8500cdbcd0215ad1adaec8966843899579155"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "1451"
+        },
+        {
+          "name": "media:type",
+          "value": "text/html"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "admin.js",
+      "name": "admin.js",
+      "version": "02ac77ff2a82",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "02ac77ff2a82b77e99f25d4e22f4507d744db92ec361bd72418ef507f0c632db"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "31223"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "app.css",
+      "name": "app.css",
+      "version": "e9f8c43f5833",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e9f8c43f583320752da548d3c104fe838b55879de0c05134c91dfd0e565c6f38"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "30799"
+        },
+        {
+          "name": "media:type",
+          "value": "text/css"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "app.html",
+      "name": "app.html",
+      "version": "b81a4369a42e",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b81a4369a42e301119dc0284002b9e1ee17a6e66163648db368e17d7ee45ccc0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "2015"
+        },
+        {
+          "name": "media:type",
+          "value": "text/html"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "app.js",
+      "name": "app.js",
+      "version": "5005a2fde3fa",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5005a2fde3fa41e45bf6767155f87408518bb63c0d7c747cf4094f29b7a31c16"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "29823"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "data.js",
+      "name": "data.js",
+      "version": "6cc21997cf61",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6cc21997cf61faf5f8138a8d8db52d35332ae9bf09336bc14d675a76a71a03d6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "31992"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/Almarai-400-arabic.woff2",
+      "name": "fonts/Almarai-400-arabic.woff2",
+      "version": "530903c9168c",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "530903c9168cfc13d3ef363b71c042d5c887476c4454a91223309465ae89c87f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "31672"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/Almarai-400-latin.woff2",
+      "name": "fonts/Almarai-400-latin.woff2",
+      "version": "6f289856f002",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f289856f002502ea9cc6aa85c2fd509f8aa6c3a17b5adf08f2ccc148cfeea4f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "17468"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/Almarai-700-arabic.woff2",
+      "name": "fonts/Almarai-700-arabic.woff2",
+      "version": "006fba6fe32a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "006fba6fe32a900c60f154cc9e2e142bf075078dc97a94715dd9f1f5d4e4421e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "32912"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/Almarai-700-latin.woff2",
+      "name": "fonts/Almarai-700-latin.woff2",
+      "version": "53706a39de7c",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "53706a39de7c9d9b74032b0af6549cf9809e3f98b343ea5b054a25e10b1c2e7a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "17392"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/ArefRuqaa-400-arabic.woff2",
+      "name": "fonts/ArefRuqaa-400-arabic.woff2",
+      "version": "98156c60a083",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "98156c60a0838ddb66303b31b3a048d46692e5e5fcafb04c17d44dac122b65f6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "38132"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/ArefRuqaa-400-latin.woff2",
+      "name": "fonts/ArefRuqaa-400-latin.woff2",
+      "version": "76fa53c03565",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "76fa53c03565ea3dc5452dc5c93ad0d065fe05cb2a146f6c22b00d1912a43965"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "14660"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/ArefRuqaa-700-arabic.woff2",
+      "name": "fonts/ArefRuqaa-700-arabic.woff2",
+      "version": "a2d18c431048",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2d18c431048642fd695211a9466364a3d7287942d701b4f21bce8969ed491ac"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "45936"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/ArefRuqaa-700-latin.woff2",
+      "name": "fonts/ArefRuqaa-700-latin.woff2",
+      "version": "da291d8fd9d3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "da291d8fd9d3404719a6a110fdb6d988c0fea3b10246934edd206bcef8741998"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "14492"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/OFL.txt",
+      "name": "fonts/OFL.txt",
+      "version": "0ddcf2429b27",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ddcf2429b2721d3ddc5c7cba4ec54e2e85602b0947b5bbd2f43efa03386e0ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "4258"
+        },
+        {
+          "name": "media:type",
+          "value": "text/plain"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts/PlayfairDisplay-700-latin.woff2",
+      "name": "fonts/PlayfairDisplay-700-latin.woff2",
+      "version": "28453852ea16",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28453852ea165c47b5a941be00e418402e1407002ed87507f062a1e316328fe6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "23224"
+        },
+        {
+          "name": "media:type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "fonts.css",
+      "name": "fonts.css",
+      "version": "8859c6900ba8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8859c6900ba87f09a49a84ca960cf0027ad034cdf375576f2debb618ce82510b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "2901"
+        },
+        {
+          "name": "media:type",
+          "value": "text/css"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "i18n.js",
+      "name": "i18n.js",
+      "version": "e6ef5297763d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e6ef5297763d75a67f64c01505ad9a42a190131bc8dbbff0f64ec7c9a6b7cd9f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "23698"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/breakfast-2.jpg",
+      "name": "img/items/breakfast-2.jpg",
+      "version": "3354b7749ef0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3354b7749ef0450b1758cebb1443f1b797de64232bd78a56d5b6303814319f51"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "104537"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/breakfast-4.jpg",
+      "name": "img/items/breakfast-4.jpg",
+      "version": "cc9d4632dbe9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cc9d4632dbe98bcaf78996cf80b0be4619e29928e18d0cf26edd1fd1e35fe701"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "57775"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/breakfast-6.jpg",
+      "name": "img/items/breakfast-6.jpg",
+      "version": "a14802f529a8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a14802f529a8432f5487f0ccd3ca3c775741dc895ecb346240303e74a41b6524"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "74951"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/cocktails-134.jpg",
+      "name": "img/items/cocktails-134.jpg",
+      "version": "304dc5b39b82",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "304dc5b39b828e4181138061f7370b2466f807b8030111ed428e059b78e2784e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "35698"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/desserts-78.jpg",
+      "name": "img/items/desserts-78.jpg",
+      "version": "451036cb0960",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "451036cb0960c094fbeed67a05dcbfbecc7f105f82fc3629c83ce9847fe37452"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "64450"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/frappe-101.jpg",
+      "name": "img/items/frappe-101.jpg",
+      "version": "df27033f0a7a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df27033f0a7aa2399318df940ea90211cd72547d3e61163a8a73b605e610a293"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "36843"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/frappe-104.jpg",
+      "name": "img/items/frappe-104.jpg",
+      "version": "e4987dbaa025",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4987dbaa0253d70c3fd4d694b9756499ee8f956d1c1d4165b6893075dd57370"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "48103"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/grilled-46.jpg",
+      "name": "img/items/grilled-46.jpg",
+      "version": "2f32938b3657",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f32938b3657df056fd71b5b1c4feb38d4b0d67b9f4b32234a7968dcabe8af9d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "106671"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/grilled-49.jpg",
+      "name": "img/items/grilled-49.jpg",
+      "version": "43eaeae8f669",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "43eaeae8f669a9d20e486563cd19ee234bdd94300dbe4ac1749fe4a3a89815e2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "88194"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-83.jpg",
+      "name": "img/items/hot-83.jpg",
+      "version": "34b4b4a72be6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "34b4b4a72be6b578e65b178aa2cd8db56db04000c2ed76ad5898c51c901cb271"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "45278"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-84.jpg",
+      "name": "img/items/hot-84.jpg",
+      "version": "4054b03d5d1e",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4054b03d5d1ebaa32dadd10ea6311d01e2a5321b2ae54a82f74a057db4a7b3d3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "53135"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-85.jpg",
+      "name": "img/items/hot-85.jpg",
+      "version": "4054b03d5d1e",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4054b03d5d1ebaa32dadd10ea6311d01e2a5321b2ae54a82f74a057db4a7b3d3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "53135"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-86.jpg",
+      "name": "img/items/hot-86.jpg",
+      "version": "ed4ae2e1cbb1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ed4ae2e1cbb1c38629f970ea13066195a46fb90fdb72d8d0e2ff9eaa7daf8d6a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "68963"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-87.jpg",
+      "name": "img/items/hot-87.jpg",
+      "version": "3878b747b969",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3878b747b969a4747834a7a0776d1a6b524bb1494a8948eed77d975688ab68db"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "35929"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-88.jpg",
+      "name": "img/items/hot-88.jpg",
+      "version": "7502829cc19f",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7502829cc19feff1313bb03fc3b4fd85a0ec0d9cf4ba93d5d02d3c31e83f5598"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "44658"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-89.jpg",
+      "name": "img/items/hot-89.jpg",
+      "version": "ee4f8e11a01f",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ee4f8e11a01f534e18126481a3aaf2b6dc7e166c5848a0848baf028d4011ff8a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "54692"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-91.jpg",
+      "name": "img/items/hot-91.jpg",
+      "version": "1937d7ca2dd1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1937d7ca2dd199ce5734506b5f6554beaa83c170c3a535af17ef304894119855"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "58271"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/hot-92.jpg",
+      "name": "img/items/hot-92.jpg",
+      "version": "65b9835e9e18",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65b9835e9e1835906190a46138761d2997be647e5103d10adcef53c74377107f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "44340"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/iced-105.jpg",
+      "name": "img/items/iced-105.jpg",
+      "version": "de9ed39dc197",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de9ed39dc1978d8f78c6a5273110df6ff7b43e5257b0bf9b99890595143ef887"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "48998"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/iced-106.jpg",
+      "name": "img/items/iced-106.jpg",
+      "version": "328a2333deef",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "328a2333deef6c1b24523a45849ad0cafdeae6d91d440f21624a2ba07f3b2c54"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "43238"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/iced-107.jpg",
+      "name": "img/items/iced-107.jpg",
+      "version": "2a7af78000df",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a7af78000df0010995e5d5d8218fefc09d3eeaf6e0fc6c7b25039d0d2873b65"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "35063"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/iced-108.jpg",
+      "name": "img/items/iced-108.jpg",
+      "version": "77bc48888a95",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "77bc48888a95ae96fdecda4b72bb37ca5fb0ee71cfcb8fec6541b4d6c696a5bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "29764"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/juices-150.jpg",
+      "name": "img/items/juices-150.jpg",
+      "version": "af2a568295ee",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af2a568295eeb6fa0069ead24fc7aefd8a611c0f5694771c8006a746844f6716"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "38161"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/juices-151.jpg",
+      "name": "img/items/juices-151.jpg",
+      "version": "5c8b1c46032a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c8b1c46032a4dc523ff898ea26311f144e8c9c6755e43ffb1334fcddfd694ae"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "4602"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/juices-154.jpg",
+      "name": "img/items/juices-154.jpg",
+      "version": "38441f10165d",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38441f10165d76f34e3d54ca6bce5bc3008f2207802bdd48c9f1ab110de0c4e1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "4575"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/juices-155.jpg",
+      "name": "img/items/juices-155.jpg",
+      "version": "133c314b2476",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "133c314b24760072f057b3ee15ae4ba77b9e1b97fb45aa0a3378d5d5ee7b02f6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "19530"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/pasta-66.jpg",
+      "name": "img/items/pasta-66.jpg",
+      "version": "c104f9fa1d95",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c104f9fa1d955b0336ae7035d310560f0f0adc05e498b204a928b8a5fb4fdf5c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "78276"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/pasta-67.jpg",
+      "name": "img/items/pasta-67.jpg",
+      "version": "eeb8a5ece786",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eeb8a5ece786b1f566a0dd4698be3da71e559f1252a79d3a02ade4dc1d31b476"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "97451"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/pasta-69.jpg",
+      "name": "img/items/pasta-69.jpg",
+      "version": "418be5a32714",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "418be5a32714255872abc86534ee9053a62a7821479637e50252255b4fb7ca12"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "59996"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/pasta-70.jpg",
+      "name": "img/items/pasta-70.jpg",
+      "version": "1ab2131a00e2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ab2131a00e294b71f89a1b039ec2d7d16ad0d2ed222719d0348dae3473399bd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "66995"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/pasta-71.jpg",
+      "name": "img/items/pasta-71.jpg",
+      "version": "abc0d1099bf2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "abc0d1099bf280cdc574f5d50c837f577bda0d25eb363ce0844bd196869e21f4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "76448"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/salads-13.jpg",
+      "name": "img/items/salads-13.jpg",
+      "version": "b5dcc75881b3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b5dcc75881b3116963f1869f6493f7e779a18a3753f72088736c6ad50817c8bf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "71252"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/salads-14.jpg",
+      "name": "img/items/salads-14.jpg",
+      "version": "131979588573",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1319795885731847718fe273cc0890f90c7511875537fe9ce3116a89ccb11fe1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "86674"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/salads-16.jpg",
+      "name": "img/items/salads-16.jpg",
+      "version": "6c719daa3805",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c719daa380576b2a9431ab2faec90fe141eb9cc19d22d050c1f345a145fdce1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "59699"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/salads-19.jpg",
+      "name": "img/items/salads-19.jpg",
+      "version": "6b92cf021201",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b92cf021201eef5fb71bf2b094589e4c670ec9a698659c2dfd04b003e9cd458"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "87587"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-52.jpg",
+      "name": "img/items/sandwiches-52.jpg",
+      "version": "c7564713f613",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c7564713f6133802d4b9934b4c28d5b4c43b219b8e08927efb33563f37a432ef"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "78344"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-55.jpg",
+      "name": "img/items/sandwiches-55.jpg",
+      "version": "556aca6cc892",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "556aca6cc8926bc54b4744fb39c861ec2495ca755eea87e93d61e67967149378"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "66139"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-57.jpg",
+      "name": "img/items/sandwiches-57.jpg",
+      "version": "515f7e81945f",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "515f7e81945f9988961b63018ab7f68a1a87e8173cb541f62baf096ed3e41e83"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "77651"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-58.jpg",
+      "name": "img/items/sandwiches-58.jpg",
+      "version": "0e8422558780",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0e84225587806291fa0b9587a9ba7154ced733581f5c74f982e463f195f653ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "57619"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-60.jpg",
+      "name": "img/items/sandwiches-60.jpg",
+      "version": "dc68d471c853",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc68d471c853e4a77ac1934fbb0a65be4b9caddbee2da81ab891c2bba77cc2ae"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "58850"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/sandwiches-61.jpg",
+      "name": "img/items/sandwiches-61.jpg",
+      "version": "02a3b7c5c8b8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "02a3b7c5c8b83c70abfa9d3ee5871b0b5868f66b16c51e139430cf5de7cc296b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "84070"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/shakes-111.jpg",
+      "name": "img/items/shakes-111.jpg",
+      "version": "93b8d3778ab7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93b8d3778ab7f138b362fa4e7c17af643123c3e6c3256f69ff20bf5a5d4936f7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "59125"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/shakes-116.jpg",
+      "name": "img/items/shakes-116.jpg",
+      "version": "92c114ea4e1a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "92c114ea4e1a195deed4477e2409941ebc17450a8b28fab1bf495b40190e9b6a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "41400"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-156.jpg",
+      "name": "img/items/soda-156.jpg",
+      "version": "6ed3b472dd09",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ed3b472dd09d86bf2d9f7f2ce7596192a66c9caa127fd283ece1ed3114f5819"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "3241"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-157.jpg",
+      "name": "img/items/soda-157.jpg",
+      "version": "3b154b959af6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3b154b959af6bce620920f77a8226d54433cd4ede54c5ba1e3eeaed8158a7581"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "3604"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-158.jpg",
+      "name": "img/items/soda-158.jpg",
+      "version": "f67b71503c14",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f67b71503c1415e4d5553040b96546b6f2b052b719ad9100c635aca0b69cdb7f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "3467"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-159.jpg",
+      "name": "img/items/soda-159.jpg",
+      "version": "0cfd1c4e9283",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cfd1c4e9283cf580739c8baf74946eac586347988c5bdb70edaab8f2770143b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "6021"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-160.jpg",
+      "name": "img/items/soda-160.jpg",
+      "version": "cbbc2902b262",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cbbc2902b262b5403573094e660e2712240910443f0288598b29d887b5f7a369"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "4486"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-161.jpg",
+      "name": "img/items/soda-161.jpg",
+      "version": "94c20681cff6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94c20681cff624e25d6d9e347983d66177c2dc1a5103f50d794d5cd772cfa622"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "3784"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soda-162.jpg",
+      "name": "img/items/soda-162.jpg",
+      "version": "22f6ef805512",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "22f6ef805512c39844dc97a2de458b4981a31197ffc9a982687a801e19de80c1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "3944"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soups-11.jpg",
+      "name": "img/items/soups-11.jpg",
+      "version": "54c1bdeece92",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "54c1bdeece92df9ec9deb7526a43877e74b4aad5e9cdefd177d12e249c809ad3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "91652"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soups-12.jpg",
+      "name": "img/items/soups-12.jpg",
+      "version": "e8c0d5198d4c",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8c0d5198d4caa94c362a87e067a02c37a53805b3828aae0d6216fa57b4af6a4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "77498"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soups-8.jpg",
+      "name": "img/items/soups-8.jpg",
+      "version": "9984aa70a68b",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9984aa70a68be313a62714ffad23999d375432854cd8e5f3e3ca82520429f603"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "67917"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/soups-9.jpg",
+      "name": "img/items/soups-9.jpg",
+      "version": "d79ec5d61d77",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d79ec5d61d77efa2f40a0a26dd5a03a87200a85f7847a698159b638709fc8928"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "50426"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/special-40.jpg",
+      "name": "img/items/special-40.jpg",
+      "version": "87558453ed20",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "87558453ed20dc29e17998a48a558976cbde044bae5db85fe7bc8635435d5f59"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "73863"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/starters-20.jpg",
+      "name": "img/items/starters-20.jpg",
+      "version": "6f275aaeecda",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f275aaeecdaf946959ff803c8753ee5906dc23be9890b341a278fdbef564174"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "123905"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/starters-23.jpg",
+      "name": "img/items/starters-23.jpg",
+      "version": "38d21eca0da0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38d21eca0da04d09e50c0741b1283b250bba0e64fee033039120043de4823a26"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "89270"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "img/items/starters-25.jpg",
+      "name": "img/items/starters-25.jpg",
+      "version": "eff069cb506c",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eff069cb506c628a558852b675ac1b7d08c5ec6e0deb0b71a5b645e719dd5486"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "84325"
+        },
+        {
+          "name": "media:type",
+          "value": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "index.html",
+      "name": "index.html",
+      "version": "8121ce99a3e4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8121ce99a3e4cafeac3e889074d340d33a42a6501b51ef8d97c7ec573e9450dd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "14852"
+        },
+        {
+          "name": "media:type",
+          "value": "text/html"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "kitchen.html",
+      "name": "kitchen.html",
+      "version": "5e06d8bb5ae6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e06d8bb5ae675bac5f13c5804fba926c23511bc8e418040f7a63a1626a00cc3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "1272"
+        },
+        {
+          "name": "media:type",
+          "value": "text/html"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "kitchen.js",
+      "name": "kitchen.js",
+      "version": "17569497caf0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "17569497caf0b890a6621380498cfa3e8e7ca5bc346d879f73dc05835704bf59"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "5511"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "landing.js",
+      "name": "landing.js",
+      "version": "7aa882eee562",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7aa882eee56207cb24cd63838a81fac8b532b984d3272b5c578c5d30ea27c245"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "6866"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "qr.js",
+      "name": "qr.js",
+      "version": "bb400ff66fb0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb400ff66fb05306d27130db82b83d62fa69e9b4ea9e5af52aa9166ad1750243"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "10597"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "store.js",
+      "name": "store.js",
+      "version": "15d9e193833a",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15d9e193833afd0830187a8a58567549100e52320ab79d0a93fc323ee95f3a22"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "10534"
+        },
+        {
+          "name": "media:type",
+          "value": "text/javascript"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "style.css",
+      "name": "style.css",
+      "version": "936a4adcbe5f",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "936a4adcbe5f3f5d6590440fdee4af142c01bfdbb2664decd9025ccec9c43a52"
+        }
+      ],
+      "properties": [
+        {
+          "name": "size:bytes",
+          "value": "28536"
+        },
+        {
+          "name": "media:type",
+          "value": "text/css"
+        }
+      ]
+    }
+  ]
+}
