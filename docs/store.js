@@ -472,7 +472,15 @@
             if (x) { x.remote = key; x.remoteId = key; }
           });
           if (typeof o.onId === 'function') o.onId(key, ord.id);
-        }).catch(function () {});
+        }).catch(function (err) {
+          /* the order exists only in this browser: say so instead of letting the
+             guest read a tracking screen for a ticket the kitchen never got */
+          write(function (st) {
+            var x = (st.orders || []).filter(function (y) { return y.id === ord.id; })[0];
+            if (x) { x.failed = true; x.failCode = (err && err.code) || 'server'; }
+          });
+          if (typeof o.onFail === 'function') o.onFail(err);
+        });
       }
       return ord.id;
     },
