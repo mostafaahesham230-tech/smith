@@ -290,6 +290,185 @@
     ]);
   }
 
+  /* ---------- one item's options: the groups and choices the menu prints ----------
+     Every write goes through the owner function and the screen prints the server's
+     own sentence when it refuses. Deleting a group takes its choices with it, and
+     the button says so. */
+  var optsUi = { item: null, groups: null, err: '', host: null };
+
+  function optsSay(err) {
+    optsUi.err = err ? (S.srvMessage(err) || T('ad_menu_save_fail')) : '';
+    paintOpts();
+  }
+  function optsReload() {
+    optsUi.groups = null; optsUi.err = '';
+    paintOpts();
+    S.menuPublic().then(function (rows) {
+      var r = (rows || []).filter(function (x) { return x.id === optsUi.item.id; })[0];
+      optsUi.groups = r ? (r.options || []).map(function (g) {
+        return {
+          id: g.group_id || g.id, ar: g.name_ar || '', en: g.name_en || '',
+          req: !!g.required, min: Number(g.min || 0),
+          max: (g.max == null || g.max === '') ? null : Number(g.max),
+          choices: (g.options || []).map(function (o) {
+            return { id: o.id, ar: o.name_ar || '', en: o.name_en || '', price: Number(o.price_delta) || 0, active: o.active !== false };
+          })
+        };
+      }) : [];
+      paintOpts();
+    }).catch(function (e) { optsUi.err = (e && e.status === 401) ? T('ad_menu_session') : T('ad_menu_net'); paintOpts(); });
+  }
+  function optsWrite(p) {
+    p.then(function () { optsReload(); })
+      .catch(function (e) { optsSay(e); });
+  }
+  function grpSummary(g) {
+    var bits = [g.req ? T('ad_opts_required') : T('cu_opt')];
+    bits.push(T('ad_opts_min') + ' ' + g.min);
+    bits.push(g.max == null ? T('ad_opts_no_max') : T('ad_opts_max') + ' ' + g.max);
+    return bits.join(' · ');
+  }
+  function groupCard(g) {
+    var name = inp(g.ar, 'text', { class: 'ad-input ad-input--name', 'aria-label': T('ad_opts_group_name') });
+    var req = h('input', { type: 'checkbox', checked: g.req });
+    var min = inp(String(g.min), 'number', { min: '0', step: '1', 'aria-label': T('ad_opts_min') });
+    var max = inp(g.max == null ? '' : String(g.max), 'number', { min: '0', step: '1', placeholder: T('ad_opts_no_max'), 'aria-label': T('ad_opts_max') });
+    var kids = [
+      h('div', { class: 'ad-optgrp__h' }, [
+        h('b', { text: g.ar || T('ad_opts_group_name') }),
+        h('small', { text: grpSummary(g) }),
+        h('div', { class: 'ad-optgrp__act' }, [
+          h('button', {
+            type: 'button', class: 'btn btn--sm btn--ghost',
+            onclick: function () {
+              if (!window.confirm(T('ad_opts_detach_q'))) return;
+              optsWrite(S.menuGroupDetach(g.id));
+            }
+          }, [T('ad_opts_detach')]),
+          h('button', {
+            type: 'button', class: 'btn btn--sm btn--danger',
+            onclick: function () {
+              if (!window.confirm(T('ad_opts_delete_q'))) return;
+              optsWrite(S.menuGroupDelete(g.id));
+            }
+          }, [T('ad_opts_delete')])
+        ])
+      ]),
+      field(T('ad_opts_group_name'), name),
+      h('div', { class: 'ad-opts__2' }, [
+        field(T('ad_opts_min'), min),
+        field(T('ad_opts_max'), max)
+      ]),
+      h('div', { class: 'ad-opts__foot' }, [
+        h('label', { class: 'cu-opt__r' }, [req, h('span', { text: T('ad_opts_required') })]),
+        h('button', {
+          type: 'button', class: 'btn btn--sm btn--red',
+          onclick: function () {
+            var mx = max.value.trim() === '' ? null : parseInt(max.value, 10);
+            optsWrite(S.menuGroupSave({
+              id: g.id, item_id: optsUi.item.id, name_ar: name.value.trim(), name_en: g.en,
+              required: req.checked, min: parseInt(min.value, 10) || 0, max: mx
+            }));
+          }
+        }, [T('save')])
+      ])
+    ];
+    (g.choices || []).forEach(function (o) { kids.push(optionRow(g, o)); });
+    kids.push(newOptionRow(g));
+    return h('div', { class: 'ad-optgrp' }, kids);
+  }
+  function optionRow(g, o) {
+    var name = inp(o.ar, 'text', { class: 'ad-input ad-input--name', 'aria-label': T('ad_opts_option_name') });
+    var price = inp(String(o.price), 'number', { min: '0', step: '5', 'aria-label': T('ad_opts_price') });
+    var move = sel(optsUi.groups.map(function (x) { return [x.id, x.ar || T('ad_opts_group_name')]; }), g.id, { 'aria-label': T('ad_opts_move') });
+    return h('div', { class: 'ad-optrow' + (o.active ? '' : ' is-off') }, [
+      field(T('ad_opts_option_name'), name),
+      h('div', { class: 'ad-opts__2' }, [
+        field(T('ad_opts_price'), price),
+        field(T('ad_opts_move'), move)
+      ]),
+      h('div', { class: 'ad-opts__foot' }, [
+        h('button', {
+          type: 'button', class: 'btn btn--sm btn--red',
+          onclick: function () {
+            optsWrite(S.menuOptionSave({
+              id: o.id, group_id: move.value, name_ar: name.value.trim(), name_en: o.en,
+              price_delta: parseInt(price.value, 10) || 0, active: o.active
+            }));
+          }
+        }, [T('save')]),
+        h('button', {
+          type: 'button', class: 'btn btn--sm btn--ghost',
+          onclick: function () { optsWrite(S.menuOptionSetActive(o.id, !o.active)); }
+        }, [o.active ? T('ad_hide') : T('ad_show')])
+      ])
+    ]);
+  }
+  function newOptionRow(g) {
+    var name = inp('', 'text', { class: 'ad-input ad-input--name', placeholder: T('ad_opts_option_name'), 'aria-label': T('ad_opts_option_name') });
+    var price = inp('', 'number', { min: '0', step: '5', placeholder: T('ad_opts_price'), 'aria-label': T('ad_opts_price') });
+    return h('div', { class: 'ad-optrow ad-optrow--new' }, [
+      h('div', { class: 'ad-opts__2' }, [field(T('ad_opts_option_name'), name), field(T('ad_opts_price'), price)]),
+      h('div', { class: 'ad-opts__foot' }, [
+        h('button', {
+          type: 'button', class: 'btn btn--sm btn--ghost',
+          onclick: function () {
+            if (!name.value.trim()) { window.alert(T('ad_req')); return; }
+            optsWrite(S.menuOptionSave({
+              group_id: g.id, name_ar: name.value.trim(), name_en: '',
+              price_delta: parseInt(price.value, 10) || 0, active: true
+            }));
+          }
+        }, [T('ad_opts_add_option')])
+      ])
+    ]);
+  }
+  function newGroupCard() {
+    var name = inp('', 'text', { class: 'ad-input ad-input--name', placeholder: T('ad_opts_group_name'), 'aria-label': T('ad_opts_group_name') });
+    var req = h('input', { type: 'checkbox' });
+    var min = inp('0', 'number', { min: '0', step: '1', 'aria-label': T('ad_opts_min') });
+    var max = inp('', 'number', { min: '0', step: '1', placeholder: T('ad_opts_no_max'), 'aria-label': T('ad_opts_max') });
+    return h('div', { class: 'ad-optgrp ad-optgrp--new' }, [
+      field(T('ad_opts_group_name'), name),
+      h('div', { class: 'ad-opts__2' }, [field(T('ad_opts_min'), min), field(T('ad_opts_max'), max)]),
+      h('div', { class: 'ad-opts__foot' }, [
+        h('label', { class: 'cu-opt__r' }, [req, h('span', { text: T('ad_opts_required') })]),
+        h('button', {
+          type: 'button', class: 'btn btn--sm btn--red',
+          onclick: function () {
+            if (!name.value.trim()) { window.alert(T('ad_req')); return; }
+            var mx = max.value.trim() === '' ? null : parseInt(max.value, 10);
+            optsWrite(S.menuGroupSave({
+              item_id: optsUi.item.id, name_ar: name.value.trim(), name_en: '',
+              required: req.checked, min: parseInt(min.value, 10) || 0, max: mx
+            }));
+          }
+        }, [T('ad_opts_add_group')])
+      ])
+    ]);
+  }
+  function paintOpts() {
+    var host = optsUi.host;
+    if (!host) return;
+    if (!optsUi.item.avail) { S.mount(host, [h('p', { class: 'ad-note', text: T('ad_opts_off') })]); return; }
+    var kids = [];
+    if (optsUi.err) kids.push(h('p', { class: 'ad-note ad-note--bad', role: 'alert', text: optsUi.err }));
+    if (optsUi.groups === null) kids.push(h('p', { class: 'muted', text: T('ad_loading') }));
+    else if (!optsUi.groups.length) kids.push(h('p', { class: 'muted', text: T('ad_opts_none') }));
+    (optsUi.groups || []).forEach(function (g) { kids.push(groupCard(g)); });
+    kids.push(newGroupCard());
+    kids.push(h('p', { class: 'ad-note', text: T('ad_opts_note') }));
+    S.mount(host, kids);
+  }
+  function editOptsSrv(it) {
+    optsUi.item = it; optsUi.groups = null; optsUi.err = ''; optsUi.host = h('div', null, []);
+    modal(T('ad_opts') + ' · ' + it.ar, [optsUi.host], [
+      h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { srv.items = null; srvLoad(); } }, [T('close')])
+    ]);
+    paintOpts();
+    optsReload();
+  }
+
   function menuViewSrv() {
     var cats = (S.load().menu && S.load().menu.cats) || [];
     var cat = ui.cat && cats.some(function (c) { return c.id === ui.cat; }) ? ui.cat : (cats[0] ? cats[0].id : null);
@@ -316,6 +495,7 @@
                 .catch(function () { srv.err = 'ad_menu_save_fail'; render(); });
             }
           }, [it.avail ? T('ad_hide') : T('ad_show')]),
+          h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { editOptsSrv(it); } }, [T('ad_opts')]),
           h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { editItemSrv(it); } }, [T('edit')])
         ])
       ]);
