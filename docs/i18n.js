@@ -75,6 +75,8 @@
       kt_start: 'ابدأ التحضير', kt_ready_btn: 'جاهز', kt_serve: 'اتقدّم',
       kt_none: 'مفيش طلبات هنا', kt_out: 'آخر الطلبات اللي خرجت', kt_none_yet: 'لسه مفيش',
       kt_fail: 'السيرفر مرفضش التحديث، رجّعنا الطلب مكانه. جرّب تاني.', kt_retry: 'جرّب تاني',
+      kt_lost: 'الجلسة خلصت - الطلبات مش بتتحفظ. سجّل الدخول تاني.', kt_signin: 'سجّل الدخول',
+      ad_loading: 'بنجيب من السيرفر…', ad_menu_net: 'مقدرناش نجيب المنيو من السيرفر. جرّب تاني.', ad_menu_session: 'الجلسة خلصت. سجّل الدخول تاني عشان تشوف المنيو.', ad_menu_save_fail: 'مقدرناش نحفظ التغيير. جرّب تاني.', ad_menu_srv_note: 'المنيو ده هو اللي على السيرفر، واللي بتضيفه هنا هو اللي العميل يقدر يطلبه. الإخفاء بيشيل الصنف من المنيو من غير ما يمسحه.',
       ad_status_fail: 'السيرفر مرفضش تحديث الحالة، والطلب رجع لحالته اللي كان عليها.', ad_retry: 'جرّب تاني',
 
       ad_admin: 'لوحة التحكم',
@@ -251,6 +253,8 @@
       kt_start: 'Start cooking', kt_ready_btn: 'Mark ready', kt_serve: 'Served',
       kt_none: 'No tickets here', kt_out: 'Recently served', kt_none_yet: 'Nothing yet',
       kt_fail: 'The server refused the update, so the ticket went back.', kt_retry: 'Try again',
+      kt_lost: 'The session has ended - orders are not being saved. Sign in again.', kt_signin: 'Sign in',
+      ad_loading: 'Loading from the server…', ad_menu_net: 'Could not load the menu from the server. Try again.', ad_menu_session: 'The session has ended. Sign in again to see the menu.', ad_menu_save_fail: 'Could not save that change. Try again.', ad_menu_srv_note: 'This is the server menu, and anything added here is what a guest can order. Hiding takes an item off the menu without deleting it.',
       ad_status_fail: 'The server refused the status change, so the order went back to where it was.', ad_retry: 'Try again',
 
       ad_admin: 'Admin',
