@@ -695,3 +695,59 @@ body{background:var(--bg);color:var(--ink)}
 /* the monogram tile sets its own type: the letter is the whole graphic */
 .cu-item__ph--type{font-family:var(--head);font-size:34px;line-height:1;color:var(--amber);display:grid;place-items:center;letter-spacing:0}
 [data-theme="light"] .cu-item__ph--type{color:var(--red-deep)}
+
+/* ================= B language: kitchen ================= */
+.kt-app{background:var(--kt-bg)}
+.kt-top{background:var(--kt-top);border-bottom:1px solid var(--line);padding:10px 14px;gap:10px}
+.kt-top__brand{font-family:var(--lat);letter-spacing:.1em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.kt-clock{color:var(--ink);font-variant-numeric:tabular-nums;font-size:15px}
+.kt-stats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}
+.kt-stats span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink-2);font-size:11px;letter-spacing:.04em}
+.kt-stats b{color:var(--amber-text);font-size:13px}
+.kt-cols{gap:12px;padding:12px 14px 18px}
+.kt-col{background:var(--card);border-radius:18px;padding:10px;box-shadow:var(--shadow-card);min-height:auto}
+.kt-col__h{color:var(--ink-2);letter-spacing:.14em;font-size:10.5px;padding-bottom:8px}
+.kt-col__h b{background:var(--card-2);color:var(--ink);border-radius:999px;font-size:12px}
+.kt-tk{background:var(--card-2);border:1px solid var(--line);border-radius:14px;color:var(--ink);box-shadow:none;padding:10px}
+.kt-tk__no{color:var(--amber-text);letter-spacing:.1em;font-weight:700}
+.kt-tk__tbl,.kt-tk__foot{color:var(--ink-2)}
+.kt-tk__items{color:var(--ink)}
+.kt-tk__foot{border-top:1px dashed var(--line)}
+.kt-tk__note{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px}
+.kt-tk__go{background:var(--red-deep);color:var(--on-red);border-radius:999px;padding:7px 15px;font-size:12px}
+.kt-served li{background:var(--card-2);color:var(--ink-2);border-radius:999px}
+.kt-served li b{color:var(--ink)}
+.kt-empty{background:var(--card);border:1px dashed var(--line-strong);border-radius:16px;color:var(--ink-2)}
+
+/* ================= B language: admin ================= */
+.ad-app{background:var(--bg)}
+.ad-top{background:var(--card);border-bottom:1px solid var(--line)}
+.ad-top__brand{font-family:var(--lat);letter-spacing:.1em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.ad-top__tag{background:var(--card-2);color:var(--ink-2);border-radius:999px;padding:5px 11px;font-size:11px}
+.ad-tabs{gap:8px;padding:10px 14px}
+.ad-tab{background:var(--card-2);border:0;border-radius:999px;color:var(--ink-2);min-height:38px;padding:0 15px;font-size:12.5px}
+.ad-tab.is-on{background:var(--red-deep);color:var(--on-red);box-shadow:0 6px 16px rgba(201,20,30,.28)}
+.ad-card{background:var(--card);border:0;border-radius:18px;box-shadow:var(--shadow-card);padding:16px}
+.ad-card__h{color:var(--ink);border-bottom:1px dashed var(--line);padding-bottom:10px}
+.ad-kpis{gap:10px}
+.ad-kpi{background:var(--card);border:0;border-radius:16px;box-shadow:var(--shadow-card);padding:14px}
+.ad-kpi__l{color:var(--ink-2);letter-spacing:.1em;font-size:10.5px}
+.ad-kpi__n{color:var(--ink);font-variant-numeric:tabular-nums;font-size:22px}
+.ad-tbl th{color:var(--amber-text);border-bottom:1px solid var(--line-strong);letter-spacing:.12em;font-size:10.5px;font-weight:700}
+.ad-tbl td{border-bottom:1px solid var(--line);color:var(--ink)}
+.ad-row{background:var(--card-2);border-radius:14px;padding:10px 12px}
+.ad-row__main small,.ad-note,.ad-listbar{color:var(--ink-2)}
+.ad-input,.ad-select{background:var(--card-2);border:1px solid var(--line);border-radius:12px;color:var(--ink);min-height:44px}
+.ad-input:focus,.ad-select:focus{border-color:var(--red-text);box-shadow:0 0 0 3px rgba(201,20,30,.18)}
+.ad-field>span{color:var(--ink-2)}
+.ad-modal__in{background:var(--card);border-radius:24px 24px 0 0;border-top:0;box-shadow:0 -24px 50px rgba(0,0,0,.5)}
+.ad-qr{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ad-qr small{color:var(--ink-2)}
+.ad-barwrap{background:var(--card-2);box-shadow:none}
+.ad-warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-fg);border-radius:12px}
+/* press feedback on the two dense screens */
+.kt-tk{transition:transform .12s ease,background .18s ease,border-color .18s ease}
+.kt-tk:active{transform:scale(.985)}
+.ad-row{transition:transform .12s ease,background .18s ease}
+.ad-row:active{transform:scale(.995)}
+@media (prefers-reduced-motion:reduce){.kt-tk:active,.ad-row:active{transform:none}}
