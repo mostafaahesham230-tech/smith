@@ -245,14 +245,26 @@
   }
 
   /* ---------- the hosted menu: the server's list, written through its functions ---------- */
-  var srv = { items: null, err: '', busy: false };
+  var srv = { items: null, sections: null, err: '', busy: false };
   function srvLoad() {
     if (!S.apiSupa() || srv.busy) return;
     srv.busy = true;
-    S.menuList().then(function (rows) {
+    /* the sections are the server's list, in the cafe's order, and the items carry
+       the server's section ids. Reading the sections from the site's own copy left
+       every section whose id differs (smash, sandwich, chicken, beef, tagine, meal)
+       looking empty, so the owner could not reach those items at all. */
+    Promise.all([
+      S.menuList(),
+      (S.menuSections ? S.menuSections() : Promise.resolve([]))
+    ]).then(function (res) {
+      var rows = res[0], secs = res[1];
       srv.items = (Array.isArray(rows) ? rows : []).map(function (r) {
         return { id: r.id, ar: r.name_ar, en: r.name_en || '', price: r.price, cat: r.cat, avail: r.active !== false };
       });
+      if (Array.isArray(secs) && secs.length) {
+        srv.sections = secs.slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); })
+          .map(function (c) { return { id: c.id, ar: c.name_ar, en: c.name_en || '' }; });
+      }
       srv.err = ''; srv.busy = false;
       render();
     }).catch(function (e) {
@@ -267,7 +279,7 @@
     var ar = inp(it ? it.ar : '', 'text', { placeholder: T('ad_name') });
     var en = inp(it ? it.en || '' : '', 'text', { placeholder: 'English' });
     var price = inp(it ? it.price : '', 'number', { min: '0', step: '5' });
-    var cat = sel(((S.load().menu && S.load().menu.cats) || []).map(function (c) { return [c.id, S.catName(c)]; }), it ? it.cat : ui.cat);
+    var cat = sel((srv.sections || (S.load().menu && S.load().menu.cats) || []).map(function (c) { return [c.id, S.catName(c)]; }), it ? it.cat : ui.cat);
     var active = h('input', { type: 'checkbox', checked: !it || it.avail !== false });
     var m = modal(isNew ? T('ad_new_item') : T('ad_edit_item'), [
       field(T('ad_name'), ar),
@@ -470,7 +482,7 @@
   }
 
   function menuViewSrv() {
-    var cats = (S.load().menu && S.load().menu.cats) || [];
+    var cats = srv.sections || (S.load().menu && S.load().menu.cats) || [];
     var cat = ui.cat && cats.some(function (c) { return c.id === ui.cat; }) ? ui.cat : (cats[0] ? cats[0].id : null);
     ui.cat = cat;
     if (srv.items === null) srvLoad();
