@@ -279,11 +279,14 @@
         h('h2', { text: S.nm(it) }),
         h('button', { type: 'button', class: 'cu-sheet__x', id: 'sheetClose', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
       ]),
-      S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null,
+      h('div', { class: 'cu-sheet__meta' }, [
+        S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null,
+        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) })
+      ]),
       it.img ? h('div', { class: 'cu-sheet__ph' }, [h('img', { src: it.img, alt: '', loading: 'lazy' })]) : null,
-      h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) }),
       it.desc ? h('p', { class: 'cu-sheet__d', text: it.desc }) : null,
-      optKids.length ? h('div', null, optKids) : null,
+      optKids.length ? h('div', { class: 'cu-sheet__opts' }, optKids) : null,
+      h('div', { class: 'cu-sheet__foot' }, [
       h('div', { class: 'cu-qty', role: 'group', 'aria-label': T('cu_qty') }, [
         h('button', {
           type: 'button', class: 'cu-qty__b', id: 'qtyMinus', 'aria-label': T('cu_qty') + ' −',
@@ -298,6 +301,7 @@
       h('button', { type: 'button', class: 'btn btn--red btn--full btn--order', onclick: function () { addToCart(it); } }, [
         h('span', { text: T('cu_add_cart') }),
         h('b', { class: 'btn__sum', id: 'sheetBtnSum', text: S.money(sheetUnit(it) * ui.qty) })
+      ])
       ])
     ]);
     var overlay = h('div', { class: 'cu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': S.nm(it), onclick: function (e) { if (e.target === overlay) closeSheet(); } }, [sheetIn]);

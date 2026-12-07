@@ -20,7 +20,7 @@ body{margin:0;background:var(--paper);color:var(--char);font-family:var(--body);
 img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:2px solid var(--red-deep);outline-offset:3px;box-shadow:0 0 0 5px rgba(253,253,251,.95)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .wordmark{font-family:var(--lat);font-weight:700;letter-spacing:.01em;direction:ltr;display:inline-block}
 .muted{color:var(--dim)}
@@ -106,21 +106,26 @@ a{color:inherit;text-decoration:none}
 
 /* item sheet */
 .cu-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(48,34,31,.45)}
-.cu-sheet__in{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--cream);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:4px solid var(--red)}
+.cu-sheet__in{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--cream);border-radius:18px 18px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));border-top:4px solid var(--red)}
 .cu-sheet__h{display:flex;align-items:flex-start;gap:10px}
-.cu-sheet__h h2{font-family:var(--head);font-size:24px;margin:0;flex:1 1 auto;line-height:1.35}
+.cu-sheet__h h2{font-family:var(--head);font-size:22px;margin:0;flex:1 1 auto;line-height:1.3}
+.cu-sheet__meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 0}
+.cu-sheet__meta .cu-item__en{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-sheet__meta .cu-sheet__p{flex:0 0 auto}
+.cu-sheet__opts{margin:12px 0 0;display:grid;gap:8px}
+.cu-sheet__foot{margin:14px 0 0;padding:12px 0 0;border-top:1px dotted var(--line);display:grid;gap:10px}
 .cu-sheet__x{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--char);font-size:20px;line-height:1;display:grid;place-items:center;transition:background .18s ease,transform .12s ease,border-color .18s ease}
 .cu-sheet__x:hover{background:#EFE8D9;border-color:var(--char)}
 .cu-sheet__x:active{transform:translateY(2px)}
-.cu-sheet__p{color:var(--red-deep);font-weight:700;font-size:18px;margin:4px 0 0}
-.cu-sheet__d{color:var(--brown);font-size:14px;margin:6px 0 0}
+.cu-sheet__p{color:var(--red-deep);font-weight:700;font-size:19px;margin:0;font-variant-numeric:tabular-nums}
+.cu-sheet__d{color:var(--brown);font-size:14px;line-height:1.55;margin:8px 0 0}
 .cu-opt{border-top:1px dotted var(--line);margin-top:14px;padding-top:10px}
 .cu-opt__t{font-weight:600;font-size:14px;margin:0 0 6px}
 .cu-opt__r{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
 .cu-opt__r input{width:20px;height:20px;accent-color:var(--red)}
 .cu-opt__r span{flex:1 1 auto}
 /* the stepper: one joined control, not two loose circles */
-.cu-qty{display:flex;align-items:stretch;width:100%;max-width:236px;margin:18px auto 10px;border:1.5px solid var(--char);border-radius:var(--ctl-r);background:var(--cream);box-shadow:var(--ctl-lift);overflow:hidden}
+.cu-qty{display:flex;align-items:stretch;width:100%;max-width:236px;margin:0 auto;border:1.5px solid var(--char);border-radius:var(--ctl-r);background:var(--cream);box-shadow:var(--ctl-lift);overflow:hidden}
 .cu-qty__b{flex:0 0 56px;min-height:52px;border:0;background:transparent;color:var(--char);font-size:24px;line-height:1;display:grid;place-items:center;font-weight:600;transition:background .16s ease,color .16s ease,transform .1s ease}
 .cu-qty__b:hover{background:rgba(48,34,31,.07)}
 .cu-qty__b:active{background:var(--char);color:var(--cream)}
@@ -339,7 +344,7 @@ button.ad-row__main:hover{border-color:var(--red)}
 .cu-sheet__in{animation:cuSheet .34s cubic-bezier(.22,.7,.2,1) both}
 .cu-sheet__grab{width:100%;height:26px;display:grid;place-items:center;touch-action:none;margin:-8px 0 2px}
 .cu-sheet__grab::before{content:"";width:46px;height:5px;border-radius:999px;background:var(--line)}
-.cu-sheet__ph{margin:10px 0 0;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:var(--paper);border:1px solid var(--line)}
+.cu-sheet__ph{margin:12px 0 0;height:184px;border-radius:14px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
 .cu-sheet__ph img{width:100%;height:100%;object-fit:cover}
 .cu-qty__n.pop{animation:cuPop .22s ease-out}
 @keyframes cuPop{50%{transform:scale(1.22)}}
@@ -426,7 +431,7 @@ button.ad-row__main:hover{background:rgba(237,27,38,.06);border-color:transparen
    the delete control behind a cart line is a real button, so it takes focus and Enter;
    when it is focused the line slides the same way a swipe would reveal it */
 .cu-line__del{border:0;padding:0;cursor:pointer;font:inherit;font-size:18px}
-.cu-line__del:focus{outline:3px solid var(--amber);outline-offset:-6px}
+.cu-line__del:focus{outline:2px solid var(--red-deep);outline-offset:-4px}
 .cu-line__del:focus ~ .cu-line__in{transform:translateX(-84px)}
 html[dir="rtl"] .cu-line__del:focus ~ .cu-line__in{transform:translateX(84px)}
 
