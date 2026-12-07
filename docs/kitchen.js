@@ -90,14 +90,39 @@
     }).catch(function () { roleChecked = false; });
   }
 
+  /* the one line a cook must not be able to miss */
+  function lostBanner(onSignIn) {
+    return [h('div', { class: 'kt-lost' }, [
+      h('b', { text: T('kt_lost') }),
+      h('button', {
+        type: 'button', class: 'kt-lost__b',
+        onclick: function () {
+          if (onSignIn) { location.href = 'staff.html?e=need'; return; }
+          var card = document.getElementById('signinCard');
+          if (card) card.scrollIntoView({ block: 'center' });
+          location.href = 'staff.html?e=need';
+        }
+      }, [T('kt_signin')])
+    ])];
+  }
+
   function render() {
     guard();
-    if (S.apiSupa() && !S.staff()) { S.mount(warnEl, []); S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders', 'kt_live')]); return; }
+    /* a dead session is not a login screen the cook can miss: the board says,
+       across the ticket area, that nothing is being saved */
+    var lost = !!(S.sessionLost && S.sessionLost());
+    if (S.apiSupa() && !S.staff()) {
+      S.mount(warnEl, lostBanner(true));
+      S.mount(statsEl, []);
+      S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders', 'kt_live')]);
+      return;
+    }
     if (S.apiSupa() && S.staff()) S.orderSync();
     /* a status the server refused is rolled back and said out loud, so nobody
        reads a board that disagrees with the guest's page */
     var fail = S.statusFail ? S.statusFail() : null;
-    S.mount(warnEl, fail ? [
+    if (lost) S.mount(warnEl, lostBanner(false));
+    else S.mount(warnEl, fail ? [
       h('span', { text: T('kt_fail') }),
       h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { S.setStatus(fail.id, fail.status); } }, [T('kt_retry')])
     ] : []);

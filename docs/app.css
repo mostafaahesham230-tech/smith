@@ -935,3 +935,10 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 @media (min-width:560px){.cu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 
 @media (prefers-reduced-motion: reduce){.cu-card.is-added{animation:none;outline:2px solid var(--red-deep)}}
+
+/* ---------- the kitchen's dead-session banner ----------
+   a cook must not be able to read a moving ticket as a saved one */
+.kt-lost{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%}
+.kt-lost b{font-size:14.5px;font-weight:700;line-height:1.5}
+.kt-lost__b{min-height:38px;padding:0 16px;border:0;border-radius:var(--ctl-r);background:var(--on-red);color:#8E0F16;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kt-warn:has(.kt-lost){background:var(--red-deep);border-color:var(--red-deep);color:var(--on-red);position:sticky;top:0;z-index:40}

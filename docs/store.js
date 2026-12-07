@@ -438,6 +438,9 @@
   /* the last status write the server refused: the board rolls the ticket back
      and shows a retry instead of keeping a state the guest's page never sees */
   var statusFail = null;
+  /* set when a move was attempted with no session, or the server refused it:
+     the board has to say so instead of looking like the tap worked */
+  var sessionLost = false;
 
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
@@ -476,6 +479,14 @@
     setStatus: function (id, status) {
       var cur = (load().orders || []).filter(function (x) { return x.id === id; })[0];
       var prev = cur ? { status: cur.status, stageAt: cur.stageAt, moves: (cur.moves || []).slice() } : null;
+      /* with an API on, a move without a session is not a move: the tap must not
+         slide a ticket the database will never hear about */
+      if (apiOn() && apiSupa() && !staff()) {
+        sessionLost = true;
+        statusFail = { id: id, status: status, no: cur && cur.no };
+        emit();
+        return Promise.resolve(false);
+      }
       /* optimistic: the tap lands on the board at once, the server decides after */
       writeSeq++;
       write(function (st) {
@@ -493,9 +504,10 @@
       return window.SmithAPI.setOrderStatus(key, REMOTE_OUT[status]).then(function () {
         statusPending--;
         return orderSync();
-      }).catch(function () {
+      }).catch(function (err) {
         statusPending--;
         statusFail = { id: id, status: status, no: cur && cur.no };
+        if (err && (err.status === 401 || err.status === 403 || err.auth)) sessionLost = true;
         if (prev) {
           write(function (st) {
             var o = (st.orders || []).filter(function (x) { return x.id === id; })[0];
@@ -509,6 +521,7 @@
       });
     },
     statusFail: function () { return statusFail; },
+    sessionLost: function () { if (staff()) sessionLost = false; return sessionLost; },
     item: function (s2, id) { return s2.menu.items.filter(function (i) { return i.id === id; })[0]; },
     cat: function (s2, id) { return s2.menu.cats.filter(function (c) { return c.id === id; })[0]; },
     baseUrl: function () { return location.href.split('#')[0]; },
