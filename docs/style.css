@@ -541,3 +541,18 @@ body{background:var(--bg);color:var(--ink)}
 .sm-eyebrow--amber{color:var(--amber-hi)}
 .sm-lang.langsw{color:var(--ink);border-color:var(--line-strong)}
 .sm-lang.langsw:hover{background:var(--card-2)}
+.sm-next__t{color:var(--ink)}
+.sm-next .sm-btn--cream{background:var(--red-deep);color:var(--on-red);border-color:transparent}
+.sm-next .sm-btn--cream:hover{background:var(--red-hover)}
+/* desktop landing chrome follows the theme too */
+.sm-top__nav a{color:var(--ink)}
+.sm-top__nav a:hover{border-color:var(--red-text);color:var(--red-text)}
+.sm-hero__lead{color:var(--ink-2)}
+.sm-close .sm-h2,.sm-close h2{color:var(--on-red)}
+.sm-close .sm-eyebrow,.sm-close .sm-eyebrow--amber{color:var(--amber-hi)}
+[data-theme="light"] .sm-hero__title em{color:var(--red-deep)}
+.sm-door,.sm-door a,.sm-door b,.sm-door span,.sm-door strong{color:var(--ink)}
+.sm-door__n{color:var(--amber-text)}
+.sm-door__go{color:var(--red-text)}
+.sm-foot__links a,.sm-foot a{color:var(--ink);border-bottom:1px solid var(--line-strong)}
+.sm-foot__links a:hover,.sm-foot a:hover{color:var(--red-text);border-color:var(--red-text)}
