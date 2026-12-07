@@ -577,7 +577,7 @@
         ui.bookBusy = false;
         if (!res || !res.ok) {
           var code = (res && res.error) || 'net';
-          ui.bookErr = { form: T('bk_err_' + (code === 'rate' || code === 'past' || code === 'phone' ? code : 'net')) };
+          ui.bookErr = { form: T('bk_err_' + (code === 'rate' || code === 'past' ? code : code === 'phone' ? 'phone_srv' : 'net')) };
           render();
           return;
         }
