@@ -230,6 +230,22 @@ begin
   return jsonb_build_object('group_id', btrim(p_id), 'deleted', true);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.menu_group_detach(p_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare v_row public.menu_option_groups;
+begin
+  if not public.is_owner() then raise exception 'not allowed: owner only' using errcode = '42501'; end if;
+  update public.menu_option_groups g set item_id = null where g.id = btrim(p_id) returning * into v_row;
+  if v_row.id is null then raise exception 'unknown option group: %', p_id; end if;
+  return jsonb_build_object('group_id', v_row.id, 'item_id', v_row.item_id, 'name_ar', v_row.name_ar,
+    'required', v_row.required, 'min', v_row.min_select, 'max', v_row.max_select, 'detached', true,
+    'options_kept', (select count(*) from public.menu_options o where o.group_id = v_row.id));
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.menu_group_save(p_id text DEFAULT NULL::text, p_item_id text DEFAULT NULL::text, p_name_ar text DEFAULT NULL::text, p_name_en text DEFAULT NULL::text, p_required boolean DEFAULT NULL::boolean, p_min integer DEFAULT NULL::integer, p_max integer DEFAULT NULL::integer, p_sort integer DEFAULT NULL::integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -365,7 +381,11 @@ begin
             round(p_price_delta, 2), coalesce(p_active, true), coalesce(p_sort, 0))
     returning * into v_row;
   else
+    if p_group_id is not null and not exists (select 1 from public.menu_option_groups g where g.id = btrim(p_group_id)) then
+      raise exception 'unknown option group: %', p_group_id;
+    end if;
     update public.menu_options o set
+      group_id = coalesce(nullif(btrim(coalesce(p_group_id, '')), ''), o.group_id),
       name_ar = coalesce(nullif(btrim(coalesce(p_name_ar, '')), ''), o.name_ar),
       name_en = coalesce(nullif(btrim(coalesce(p_name_en, '')), ''), o.name_en),
       price_delta = coalesce(round(p_price_delta, 2), o.price_delta),
@@ -802,6 +822,9 @@ grant execute on function is_staff() to service_role;
 revoke all on function menu_group_delete(text) from public, anon, authenticated;
 grant execute on function menu_group_delete(text) to authenticated;
 grant execute on function menu_group_delete(text) to service_role;
+revoke all on function menu_group_detach(text) from public, anon, authenticated;
+grant execute on function menu_group_detach(text) to authenticated;
+grant execute on function menu_group_detach(text) to service_role;
 revoke all on function menu_group_save(text,text,text,text,boolean,integer,integer,integer) from public, anon, authenticated;
 grant execute on function menu_group_save(text,text,text,text,boolean,integer,integer,integer) to authenticated;
 grant execute on function menu_group_save(text,text,text,text,boolean,integer,integer,integer) to service_role;
