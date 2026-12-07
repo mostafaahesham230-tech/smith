@@ -172,7 +172,48 @@
   /* ================= menu editor ================= */
 
   /* ================= reservations ================= */
+  /* staff gate: with the hosted backend configured, the bookings tab needs a
+     signed-in staff session before it shows anything */
+  function signView() {
+    var f = ui.sign || (ui.sign = { busy: false, err: '' });
+    function submit(e) {
+      if (e) e.preventDefault();
+      var em = document.getElementById('ad_email');
+      var pw = document.getElementById('ad_pass');
+      if (!em || !pw || f.busy) return;
+      f.busy = true; f.err = '';
+      render();
+      S.signIn(em.value.trim(), pw.value).then(function () {
+        f.busy = false; f.err = ''; ui.sign = null;
+        S.resSync(); render();
+      }).catch(function (err) {
+        f.busy = false;
+        f.err = (err && (err.status === 400 || err.status === 401 || err.status === 403)) ? 'ad_signin_bad' : 'ad_signin_net';
+        render();
+      });
+    }
+    return [
+      h('div', { class: 'ad-card rise' }, [
+        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T('tab_res') })]),
+        h('p', { class: 'ad-note', text: T('ad_signin_s') }),
+        h('form', { class: 'ad-sign', onsubmit: submit }, [
+          h('div', { class: 'bk-field' }, [
+            h('label', { for: 'ad_email', text: T('ad_email') }),
+            h('input', { id: 'ad_email', type: 'email', autocomplete: 'username', inputmode: 'email', required: true, value: (ui.sign && ui.sign.email) || '' })
+          ]),
+          h('div', { class: 'bk-field' }, [
+            h('label', { for: 'ad_pass', text: T('ad_pass') }),
+            h('input', { id: 'ad_pass', type: 'password', autocomplete: 'current-password', required: true })
+          ]),
+          f.err ? h('p', { class: 'ad-err', text: T(f.err) }) : null,
+          h('button', { type: 'submit', class: 'btn btn--red btn--full', disabled: f.busy ? true : null }, [f.busy ? T('ad_signin_wait') : T('ad_signin_btn')])
+        ])
+      ])
+    ];
+  }
+
   function resView(st) {
+    if (S.apiSupa() && !S.staff()) return signView();
     var all = (st.reservations || []).slice().sort(function (a, b) { return b.born - a.born; });
     var counts = { new: 0, confirmed: 0, canceled: 0 };
     all.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
@@ -197,7 +238,12 @@
         ])
       ]);
     });
+    var who = S.apiSupa() && S.staff() ? h('div', { class: 'ad-staff' }, [
+      h('span', { class: 'muted', text: T('ad_signed') + ' ' + (S.staff().email || '') }),
+      h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { S.signOut(); ui.sign = null; render(); } }, [T('ad_signout')])
+    ]) : null;
     return [
+      who,
       h('div', { class: 'ad-card rise' }, [
         h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_res') }), h('span', { class: 'muted', text: T('ad_n_orders', { n: list.length }) })]),
         chips,
