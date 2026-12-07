@@ -218,8 +218,19 @@
   function mount(el, kids) { clear(el); (kids || []).forEach(function (k) { if (k) el.appendChild(k); }); }
 
   /* ---------- reservations: saved on this device, staff move the state ---------- */
+  function apiOn() { return !!(window.SmithAPI && window.SmithAPI.ready()); }
+
+  /* pull the server's list into the local mirror so every surface re-renders */
+  function resSync() {
+    if (!apiOn()) return Promise.resolve(false);
+    return window.SmithAPI.list().then(function (rows) {
+      write(function (st) { st.reservations = rows; });
+      return true;
+    }).catch(function () { return false; });
+  }
+
   function resAdd(rec) {
-    return write(function (st) {
+    var local = write(function (st) {
       if (!st.reservations) st.reservations = [];
       st.seq = (st.seq || 0) + 1;
       var r = {
@@ -229,8 +240,18 @@
       st.reservations.push(r);
       return r;
     });
+    if (apiOn()) {
+      window.SmithAPI.add(rec).then(function (srv) {
+        write(function (st) {
+          var r = (st.reservations || []).filter(function (x) { return x.id === local.id; })[0];
+          if (r && srv && srv.id) { r.id = srv.id; r.no = srv.no || r.no; r.synced = true; }
+        });
+      }).catch(function () {});
+    }
+    return local;
   }
   function resSet(id, status) {
+    if (apiOn()) { window.SmithAPI.setStatus(id, status).then(function () { return resSync(); }).catch(function () {}); }
     return write(function (st) {
       var r = (st.reservations || []).filter(function (x) { return x.id === id; })[0];
       if (r) { r.status = status; r.movedAt = Date.now(); }
@@ -254,7 +275,7 @@
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
-    totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
