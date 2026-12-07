@@ -370,12 +370,13 @@
   }
 
   /* a guest who comes back with the server id (bookmark, reload, next day) */
-  var fetching = {};
+  var fetchingId = null, fetchingP = null;
   function orderFetch(remoteId) {
     if (!apiOn() || !apiSupa() || !remoteId) return Promise.resolve(false);
-    if (fetching[remoteId]) return fetching[remoteId];
-    fetching[remoteId] = window.SmithAPI.trackOrder(remoteId).then(function (d) {
-      if (!d || !d.order) { fetching[remoteId] = null; return false; }
+    if (fetchingId === remoteId && fetchingP) return fetchingP;
+    fetchingId = remoteId;
+    fetchingP = window.SmithAPI.trackOrder(remoteId).then(function (d) {
+      if (!d || !d.order) { fetchingId = null; fetchingP = null; return false; }
       var row = d.order;
       row.order_items = d.items || row.order_items || [];
       var mapped = mapOrder(row);
@@ -385,10 +386,10 @@
         if (!exists) s.orders.push(mapped);
         else { exists.status = mapped.status; exists.remote = mapped.id; }
       });
-      fetching[remoteId] = null;
+      fetchingId = null; fetchingP = null;
       return true;
-    }).catch(function () { fetching[remoteId] = null; return false; });
-    return fetching[remoteId];
+    }).catch(function () { fetchingId = null; fetchingP = null; return false; });
+    return fetchingP;
   }
 
   /* ---------- cart (per device) ---------- */

@@ -49,7 +49,6 @@
       cu_track: 'متابعة الطلب', cu_order_word: 'طلب',
       cu_opened: 'اتفتح {t}', cu_your_order: 'طلبك', cu_service_and_tax: 'خدمة وضريبة',
       cu_loading_t: 'بنجيب طلبك…', cu_loading_s: 'ثانية واحدة.',
-      cu_loading_t: 'Loading your order…', cu_loading_s: 'One moment.',
       cu_not_found_t: 'مش لاقيين الطلب',
       cu_not_found_s: 'يمكن اللينك قديم، أو الطلب اتمسح من الجهاز ده.',
       cu_canceled: 'الطلب ده اتلغى. كلم الويتر لو محتاج حاجة.',
