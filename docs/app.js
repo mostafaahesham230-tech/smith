@@ -18,7 +18,7 @@
   var langSlot = document.getElementById('langSlot');
 
   var cart = S.cartGet();
-  var ui = { q: '', cat: null, qty: 1, opts: {}, flash: null, ink: null };
+  var ui = { q: '', cat: null, qty: 1, opts: {}, optBad: {}, flash: null, ink: null };
 
   /* table from a QR link: app.html?t=7 */
   try {
@@ -289,7 +289,10 @@
           var o = old[r.id] || {};
           return Object.assign({}, o, {
             id: r.id, ar: r.name_ar, en: r.name_en || '',
-            price: Number(r.price), cat: r.cat, avail: true
+            price: Number(r.price), cat: r.cat, avail: true,
+            /* option groups come from the menu table when the server sends them;
+               the site's own copy is the fallback for items seeded without them */
+            opts: (Array.isArray(r.opts) && r.opts.length) ? r.opts : o.opts
           });
         });
       });
@@ -316,7 +319,7 @@
       ]),
       h('button', {
         type: 'button', class: 'cu-item__add', 'aria-label': (out ? T('cu_out') + ': ' : T('cu_add_cart') + ': ') + name,
-        disabled: out, onclick: function () { go('#/item/' + it.id); }
+        disabled: out, onclick: function () { addFromCard(it); }
       }, [out ? '×' : '+'])
     ]);
   }
@@ -418,35 +421,81 @@
   }
 
   /* ---------- item sheet ---------- */
+  /* a group can be required or optional, and can ask for a range of picks:
+     one size, exactly two sides, or up to three extras */
+  function optMin(g) { return g.req ? Math.max(1, Number(g.min || 1)) : Number(g.min || 0); }
+  function optMax(g) { return Number(g.max || (g.req ? 1 : 9)); }
+  function optOk(g) { return (ui.opts[g.id] || []).length >= optMin(g); }
+  function optBadge(g) {
+    var mn = optMin(g), mx = optMax(g);
+    if (g.req && mn === 1 && mx === 1) return T('cu_req');
+    if (g.req && mn === mx) return T('cu_pick_exact', { n: mn });
+    if (g.req && mx > mn) return T('cu_pick_range', { min: mn, max: mx });
+    if (g.req) return T('cu_req');
+    if (mx > 1) return T('cu_choose_up_to', { n: mx });
+    return T('cu_opt');
+  }
+  /* a required group that is not answered stops the add and says which one */
+  function sheetAdd(it) {
+    var missing = (it.opts || []).filter(function (g) { return !optOk(g); });
+    if (missing.length) {
+      missing.forEach(function (g) { ui.optBad[g.id] = true; });
+      render();
+      var box = document.querySelector('.cu-opt.is-bad');
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center' });
+      var first = document.querySelector('.cu-opt.is-bad input');
+      if (first) first.focus();
+      return;
+    }
+    addToCart(it);
+  }
   function sheetView(st, id) {
     var it = S.item(st, id);
     if (!it) return [];
     ui.qty = ui.qty || 1;
     var optKids = [];
     (it.opts || []).forEach(function (g) {
-      optKids.push(h('div', { class: 'cu-opt' }, [
-        h('p', { class: 'cu-opt__t' }, [g.ar, g.max === 1 ? '' : h('small', { class: 'muted', text: ' · ' + T('cu_choose_up_to', { n: g.max }) })]),
+      var mx = optMax(g), priced = g.choices.some(function (c) { return Number(c.price) > 0; });
+      optKids.push(h('div', { class: 'cu-opt' + (ui.optBad[g.id] ? ' is-bad' : ''), 'data-g': g.id }, [
+        h('p', { class: 'cu-opt__t' }, [
+          h('span', { text: g.ar }),
+          h('small', { class: 'cu-opt__b' + (g.req ? ' is-req' : ''), text: optBadge(g) })
+        ]),
         h('div', null, g.choices.map(function (ch) {
           var sel = (ui.opts[g.id] || []).indexOf(ch.id) >= 0;
           return h('label', { class: 'cu-opt__r' }, [
             h('input', {
-              type: g.max === 1 ? 'radio' : 'checkbox', name: g.id, checked: sel,
+              type: mx === 1 ? 'radio' : 'checkbox', name: g.id, checked: sel,
               onchange: function (e) {
-                var cur = ui.opts[g.id] || [];
-                if (g.max === 1) ui.opts[g.id] = [ch.id];
-                else {
-                  if (e.target.checked) cur.push(ch.id); else cur = cur.filter(function (x) { return x !== ch.id; });
-                  if (cur.length > g.max) cur = cur.slice(cur.length - g.max);
+                var cur = (ui.opts[g.id] || []).slice();
+                var wrap = document.querySelector('.cu-opt[data-g="' + g.id + '"]');
+                if (mx === 1) ui.opts[g.id] = [ch.id];
+                else if (e.target.checked) {
+                  /* at the cap the extra tap is refused and said out loud, never
+                     silently swallowed while the box still looks ticked */
+                  if (cur.length >= mx) { e.target.checked = false; if (wrap) wrap.classList.add('is-full'); return; }
+                  if (cur.indexOf(ch.id) < 0) cur.push(ch.id);
                   ui.opts[g.id] = cur;
+                  if (wrap) wrap.classList.remove('is-full');
+                } else {
+                  cur = cur.filter(function (x) { return x !== ch.id; });
+                  ui.opts[g.id] = cur;
+                  if (wrap) wrap.classList.remove('is-full');
                 }
+                if (optOk(g)) delete ui.optBad[g.id];
+                if (wrap) wrap.classList.toggle('is-bad', !optOk(g));
                 var priceEl = document.getElementById('sheetPrice');
                 if (priceEl) priceEl.replaceChildren(S.moneyEl(sheetUnit(it)));
+                var sumEl = document.getElementById('sheetBtnSum');
+                if (sumEl) sumEl.replaceChildren(S.moneyEl(sheetUnit(it) * ui.qty));
               }
             }),
             h('span', { text: ch.ar }),
-            h('span', { class: 'cu-item__p' }, [ch.price ? h('span', { text: '+' }) : null, S.moneyEl(ch.price || 0)])
+            priced ? h('span', { class: 'cu-item__p' }, [(!g.abs && ch.price) ? h('span', { text: '+' }) : null, S.moneyEl(ch.price || 0)]) : null
           ]);
-        }))
+        })),
+        h('small', { class: 'cu-bad cu-opt__h', text: T('cu_pick_hint', { n: optMin(g), g: g.ar }) }),
+        mx > 1 ? h('small', { class: 'cu-bad cu-opt__f', text: T('cu_pick_full', { n: mx }) }) : null
       ]));
     });
     var sheetIn = h('div', { class: 'cu-sheet__in', id: 'sheetIn' }, [
@@ -474,7 +523,7 @@
           onclick: function () { setQty(ui.qty + 1, it); }
         }, ['+'])
       ]),
-      h('button', { type: 'button', class: 'btn btn--red btn--full btn--order', onclick: function () { addToCart(it); } }, [
+      h('button', { type: 'button', class: 'btn btn--red btn--full btn--order', onclick: function () { sheetAdd(it); } }, [
         h('span', { text: T('cu_add_cart') }),
         h('b', { class: 'btn__sum', id: 'sheetBtnSum' }, [S.moneyEl(sheetUnit(it) * ui.qty)])
       ])
@@ -495,19 +544,23 @@
     if (minus) minus.disabled = ui.qty <= 1;
     if (sum && it) sum.replaceChildren(S.moneyEl(sheetUnit(it) * ui.qty));
   }
+  /* a choice either adds to the price (an extra) or replaces it (a size tier:
+     single / double / triple each has its own printed price) */
   function sheetUnit(it) {
-    var extra = 0;
+    var extra = 0, base = it.price;
     (it.opts || []).forEach(function (g) {
       (ui.opts[g.id] || []).forEach(function (cid) {
         var ch = g.choices.filter(function (c) { return c.id === cid; })[0];
-        if (ch) extra += ch.price || 0;
+        if (!ch) return;
+        if (g.abs) base = Number(ch.price) || 0;
+        else extra += Number(ch.price) || 0;
       });
     });
-    return it.price + extra;
+    return base + extra;
   }
   function closeSheet() {
     var from = ui.sheetFor;
-    ui.qty = 1; ui.opts = {}; ui.sheetFor = null;
+    ui.qty = 1; ui.opts = {}; ui.optBad = {}; ui.sheetFor = null;
     history.replaceState(null, '', '#/menu');
     render();
     focusItemAdd(from);
@@ -577,7 +630,9 @@
     (it.opts || []).forEach(function (g) {
       (ui.opts[g.id] || []).forEach(function (cid) {
         var ch = g.choices.filter(function (c) { return c.id === cid; })[0];
-        if (ch) opts.push({ id: ch.id, ar: ch.ar, price: ch.price || 0 });
+        /* the line stores the difference from the item's own price, so a tier
+           replaces it and an extra adds to it and the line total stays right */
+        if (ch) opts.push({ id: ch.id, ar: ch.ar, price: g.abs ? (Number(ch.price) - it.price) : (Number(ch.price) || 0) });
       });
     });
     var key = it.id + '|' + opts.map(function (o) { return o.id; }).sort().join(',');
@@ -586,7 +641,7 @@
     else cart.lines.push({ key: key, id: it.id, ar: it.ar, en: it.en, price: it.price, q: ui.qty, note: '', opts: opts });
     S.cartSet(cart);
     var added = it.id;
-    ui.qty = 1; ui.opts = {};
+    ui.qty = 1; ui.opts = {}; ui.optBad = {};
     history.replaceState(null, '', '#/menu');
     ui.flash = added;
     render();

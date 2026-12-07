@@ -970,3 +970,14 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .cu-send-err{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(237,27,38,.10);border:1px solid rgba(237,27,38,.45)}
 .cu-send-err b{display:block;font-size:14px;font-weight:700;line-height:1.5;color:var(--red-text);margin-bottom:4px}
 .cu-send-err p{margin:0;font-size:13px;line-height:1.65;color:var(--ink)}
+
+/* ---------- required option groups ----------
+   a group that must be answered says so on its own line, and an unanswered one
+   gets a red edge and a line that names what is missing */
+.cu-opt__b{margin-inline-start:8px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+.cu-opt__b.is-req{color:var(--red-text)}
+.cu-opt__h,.cu-opt__f{display:none}
+.cu-opt.is-bad .cu-opt__h{display:block;margin-top:2px}
+.cu-opt.is-full .cu-opt__f{display:block;margin-top:2px}
+.cu-opt.is-bad{padding-inline-start:10px;border-inline-start:3px solid var(--red-deep);border-radius:4px}
+.cu-opt.is-bad .cu-opt__t{margin-bottom:6px}
