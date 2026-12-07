@@ -56,5 +56,6 @@ const bom = {
   },
   components,
 };
-writeFileSync(resolve(root, out), JSON.stringify(bom, null, 2) + '\n');
+/* the report belongs in the repo root, never inside the served folder */
+writeFileSync(resolve(process.cwd(), out), JSON.stringify(bom, null, 2) + '\n');
 console.log('wrote ' + out + ' with ' + components.length + ' file components');
