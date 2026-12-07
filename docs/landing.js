@@ -182,6 +182,8 @@
   });
   paint();
   truthNote();
+  setTimeout(truthNote, 0);
+  window.addEventListener('load', truthNote);
   drawMenuLead();
   drawChips();
   fillCard();
