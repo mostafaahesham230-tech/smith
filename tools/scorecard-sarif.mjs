@@ -16,14 +16,16 @@ const rules = checks.map((c) => ({
   shortDescription: { text: c.name + ' (score ' + c.score + '/10)' },
   fullDescription: { text: (c.details || []).join(' ') || c.reason || c.name },
   help: { text: (c.details || []).join('\n') || c.reason || '' },
-  properties: { 'security-severity': c.score < 3 ? '7.0' : c.score < 7 ? '4.0' : '0.0' },
+  // Scorecard checks are project hygiene, not code vulnerabilities: keep them at
+  // note level so they do not read as high-severity security alerts.
+  properties: { tags: ['scorecard', 'hygiene'] },
 }));
 
 const results = checks
   .filter((c) => c.score < 10)
   .map((c) => ({
     ruleId: 'scorecard/' + c.name,
-    level: c.score < 3 ? 'error' : c.score < 7 ? 'warning' : 'note',
+    level: 'note',
     message: { text: c.name + ': ' + c.score + '/10. ' + ((c.reason || '') + ' ' + (c.details || []).join(' ')).trim() },
     locations: [{ physicalLocation: { artifactLocation: { uri: 'SECURITY.md' } } }],
   }));

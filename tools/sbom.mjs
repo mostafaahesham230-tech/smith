@@ -3,7 +3,7 @@
    The site has no npm dependencies, so this records the bytes that are actually
    published: pages, scripts, styles, fonts and photos. */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,13 +19,13 @@ const media = {
 
 const components = [];
 (function walk(dir) {
-  for (const name of readdirSync(dir).sort()) {
+  const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const d of entries) {
+    const name = d.name;
     const full = join(dir, name);
     const rel = relative(root, full);
     if (skipFiles.has(rel)) continue;
-    const st = statSync(full);
-    if (st.isDirectory()) { if (!skipDirs.has(name)) walk(full); continue; }
-    if (name === '.nojekyll') { /* empty marker file, still part of the build */ }
+    if (d.isDirectory()) { if (!skipDirs.has(name)) walk(full); continue; }
     const bytes = readFileSync(full);
     components.push({
       type: 'file',
