@@ -125,6 +125,15 @@ chk "owner can deactivate an item" "$HTTP" 200
 call POST /rest/v1/rpc/place_order "$ANON" '{"p_table_no":"'$((T4+1))'","p_note":"suite","p_subtotal":0,"p_service":0,"p_tax":0,"p_total":0,"p_items":[{"name":"صنف اختبار","qty":1}]}'
 chk "a deactivated item cannot be ordered" "$HTTP" 400
 has "  refusal names the item" "$BODY" "unknown menu item"
+call POST /rest/v1/rpc/menu_public_list "$ANON" '{}'
+chk "anon can read the public menu" "$HTTP" 200
+PUB=$(printf '%s' "$BODY")
+if printf '%s' "$PUB" | jq -e --arg id "$MID" 'all(.[]; .active == true) and ([.[]|select(.id==$id)]|length==0)' >/dev/null 2>&1; then
+  ok "  public menu is active items only and hides the deactivated one"
+else
+  no "  public menu leaked an inactive item or missed the flag"
+fi
+if [ "$(printf '%s' "$PUB" | jq 'length')" -gt 100 ]; then ok "  public menu carries the full menu"; else no "  public menu looks short"; fi
 call GET /rest/v1/menu_items?select=* "$ANON"
 chk "anon cannot read menu_items" "$HTTP" 401
 call POST /rest/v1/rpc/menu_items_list "$OWNER"
@@ -132,6 +141,13 @@ chk "owner can list the menu" "$HTTP" 200
 has "  list returns the new item" "$BODY" '"id":'
 
 echo "--- staff management ---"
+call POST /rest/v1/rpc/staff_list "$ANON" '{}'
+chk_in "anon cannot call staff_list" "$HTTP" 401 403
+call POST /rest/v1/rpc/staff_list "$KITCHEN" '{}'
+chk "kitchen cannot call staff_list" "$HTTP" 403
+call POST /rest/v1/rpc/staff_list "$OWNER" '{}'
+chk "owner can list the staff" "$HTTP" 200
+has "  roster carries the owner email" "$BODY" "admin@smithcafe.app"
 call POST /rest/v1/rpc/staff_create "$KITCHEN" '{"p_email":"x1@smithcafe.app","p_password":"WaiterPass123!","p_role":"kitchen"}'
 chk "kitchen cannot create a staff account" "$HTTP" 403
 call POST /rest/v1/rpc/staff_create "$OWNER" '{"p_email":"staff-test@smithcafe.app","p_password":"WaiterPass123!","p_role":"kitchen","p_display_name":"Suite staff"}'

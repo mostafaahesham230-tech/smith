@@ -76,7 +76,7 @@
       kt_none: 'مفيش طلبات هنا', kt_out: 'آخر الطلبات اللي خرجت', kt_none_yet: 'لسه مفيش',
       kt_fail: 'السيرفر مرفضش التحديث، رجّعنا الطلب مكانه. جرّب تاني.', kt_retry: 'جرّب تاني',
       kt_lost: 'الجلسة خلصت - الطلبات مش بتتحفظ. سجّل الدخول تاني.', kt_signin: 'سجّل الدخول',
-      ad_loading: 'بنجيب من السيرفر…', ad_menu_net: 'مقدرناش نجيب المنيو من السيرفر. جرّب تاني.', ad_menu_session: 'الجلسة خلصت. سجّل الدخول تاني عشان تشوف المنيو.', ad_menu_save_fail: 'مقدرناش نحفظ التغيير. جرّب تاني.', ad_menu_srv_note: 'المنيو ده هو اللي على السيرفر، واللي بتضيفه هنا هو اللي العميل يقدر يطلبه. الإخفاء بيشيل الصنف من المنيو من غير ما يمسحه.',
+      ad_loading: 'بنجيب من السيرفر…', ad_staff_add: '+ موظف', ad_staff_none: 'مفيش موظفين غيرك لحد دلوقتي.', ad_staff_owner: 'شاشة الموظفين للمالك بس. الحساب ده مش مالك.', ad_staff_net: 'مقدرناش نجيب قايمة الموظفين. جرّب تاني.', ad_staff_fail: 'مقدرناش نحفظ التغيير على الموظف. جرّب تاني.', ad_staff_on: 'شغال', ad_staff_off: 'موقوف', ad_staff_bad: 'اكتب إيميل صح وكلمة سر ٨ حروف على الأقل.', ad_staff_pass_note: 'كلمة السر دي بتتكتب مرة واحدة هنا وبتتقفل، مش بتظهر تاني. سلّمها للموظف بنفسك.', ad_role_owner: 'مالك', ad_role_kitchen: 'مطبخ', ad_menu_net: 'مقدرناش نجيب المنيو من السيرفر. جرّب تاني.', ad_menu_session: 'الجلسة خلصت. سجّل الدخول تاني عشان تشوف المنيو.', ad_menu_save_fail: 'مقدرناش نحفظ التغيير. جرّب تاني.', ad_menu_srv_note: 'المنيو ده هو اللي على السيرفر، واللي بتضيفه هنا هو اللي العميل يقدر يطلبه. الإخفاء بيشيل الصنف من المنيو من غير ما يمسحه.',
       ad_status_fail: 'السيرفر مرفضش تحديث الحالة، والطلب رجع لحالته اللي كان عليها.', ad_retry: 'جرّب تاني',
 
       ad_admin: 'لوحة التحكم',
@@ -254,7 +254,7 @@
       kt_none: 'No tickets here', kt_out: 'Recently served', kt_none_yet: 'Nothing yet',
       kt_fail: 'The server refused the update, so the ticket went back.', kt_retry: 'Try again',
       kt_lost: 'The session has ended - orders are not being saved. Sign in again.', kt_signin: 'Sign in',
-      ad_loading: 'Loading from the server…', ad_menu_net: 'Could not load the menu from the server. Try again.', ad_menu_session: 'The session has ended. Sign in again to see the menu.', ad_menu_save_fail: 'Could not save that change. Try again.', ad_menu_srv_note: 'This is the server menu, and anything added here is what a guest can order. Hiding takes an item off the menu without deleting it.',
+      ad_loading: 'Loading from the server…', ad_staff_add: '+ Staff', ad_staff_none: 'No one but you so far.', ad_staff_owner: 'The staff screen is for the owner. This account is not the owner.', ad_staff_net: 'Could not load the staff list. Try again.', ad_staff_fail: 'Could not save that change. Try again.', ad_staff_on: 'Active', ad_staff_off: 'Paused', ad_staff_bad: 'Enter a working email and a password of at least 8 characters.', ad_staff_pass_note: 'This password is typed here once and stored; it is never shown again. Hand it to them yourself.', ad_role_owner: 'Owner', ad_role_kitchen: 'Kitchen', ad_menu_net: 'Could not load the menu from the server. Try again.', ad_menu_session: 'The session has ended. Sign in again to see the menu.', ad_menu_save_fail: 'Could not save that change. Try again.', ad_menu_srv_note: 'This is the server menu, and anything added here is what a guest can order. Hiding takes an item off the menu without deleting it.',
       ad_status_fail: 'The server refused the status change, so the order went back to where it was.', ad_retry: 'Try again',
 
       ad_admin: 'Admin',

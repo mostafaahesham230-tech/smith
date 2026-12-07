@@ -494,13 +494,89 @@
   }
 
   /* ================= staff ================= */
-  function staffView(st) {
-    /* the hosted build has no roster: the people who can sign in are the accounts
-       on the server, so there is nothing here to invent or delete */
-    if (S.apiSupa()) return [h('div', { class: 'ad-card rise' }, [
-      h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_staff') }), h('span', { class: 'muted', text: T('ad_signed') + ' ' + ((S.staff() || {}).email || '') })]),
+  /* ---------- the roster as the server has it ---------- */
+  var stf = { rows: null, err: '', busy: false };
+  function staffLoad() {
+    if (!S.apiSupa() || stf.busy) return;
+    stf.busy = true;
+    S.staffList().then(function (rows) {
+      stf.rows = Array.isArray(rows) ? rows : [];
+      stf.err = ''; stf.busy = false; render();
+    }).catch(function (e) {
+      stf.busy = false;
+      stf.err = (e && (e.status === 401 || e.status === 403)) ? 'ad_staff_owner' : 'ad_staff_net';
+      render();
+    });
+  }
+
+  function addStaff() {
+    var email = inp('', 'email', { placeholder: 'name@smithcafe.app', autocomplete: 'off' });
+    var pass = inp('', 'password', { autocomplete: 'new-password' });
+    var role = sel([['kitchen', T('ad_role_kitchen')], ['owner', T('ad_role_owner')]], 'kitchen');
+    var m = modal(T('ad_staff_add'), [
+      field(T('ad_email'), email),
+      field(T('ad_pass'), pass),
+      field(T('ad_role'), role),
+      h('p', { class: 'ad-note', text: T('ad_staff_pass_note') })
+    ], [
+      h('button', {
+        type: 'button', class: 'btn btn--red btn--sm', onclick: function () {
+          var em = email.value.trim();
+          if (!em || pass.value.length < 8) { window.alert(T('ad_staff_bad')); return; }
+          m.close();
+          S.staffCreate(em, pass.value, role.value).then(function () {
+            pass.value = ''; stf.rows = null; staffLoad();
+          }).catch(function (e) {
+            stf.err = (e && (e.status === 401 || e.status === 403)) ? 'ad_staff_owner' : 'ad_staff_fail';
+            render();
+          });
+        }
+      }, [T('add')])
+    ]);
+  }
+
+  function staffViewSrv() {
+    if (stf.rows === null) staffLoad();
+    var rows = (stf.rows || []).map(function (p) {
+      var roleSel = sel([['owner', T('ad_role_owner')], ['kitchen', T('ad_role_kitchen')]], p.role || 'kitchen', { 'aria-label': T('ad_role') + ' — ' + (p.email || '') });
+      roleSel.addEventListener('change', function () {
+        S.staffSetRole(p.user_id, roleSel.value).then(function () { stf.rows = null; staffLoad(); })
+          .catch(function () { stf.err = 'ad_staff_fail'; render(); });
+      });
+      return h('div', { class: 'ad-row' }, [
+        h('div', { class: 'ad-row__main' }, [
+          h('b', { text: p.display_name || p.email || '—' }),
+          h('small', null, [(p.email || '') + ' · ' + (p.active === false ? T('ad_staff_off') : T('ad_staff_on'))])
+        ]),
+        roleSel,
+        h('div', { class: 'ad-row__act' }, [
+          h('button', {
+            type: 'button', class: 'btn btn--sm btn--ghost',
+            onclick: function () {
+              S.staffSetActive(p.user_id, p.active === false).then(function () { stf.rows = null; staffLoad(); })
+                .catch(function () { stf.err = 'ad_staff_fail'; render(); });
+            }
+          }, [p.active === false ? T('ad_staff_on') : T('ad_staff_off')])
+        ])
+      ]);
+    });
+    return [h('div', { class: 'ad-card rise' }, [
+      h('div', { class: 'ad-card__h' }, [
+        h('h2', { text: T('tab_staff') }),
+        h('div', { class: 'ad-row__act' }, [
+          h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { addStaff(); } }, [T('ad_staff_add')])
+        ])
+      ]),
+      stf.err ? h('p', { class: 'ad-note ad-note--bad', role: 'alert', text: T(stf.err) }) : null,
+      stf.rows === null ? h('p', { class: 'muted', text: T('ad_loading') }) : (rows.length ? h('div', null, rows) : h('p', { class: 'muted', text: T('ad_staff_none') })),
       h('p', { class: 'ad-note', text: T('ad_staff_live') })
     ])];
+  }
+
+  function staffView(st) {
+    /* the hosted build has no roster of its own: the people who can sign in are
+       the accounts on the server, and only an owner sees them */
+    if (S.apiSupa()) return staffViewSrv();
     var roles = st.roles;
     var rows = st.staff.map(function (p) {
       var roleSel = sel(roles.map(function (r) { return [r.id, S.roleLabel(r.id)]; }), p.role, { 'aria-label': T('ad_role') + ' — ' + p.name });

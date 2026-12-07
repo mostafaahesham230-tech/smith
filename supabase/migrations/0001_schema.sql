@@ -209,6 +209,23 @@ begin
   into v_out from public.menu_items m;
   return v_out;
 end $function$;
+CREATE OR REPLACE FUNCTION public.menu_public_list()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare v_out jsonb;
+begin
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', m.id, 'name_ar', m.name_ar, 'name_en', m.name_en,
+           'price', m.price, 'cat', m.cat, 'active', m.active)
+         order by m.cat nulls last, m.name_ar), '[]'::jsonb)
+  into v_out
+  from public.menu_items m
+  where m.active;
+  return v_out;
+end $function$;
 CREATE OR REPLACE FUNCTION public.my_role()
  RETURNS text
  LANGUAGE sql
@@ -384,6 +401,29 @@ begin
   insert into public.staff (user_id, role, display_name, active) values (v_uid, v_role, v_name, true);
   return jsonb_build_object('user_id', v_uid, 'email', v_email, 'role', v_role, 'display_name', v_name, 'active', true);
 end $function$;
+CREATE OR REPLACE FUNCTION public.staff_list()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'auth', 'pg_temp'
+AS $function$
+declare v_out jsonb;
+begin
+  if not public.is_owner() then
+    raise exception 'not allowed: owner only' using errcode = '42501';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'user_id', s.user_id,
+           'email', u.email,
+           'display_name', s.display_name,
+           'role', s.role,
+           'active', s.active)
+         order by s.active desc, s.role, u.email), '[]'::jsonb)
+  into v_out
+  from public.staff s
+  join auth.users u on u.id = s.user_id;
+  return v_out;
+end $function$;
 CREATE OR REPLACE FUNCTION public.staff_set_active(p_user_id uuid, p_active boolean)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -471,12 +511,15 @@ grant execute on function public.is_staff to authenticated;
 grant execute on function public.menu_item_save to authenticated;
 grant execute on function public.menu_item_set_active to authenticated;
 grant execute on function public.menu_items_list to authenticated;
+grant execute on function public.menu_public_list to anon;
+grant execute on function public.menu_public_list to authenticated;
 grant execute on function public.my_role to authenticated;
 grant execute on function public.place_order to anon;
 grant execute on function public.place_order to authenticated;
 grant execute on function public.set_order_status to authenticated;
 grant execute on function public.set_reservation_status to authenticated;
 grant execute on function public.staff_create to authenticated;
+grant execute on function public.staff_list to authenticated;
 grant execute on function public.staff_set_active to authenticated;
 grant execute on function public.staff_set_role to authenticated;
 grant execute on function public.track_order to anon;

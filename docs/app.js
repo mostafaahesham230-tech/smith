@@ -205,6 +205,31 @@
     ];
   }
 
+  /* the guest menu is the server's menu. Photos, descriptions and extras stay
+     from the site's own copy, keyed by the same item id, so a new item shows up
+     with its price from the server and an old one keeps its picture. */
+  var menuPulled = false;
+  function pullMenu() {
+    if (menuPulled || !S.apiSupa() || !S.menuPublic) return;
+    menuPulled = true;
+    S.menuPublic().then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      var live = rows.filter(function (r) { return r.active !== false; });
+      S.write(function (st) {
+        var old = {};
+        (st.menu.items || []).forEach(function (x) { old[x.id] = x; });
+        st.menu.items = live.map(function (r) {
+          var o = old[r.id] || {};
+          return Object.assign({}, o, {
+            id: r.id, ar: r.name_ar, en: r.name_en || '',
+            price: Number(r.price), cat: r.cat, avail: true
+          });
+        });
+      });
+      render();
+    }).catch(function () { menuPulled = false; });
+  }
+
   /* ---------- menu ---------- */
   function itemRow(it, idx) {
     var out = it.avail === false;
@@ -930,6 +955,7 @@
       if (row) { row.classList.add('is-added'); setTimeout(function () { row.classList.remove('is-added'); }, 700); }
       ui.flash = null;
     }
+    if (r.name === 'menu' || r.name === 'photos') pullMenu();
     if (r.name === 'menu' && !r.item) { attachCatSwipe(); moveInk(); }
       paintFoot();
 }

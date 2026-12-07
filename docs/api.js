@@ -269,6 +269,17 @@
      transitions, and it is the thing that refuses a move with a reason */
   /* the menu lives on the server; the editor reads and writes it there so what
      the cafe adds is what a guest can order */
+  /* what a guest may see: active items only, through the function, so the
+     screen and the charge read the same table */
+  function menuPublic() {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_public_list', {}, false);
+  }
+  function staffList() {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('staff_list', {}, true);
+  }
+
   function menuList() {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('menu_items_list', {}, true);
@@ -328,6 +339,7 @@
     createReservation: createReservation,
     setStatus: setStatus,
     setReservationStatus: setReservationStatus,
+    menuPublic: menuPublic, staffList: staffList,
     menuList: menuList, menuSave: menuSave, menuSetActive: menuSetActive,
     staffCreate: staffCreate, staffSetRole: staffSetRole, staffSetActive: staffSetActive,
     signIn: signIn,
