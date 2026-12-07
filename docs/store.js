@@ -110,9 +110,17 @@
     var s = load();
     listeners.forEach(function (fn) { try { fn(s); } catch (e) { if (window.console) console.error(e); } });
   }
+  function sig(o) {
+    var c = {};
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && k !== 'rev') c[k] = o[k];
+    return JSON.stringify(c);
+  }
   function write(fn) {
-    var s = clone(load());
+    var prev = load();
+    var before = sig(prev);
+    var s = clone(prev);
     var out = fn(s);
+    if (sig(s) === before) return out;   /* nothing changed: no write, no re-render */
     s.rev = (s.rev || 0) + 1;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
     cache = s;
@@ -219,7 +227,7 @@
 
   /* ---------- one sign-in card, used by every staff surface ---------- */
   var signState = { busy: false, err: '', email: '' };
-  function signInCard(onDone) {
+  function signInCard(onDone, subtitleKey) {
     function submit(e) {
       if (e) e.preventDefault();
       var em = document.getElementById('ad_email'), pw = document.getElementById('ad_pass');
@@ -238,7 +246,7 @@
     }
     return h('div', { class: 'ad-card rise' }, [
       h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T('ad_admin') })]),
-      h('p', { class: 'ad-note', text: T('ad_signin_s') }),
+      h('p', { class: 'ad-note', text: T(subtitleKey || 'ad_signin_s') }),
       h('form', { class: 'ad-sign', onsubmit: submit }, [
         h('div', { class: 'bk-field' }, [
           h('label', { for: 'ad_email', text: T('ad_email') }),
@@ -262,13 +270,17 @@
   function signOut() { return window.SmithAPI.signOut(); }
 
   /* pull the server's list into the local mirror so every surface re-renders */
+  var syncing = false;
   function resSync() {
     if (!apiOn()) return Promise.resolve(false);
     if (apiSupa() && !staff()) return Promise.resolve(false);
+    if (syncing) return Promise.resolve(false);
+    syncing = true;
     return window.SmithAPI.list().then(function (rows) {
       write(function (st) { st.reservations = rows; });
+      syncing = false;
       return true;
-    }).catch(function () { return false; });
+    }).catch(function () { syncing = false; return false; });
   }
 
   function resAdd(rec) {
@@ -324,14 +336,18 @@
     };
   }
 
+  var orderSyncing = false;
   function orderSync() {
     if (!apiOn() || !apiSupa()) return Promise.resolve(false);
     if (!staff()) return Promise.resolve(false);
+    if (orderSyncing) return Promise.resolve(false);
+    orderSyncing = true;
     return window.SmithAPI.listOrders().then(function (rows) {
       var mapped = (rows || []).map(mapOrder);
       write(function (s) { s.orders = mapped; });
+      orderSyncing = false;
       return true;
-    }).catch(function () { return false; });
+    }).catch(function () { orderSyncing = false; return false; });
   }
 
   /* the guest's tracking screen: the order id is the key, so ask the function */
@@ -353,6 +369,29 @@
     }).catch(function () { return false; });
   }
 
+  /* a guest who comes back with the server id (bookmark, reload, next day) */
+  var fetchingId = null, fetchingP = null;
+  function orderFetch(remoteId) {
+    if (!apiOn() || !apiSupa() || !remoteId) return Promise.resolve(false);
+    if (fetchingId === remoteId && fetchingP) return fetchingP;
+    fetchingId = remoteId;
+    fetchingP = window.SmithAPI.trackOrder(remoteId).then(function (d) {
+      if (!d || !d.order) { fetchingId = null; fetchingP = null; return false; }
+      var row = d.order;
+      row.order_items = d.items || row.order_items || [];
+      var mapped = mapOrder(row);
+      write(function (s) {
+        if (!s.orders) s.orders = [];
+        var exists = s.orders.filter(function (x) { return x.id === mapped.id || x.remote === mapped.id; })[0];
+        if (!exists) s.orders.push(mapped);
+        else { exists.status = mapped.status; exists.remote = mapped.id; }
+      });
+      fetchingId = null; fetchingP = null;
+      return true;
+    }).catch(function () { fetchingId = null; fetchingP = null; return false; });
+    return fetchingP;
+  }
+
   /* ---------- cart (per device) ---------- */
   function cartGet() {
     try {
@@ -371,7 +410,7 @@
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
     totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync,
     apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut,
-    orderSync: orderSync, orderTrack: orderTrack, signInCard: signInCard, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    orderSync: orderSync, orderTrack: orderTrack, orderFetch: orderFetch, signInCard: signInCard, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
@@ -389,11 +428,13 @@
             return { name: l.ar || l.name || '', q: l.q, price: l.price, line_total: l.price * l.q };
           })
         }).then(function (id) {
-          if (!id) return;
+          var key = typeof id === 'string' ? id : (id && (id.id || id.order_id));
+          if (!key) return;
           write(function (st) {
             var x = (st.orders || []).filter(function (y) { return y.id === ord.id; })[0];
-            if (x) x.remote = typeof id === 'string' ? id : (id.id || id.order_id || null);
+            if (x) { x.remote = key; x.remoteId = key; }
           });
+          if (typeof o.onId === 'function') o.onId(key, ord.id);
         }).catch(function () {});
       }
       return ord.id;

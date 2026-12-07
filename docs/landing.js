@@ -167,7 +167,13 @@
   /* ---------- boot ---------- */
   if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('sm-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('sm-lang'));
+  /* on the live build the note has to describe the real thing, not the demo */
+  function truthNote() {
+    var n = document.querySelector('[data-i18n="lg_app_note"]');
+    if (n && window.SmithAPI && window.SmithAPI.supa) n.textContent = window.I18N.t('lg_app_note_live');
+  }
   window.I18N.onChange(function () {
+    truthNote();
     paint();
     drawMenuLead();
     drawChips();
@@ -175,6 +181,7 @@
     drawDots();
   });
   paint();
+  truthNote();
   drawMenuLead();
   drawChips();
   fillCard();

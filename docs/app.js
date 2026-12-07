@@ -496,7 +496,7 @@
 
     return [
       h('h2', { class: 'h2 rise' }, [T('bk_h')]),
-      h('p', { class: 'muted rise', 'data-d': '1' }, [T('bk_lead')]),
+      h('p', { class: 'muted rise', 'data-d': '1' }, [T(S.apiSupa() ? 'bk_lead_live' : 'bk_lead')]),
       h('form', { class: 'bk-form rise', 'data-d': '2', novalidate: true, onsubmit: function (ev) { ev.preventDefault(); submit(); } }, [
         field('name', T('bk_name'), { type: 'text', autocomplete: 'name', required: true }),
         field('phone', T('bk_phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true }),
@@ -626,7 +626,13 @@
       if (lbl) lbl.textContent = T('cu_send');
     }
     var finish = function () {
-      var id = S.createOrder({ table: cart.table, items: cart.lines, note: cart.note });
+      var id = S.createOrder({
+        table: cart.table, items: cart.lines, note: cart.note,
+        onId: function (serverId, localId) {
+          /* the guest's link is the server id from the moment it exists */
+          if (location.hash === '#/order/' + localId) { go('#/order/' + serverId); render(); }
+        }
+      });
       S.cartClear();
       cart = S.cartGet();
       go('#/order/' + id);
@@ -644,6 +650,14 @@
         if (location.hash.indexOf('#/order/') !== 0) { clearInterval(ui.trackTimer); ui.trackTimer = null; return; }
         S.orderTrack(location.hash.split('/')[2]).then(function (moved) { if (moved) render(); });
       }, 15000);
+    }
+    if (!o && S.apiSupa()) {
+      /* the link the guest kept: ask the database for it */
+      if (!ui.fetchingFor || ui.fetchingFor !== id) {
+        ui.fetchingFor = id;
+        S.orderFetch(id).then(function (ok) { ui.fetchingFor = null; if (ok) render(); });
+      }
+      return [h('div', { class: 'cu-empty' }, [h('b', { text: T('cu_loading_t') }), h('p', { class: 'muted', text: T('cu_loading_s') })])];
     }
     if (!o) {
       return [h('div', { class: 'cu-empty' }, [
