@@ -305,7 +305,7 @@
 
   /* ---------- orders: same shape as reservations ---------- */
   var REMOTE_IN = { preparing: 'cooking', served: 'served', new: 'new', cancelled: 'canceled' };
-  var REMOTE_OUT = { new: 'new', cooking: 'preparing', ready: 'preparing', served: 'served', canceled: 'cancelled' };
+  var REMOTE_OUT = { new: 'new', cooking: 'preparing', ready: 'ready', served: 'served', canceled: 'cancelled' };
 
   function mapOrder(r) {
     var items = (r.order_items || []).map(function (i) {

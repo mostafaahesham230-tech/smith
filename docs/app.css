@@ -188,6 +188,8 @@ a{color:inherit;text-decoration:none}
 .cu-track{margin-top:14px;border:1.5px solid var(--line-strong);border-radius:14px;padding:16px;background:var(--card);position:relative}
 .cu-track::before{content:"";position:absolute;inset:5px;border:1px dotted var(--terra);border-radius:10px;pointer-events:none}
 .cu-track__no{display:flex;justify-content:space-between;align-items:baseline;gap:10px;position:relative}
+/* keep the order number LTR inside an RTL line */
+.cu-track__id{display:flex;align-items:baseline;gap:8px}
 .cu-track__no b{font-family:var(--head);font-size:24px;color:var(--red-text);direction:ltr;unicode-bidi:isolate;display:inline-block}
 .cu-stepsl{list-style:none;margin:16px 0 0;padding:0;position:relative}
 .cu-stepl{display:flex;gap:12px;padding-bottom:18px;position:relative}
@@ -399,7 +401,6 @@ button.ad-row__main:hover{border-color:var(--red)}
 .cu-step button:active{background:var(--red-deep);color:var(--on-red)}
 
 /* kitchen */
-.kt-col{animation:cuRise .4s cubic-bezier(.22,.7,.2,1) both}
 .kt-tk{touch-action:pan-y;transition:transform .18s cubic-bezier(.22,.7,.2,1),box-shadow .2s;will-change:transform}
 .kt-tk.is-fresh{animation:ktFresh .6s ease-out both}
 @keyframes ktFresh{0%{box-shadow:0 0 0 3px var(--amber),var(--shadow-card)}100%{box-shadow:var(--shadow-card)}}

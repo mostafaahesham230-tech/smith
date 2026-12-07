@@ -673,14 +673,14 @@
       o.status === 'canceled' ? h('div', { class: 'cu-banner' }, [T('cu_canceled')]) : null,
       h('div', { class: 'cu-track rise' }, [
         h('div', { class: 'cu-track__no' }, [
-          h('div', null, [h('span', { class: 'eyebrow', text: T('cu_order_word') }), h('b', { text: '#' + o.no })]),
+          h('div', { class: 'cu-track__id' }, [h('span', { class: 'eyebrow', text: T('cu_order_word') }), h('b', { dir: 'ltr', text: '#' + o.no })]),
           h('div', { class: 'pill pill--' + o.status, text: S.statusLabel(o.status) })
         ]),
         h('p', { class: 'muted', text: T('table_n', { n: o.table }) + ' · ' + T('cu_opened', { t: S.clock(o.born) }) }),
         steps
       ]),
       h('div', { class: 'ad-card rise', 'data-d': '2' }, [
-        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('cu_your_order') }), h('span', { class: 'muted' }, [S.moneyEl(o.total)])]),
+        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('cu_your_order') }), h('span', { class: 'muted', text: T('cu_items_n', { n: o.items.length }) })]),
         items,
         o.note ? h('p', { class: 'kt-tk__note', text: T('ad_note_prefix', { t: o.note }) }) : null,
         h('div', { class: 'cu-tot' }, [
