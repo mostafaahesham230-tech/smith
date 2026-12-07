@@ -464,9 +464,11 @@
           items: o.items.map(function (l) {
             /* the ids go with the line: the database prices the options itself,
                the number on screen is only what the guest sees */
+            /* the database reads qty and the chosen option ids under "options",
+               and prices both itself */
             return {
-              item_id: l.id, name: l.ar || l.name || '', q: l.q,
-              option_ids: (l.opts || []).map(function (x) { return x.id; }),
+              item_id: l.id, name: l.ar || l.name || '', qty: l.q,
+              options: (l.opts || []).map(function (x) { return x.id; }),
               price: l.price, line_total: l.price * l.q
             };
           })

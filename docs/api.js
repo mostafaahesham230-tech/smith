@@ -226,8 +226,19 @@
       p_note: o.note || '',
       p_customer_name: (o.customer || '').trim() || null,
       p_subtotal: o.subtotal, p_service: o.service, p_tax: o.tax, p_total: o.total,
+      /* the database reads qty and the chosen option ids under "options", and
+         prices both itself. The numbers here are the guest's view. */
       p_items: (o.items || []).map(function (l) {
-        return { name: l.name || l.ar || '', qty: Number(l.q || l.qty) || 1, unit_price: Number(l.price || l.unit_price) || 0, line_total: Number(l.line_total) || (Number(l.price) || 0) * (Number(l.q) || 1) };
+        var qty = Number(l.qty || l.q) || 1;
+        var unit = Number(l.unit_price != null ? l.unit_price : l.price) || 0;
+        return {
+          item_id: l.item_id || l.id || null,
+          name: l.name || l.ar || '',
+          qty: qty,
+          options: l.options || ((l.opts || []).map(function (x) { return x.id; })),
+          unit_price: unit,
+          line_total: Number(l.line_total) || unit * qty
+        };
       })
     }, false).catch(function (err) {
       /* the database refuses a send with a message ("too many requests", closed,
