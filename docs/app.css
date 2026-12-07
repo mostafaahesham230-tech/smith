@@ -907,3 +907,31 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .kt-warn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 12px 0;padding:10px 14px;border:1px solid var(--red);border-radius:var(--ctl-r);background:rgba(237,27,38,.16);color:var(--ink);font-size:14px;font-weight:600}
 .kt-warn:empty{display:none}
 .ad-staff{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+
+/* ---------- menu: the list/photo toggle and the photo wall ----------
+   The list stays the default read; the photos are the same menu, browsed by eye. */
+.cu-modes{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--card-2)}
+.cu-mode{border:0;background:transparent;color:var(--ink-2);min-height:28px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.cu-mode.is-on{background:var(--red-deep);color:var(--on-red);font-weight:700}
+.cu-mode:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cu-card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+.cu-card__open{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:inherit;color:inherit}
+.cu-card__ph{display:grid;place-items:center;aspect-ratio:1;background:var(--card-2);overflow:hidden}
+.cu-card__ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cu-card__ph--type{background:radial-gradient(120% 100% at 30% 20%,var(--card-2),var(--card))}
+.cu-card__type{font-family:var(--head);font-size:44px;color:var(--ink-3);line-height:1;opacity:.9}
+.cu-card__b{display:flex;flex-direction:column;gap:4px;padding:9px 10px 11px}
+.cu-card__n{margin:0;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.cu-card__p{color:var(--amber-text);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.cu-card__p small{color:var(--ink-2);font-size:9px}
+.cu-card__add{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--solid-bg);color:var(--solid-fg);font-size:19px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.28);cursor:pointer;transition:transform .12s ease}
+.cu-card__add:active{transform:scale(.92)}
+.cu-card__add[disabled]{background:var(--card-2);color:var(--ink-3);box-shadow:none}
+.cu-card.is-out .cu-card__ph{opacity:.5}
+.cu-card.is-added{animation:cuAdded .7s ease}
+@keyframes cuAdded{0%{box-shadow:0 0 0 0 var(--red-deep)}40%{box-shadow:0 0 0 3px var(--red-deep)}100%{box-shadow:var(--shadow-card)}}
+.cu-menu-note{margin:14px 14px 0;text-align:center;font-size:11.5px;color:var(--ink-2)}
+@media (min-width:560px){.cu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+
+@media (prefers-reduced-motion: reduce){.cu-card.is-added{animation:none;outline:2px solid var(--red-deep)}}
