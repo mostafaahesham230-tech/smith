@@ -129,14 +129,7 @@
       return fetch(REST + '/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) })
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
     }
-    return fetch(SUPA + '/rest/v1/reservations', {
-      method: 'POST',
-      headers: (function () { var h = anonHeaders(); h.Prefer = 'return=minimal'; return h; })(),
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      if (!res.ok) throw new Error('http ' + res.status);
-      return { ok: true };
-    });
+    return createReservation(rec);
   }
 
   function setStatus(id, status) {
@@ -177,9 +170,43 @@
     return fetch(SUPA + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args) })
       .then(function (res) {
         if (res.status === 401 || res.status === 403) { if (asStaff) saveSession(null); throw authError(res); }
-        if (!res.ok) throw new Error('http ' + res.status);
+        if (!res.ok) {
+          /* the functions refuse with a message; keep it so the screen can say
+             what actually happened instead of "something went wrong" */
+          return res.text().then(function (t) {
+            var e = new Error('http ' + res.status);
+            e.status = res.status;
+            e.body = t || '';
+            throw e;
+          });
+        }
         return res.json();
       });
+  }
+
+  /* a reservation is created by the database, never by an insert: the server
+     owns the status, the date check and the rate limit */
+  function createReservation(rec) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('create_reservation', {
+      p_name: rec.name,
+      p_phone: rec.phone,
+      p_party_size: Number(rec.party) || 1,
+      p_res_date: rec.date,
+      p_res_time: rec.time,
+      p_note: rec.note || ''
+    }, false).then(function (id) {
+      return { ok: true, id: typeof id === 'string' ? id : null };
+    }).catch(function (err) {
+      var body = String((err && err.body) || '');
+      var code = 'server';
+      if (/rate|limit|too many/i.test(body)) code = 'rate';
+      else if (/past|date/i.test(body)) code = 'past';
+      else if (/phone/i.test(body)) code = 'phone';
+      else if (err && !err.status) code = 'net';
+      var e2 = new Error(code); e2.code = code; e2.status = err && err.status;
+      throw e2;
+    });
   }
 
   function placeOrder(o) {
@@ -222,15 +249,19 @@
     });
   }
 
+  /* a status move goes through the function, never a direct update: it owns the
+     transitions, and it is the thing that refuses a move with a reason */
   function setOrderStatus(id, status) {
     if (!supaMode()) return Promise.reject(new Error('no api'));
-    return fresh().then(function () {
-      var h = authHeaders(); h.Prefer = 'return=minimal';
-      return fetch(SUPA + '/rest/v1/orders?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: h, body: JSON.stringify({ status: status }) });
-    }).then(function (res) {
-      if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
-      if (!res.ok) throw new Error('http ' + res.status);
-      return { ok: true };
+    return rpc('set_order_status', { p_order_id: id, p_status: status }, true).then(function (out) {
+      return { ok: true, status: (out && out.status) || status };
+    }).catch(function (err) {
+      var body = String((err && err.body) || '');
+      var e2 = new Error('refused');
+      e2.status = err && err.status;
+      e2.refused = !!(err && err.status === 400);
+      e2.body = body;
+      throw e2;
     });
   }
 
@@ -244,6 +275,7 @@
     ping: ping,
     list: list,
     add: add,
+    createReservation: createReservation,
     setStatus: setStatus,
     signIn: signIn,
     signOut: signOut,

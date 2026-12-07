@@ -284,28 +284,40 @@
     }).catch(function () { syncing = false; return false; });
   }
 
+  /* the booking is only real once the database has it: with an API on, nothing
+     is written locally until create_reservation returns, so a refused booking
+     never shows up as a reservation the cafe cannot see */
   function resAdd(rec) {
-    var local = write(function (st) {
-      if (!st.reservations) st.reservations = [];
-      st.seq = (st.seq || 0) + 1;
-      var r = {
-        id: 'R-' + st.seq, no: st.seq, name: rec.name, phone: rec.phone, party: rec.party,
-        date: rec.date, time: rec.time, note: rec.note || '', status: 'new', born: Date.now()
-      };
-      st.reservations.push(r);
-      return r;
-    });
-    if (apiOn()) {
-      window.SmithAPI.add(rec).then(function (srv) {
-        write(function (st) {
-          var r = (st.reservations || []).filter(function (x) { return x.id === local.id; })[0];
-          if (r && srv && srv.id) { r.id = srv.id; r.no = srv.no || r.no; r.synced = true; }
-          else if (r) { r.synced = true; }
-        });
-        if (apiSupa() && staff()) resSync();
-      }).catch(function () {});
+    if (!apiOn()) {
+      var local = write(function (st) {
+        if (!st.reservations) st.reservations = [];
+        st.seq = (st.seq || 0) + 1;
+        var r = {
+          id: 'R-' + st.seq, no: st.seq, name: rec.name, phone: rec.phone, party: rec.party,
+          date: rec.date, time: rec.time, note: rec.note || '', status: 'new', born: Date.now()
+        };
+        st.reservations.push(r);
+        return r;
+      });
+      return Promise.resolve({ ok: true, rec: local });
     }
-    return local;
+    return window.SmithAPI.add(rec).then(function (srv) {
+      var r = write(function (st) {
+        if (!st.reservations) st.reservations = [];
+        st.seq = (st.seq || 0) + 1;
+        var x = {
+          id: (srv && srv.id) || ('R-' + st.seq), no: st.seq, name: rec.name, phone: rec.phone,
+          party: rec.party, date: rec.date, time: rec.time, note: rec.note || '',
+          status: 'new', born: Date.now(), synced: true
+        };
+        st.reservations.push(x);
+        return x;
+      });
+      if (apiSupa() && staff()) resSync();
+      return { ok: true, rec: r };
+    }).catch(function (err) {
+      return { ok: false, error: (err && err.code) || 'net' };
+    });
   }
   function resSet(id, status) {
     if (apiOn() && (!apiSupa() || staff())) { window.SmithAPI.setStatus(id, status).then(function () { return resSync(); }).catch(function () {}); }

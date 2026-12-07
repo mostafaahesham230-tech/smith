@@ -570,10 +570,20 @@
         return;
       }
       var rec = { name: name, phone: phone, party: party, date: f.date, time: f.time, note: (f.note || '').trim() };
-      S.resAdd(rec);
       ui.bookErr = null;
-      ui.book = rec;
+      ui.bookBusy = true;
       render();
+      S.resAdd(rec).then(function (res) {
+        ui.bookBusy = false;
+        if (!res || !res.ok) {
+          var code = (res && res.error) || 'net';
+          ui.bookErr = { form: T('bk_err_' + (code === 'rate' || code === 'past' ? code : code === 'phone' ? 'phone_srv' : 'net')) };
+          render();
+          return;
+        }
+        ui.book = rec;
+        render();
+      });
     }
 
     return [
@@ -588,7 +598,8 @@
         ]),
         field('time', T('bk_time'), { type: 'time', step: '900' }),
         h('div', { class: 'bk-field' + (errs.note ? ' is-bad' : '') }, [h('label', { for: 'bk_note', text: T('bk_note') }), noteEl]),
-        h('button', { type: 'submit', class: 'btn btn--red btn--full' }, [T('bk_send')])
+        errs.form ? h('p', { class: 'bk-err bk-err--form', role: 'alert', text: errs.form }) : null,
+        h('button', { type: 'submit', class: 'btn btn--red btn--full', disabled: ui.bookBusy ? true : null }, [T(ui.bookBusy ? 'bk_sending' : 'bk_send')])
       ])
     ];
   }
