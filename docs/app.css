@@ -338,7 +338,8 @@ button.ad-row__main:hover{border-color:var(--red)}
 
 .ad-top__links{display:flex;gap:6px;margin-inline-start:auto}
 .ad-place{display:grid;gap:2px;min-width:0}
-.ad-place__meta{font-size:11.5px;color:rgba(253,253,251,.72);line-height:1.3}
+.ad-place__meta{display:grid;gap:1px;min-width:0;font-size:11.5px;color:rgba(253,253,251,.72);line-height:1.3}
+.ad-place__line{display:block;min-width:0;overflow-wrap:anywhere}
 .ad-top__act{display:flex;align-items:center;gap:8px;margin-inline-start:0}
 .ad-top__who{font-size:11.5px;color:rgba(253,253,251,.72);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
 @media (max-width:520px){.ad-top__who{display:none}}
@@ -480,11 +481,13 @@ button.ad-row__main:hover{background:rgba(237,27,38,.06);border-color:transparen
 .cu-lang.langsw{color:var(--ink-2);border-color:var(--line);background:var(--card)}
 .cu-lang.langsw:active{background:var(--bg-2)}
 /* the strip reads as a scroller: the side that still has content fades out
-   instead of slicing a chip in half (--cf0 = inline-start side, --cf1 = inline-end) */
-.cu-cats{--cf0:0px;--cf1:0px;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%)}
-.cu-cats[data-fade="none"]{-webkit-mask-image:none;mask-image:none}
+   instead of slicing a chip in half (--cf0 = inline-start side, --cf1 = inline-end).
+   The fade is painted over the chips, never as a mask on the strip itself: the strip
+   sticks under the header, and a masked strip lets the list scroll through it. */
+.cu-cats{--cf0:0px;--cf1:0px;background:var(--bg)}
+.cu-cats::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to right,var(--bg) 0,transparent var(--cf0),transparent calc(100% - var(--cf1)),var(--bg) 100%)}
+.cu-cats[data-fade="none"]::after{background:none}
 @media (min-width:720px){.cu-cats{padding-inline-start:max(14px,calc((100% - 640px)/2))}}
 
 
