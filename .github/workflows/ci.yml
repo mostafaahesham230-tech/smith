@@ -41,9 +41,4 @@ jobs:
           done
 
       - name: No off-site subresources
-        run: |
-          set -e
-          if grep -rnE '(src|href)="https?://' --include=*.html . ; then
-            echo "off-site subresource found"; exit 1
-          fi
-          echo "clean"
+        run: python3 tools/no-offsite.py
