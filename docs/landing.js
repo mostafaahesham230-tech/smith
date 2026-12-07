@@ -165,6 +165,7 @@
   }
 
   /* ---------- boot ---------- */
+  if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('sm-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('sm-lang'));
   window.I18N.onChange(function () {
     paint();

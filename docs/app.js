@@ -280,8 +280,8 @@
         h('button', { type: 'button', class: 'cu-sheet__x', id: 'sheetClose', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
       ]),
       h('div', { class: 'cu-sheet__meta' }, [
-        S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null,
-        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) })
+        h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) }),
+        S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null
       ]),
       it.img ? h('div', { class: 'cu-sheet__ph' }, [h('img', { src: it.img, alt: '', loading: 'lazy' })]) : null,
       it.desc ? h('p', { class: 'cu-sheet__d', text: it.desc }) : null,
@@ -660,6 +660,7 @@
   });
 
   /* language */
+  if (window.themeSwitch) langSlot.appendChild(window.themeSwitch('cu-theme'));
   langSlot.appendChild(window.langSwitch('cu-lang'));
   window.I18N.onChange(function () { ui.ink = null; render(); setTimeout(catsFade, 40); });
   catsEl.addEventListener('scroll', catsFade, { passive: true });
