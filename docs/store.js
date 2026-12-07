@@ -522,6 +522,8 @@
     },
     statusFail: function () { return statusFail; },
     /* the menu as the server has it: the editor reads and writes there */
+    menuPublic: function () { return window.SmithAPI.menuPublic(); },
+    staffList: function () { return window.SmithAPI.staffList(); },
     menuList: function () { return window.SmithAPI.menuList(); },
     menuSave: function (it) { return window.SmithAPI.menuSave(it); },
     menuSetActive: function (id, active) { return window.SmithAPI.menuSetActive(id, active); },
