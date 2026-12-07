@@ -11,28 +11,42 @@ on:
 permissions: read-all
 
 jobs:
-  analysis:
-    name: scorecard
+  scorecard:
+    name: ossf scorecard
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
-      id-token: write
       contents: read
-      actions: read
+      security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: ossf/scorecard-action@62b2cac7ed8198b15735ed49ab1e5cf35480ba46 # v2.4.0
-        with:
-          results_file: results.sarif
-          results_format: sarif
-          publish_results: true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: scorecard-results
-          path: results.sarif
-          retention-days: 5
+
+      # The official scorecard-action pulls its image from gcr.io, which refuses
+      # the pull right now ("this API method requires billing"). The CLI is the
+      # same scanner, so it runs here instead, pinned by the tarball's SHA-256.
+      - name: OSSF Scorecard 5.2.1
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: 5.2.1
+          SHA256: ae54ef0b3ecae4b2d0086a9f99cd44d5c0830e00a51aa0461981178ba4c29fcd
+        run: |
+          set -euo pipefail
+          tgz="scorecard_${V}_linux_amd64.tar.gz"
+          curl -sSfL "https://github.com/ossf/scorecard/releases/download/v${V}/$tgz" -o "/tmp/$tgz"
+          echo "${SHA256}  /tmp/$tgz" | sha256sum -c -
+          tar -xzf "/tmp/$tgz" -C /tmp scorecard
+          /tmp/scorecard version | head -3
+          /tmp/scorecard --repo="github.com/${{ github.repository }}" --format json --output scorecard.json --show-details
+
+      - name: Map the result to SARIF
+        run: node tools/scorecard-sarif.mjs scorecard.json scorecard.sarif
+
       - uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         with:
-          sarif_file: results.sarif
+          sarif_file: scorecard.sarif
+          category: scorecard
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: scorecard-json
+          path: scorecard.json
+          retention-days: 30
