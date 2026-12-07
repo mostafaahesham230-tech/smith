@@ -64,6 +64,8 @@
       kt_live: 'بث مباشر', kt_working: 'شغال دلوقتي: {n}', kt_tables: 'الترابيزات {n}',
       kt_start: 'ابدأ التحضير', kt_ready_btn: 'جاهز', kt_serve: 'اتقدّم',
       kt_none: 'مفيش طلبات هنا', kt_out: 'آخر الطلبات اللي خرجت', kt_none_yet: 'لسه مفيش',
+      kt_fail: 'السيرفر مرفضش التحديث، رجّعنا الطلب مكانه. جرّب تاني.', kt_retry: 'جرّب تاني',
+      ad_status_fail: 'السيرفر مرفضش تحديث الحالة، والطلب رجع لحالته اللي كان عليها.', ad_retry: 'جرّب تاني',
 
       ad_admin: 'لوحة التحكم',
       tab_orders: 'الطلبات', tab_menu: 'المنيو', tab_staff: 'الموظفين',
@@ -225,6 +227,8 @@
       kt_live: 'Live', kt_working: 'Running now: {n}', kt_tables: 'Tables {n}',
       kt_start: 'Start cooking', kt_ready_btn: 'Mark ready', kt_serve: 'Served',
       kt_none: 'No tickets here', kt_out: 'Recently served', kt_none_yet: 'Nothing yet',
+      kt_fail: 'The server refused the update, so the ticket went back.', kt_retry: 'Try again',
+      ad_status_fail: 'The server refused the status change, so the order went back to where it was.', ad_retry: 'Try again',
 
       ad_admin: 'Admin',
       tab_orders: 'Orders', tab_menu: 'Menu', tab_staff: 'Team',

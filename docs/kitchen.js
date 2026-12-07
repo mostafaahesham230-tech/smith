@@ -6,6 +6,7 @@
 
   var colsEl = document.getElementById('cols');
   var statsEl = document.getElementById('stats');
+  var warnEl = document.getElementById('warn');
   var servedEl = document.getElementById('served');
   var clockEl = document.getElementById('clock');
   var liveLbl = document.getElementById('liveLbl');
@@ -77,8 +78,15 @@
   }
 
   function render() {
-    if (S.apiSupa() && !S.staff()) { S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders')]); return; }
+    if (S.apiSupa() && !S.staff()) { S.mount(warnEl, []); S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders')]); return; }
     if (S.apiSupa() && S.staff()) S.orderSync();
+    /* a status the server refused is rolled back and said out loud, so nobody
+       reads a board that disagrees with the guest's page */
+    var fail = S.statusFail ? S.statusFail() : null;
+    S.mount(warnEl, fail ? [
+      h('span', { text: T('kt_fail') }),
+      h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { S.setStatus(fail.id, fail.status); } }, [T('kt_retry')])
+    ] : []);
     var st = S.load();
     liveLbl.textContent = T('kt_live');
     var active = st.orders.filter(function (o) { return o.status === 'new' || o.status === 'cooking' || o.status === 'ready'; });
