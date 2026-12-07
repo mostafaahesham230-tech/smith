@@ -482,9 +482,9 @@ html[dir="rtl"] .cu-line__del:focus ~ .cu-line__in{transform:translateX(84px)}
 /* ---------- the tab strip reads as a scroller ----------
    same fade affordance as the guest category strip (--cf0 = inline-start side,
    --cf1 = inline-end); tabsFade() in admin.js keeps the two values current */
-.ad-tabs{--cf0:0px;--cf1:0px;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%)}
+.ad-tabs{--cfL:0px;--cfR:0px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--cfL),#000 calc(100% - var(--cfR)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 var(--cfL),#000 calc(100% - var(--cfR)),transparent 100%)}
 .ad-tabs[data-fade="none"]{-webkit-mask-image:none;mask-image:none}
 
 
@@ -855,3 +855,13 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .pill--new{background:var(--warn-bg);color:var(--warn-fg)}
 .pill--confirmed{background:var(--ok-bg);color:var(--ok-fg)}
 .pill--canceled{background:var(--served-bg);color:var(--served-fg)}
+
+/* the no-photo badge is a mark, not a frame: no border, no inset ring */
+.cu-item__ph--type{background:var(--bg-2);border:0;box-shadow:none}
+.cu-item__ph--type::after{display:none}
+/* the tab strip always shows which edge is clipped */
+.ad-tabs{scroll-padding-inline:20px}
+
+/* the no-photo badge: a quiet mark, never an accent letter in a frame */
+.cu-item .cu-item__ph--type,.cu-item__ph.cu-item__ph--type{color:var(--ink-2);border:0;box-shadow:none;background:var(--bg-2);font-family:var(--body);font-size:16px;font-weight:600}
+.cu-item .cu-item__ph--type::after{display:none}
