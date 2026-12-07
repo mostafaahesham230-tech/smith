@@ -195,6 +195,17 @@
     }, false);
   }
 
+  /* what this account may open: "owner", "kitchen", or null when it has no
+     staff row. A network failure rejects, so it is never mistaken for no access. */
+  function myRole() {
+    if (!supaMode() || !session) return Promise.resolve(null);
+    return rpc('my_role', {}, true).then(function (v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') return v;
+      return v.role || null;
+    });
+  }
+
   function trackOrder(id) {
     if (!supaMode() || !id) return Promise.reject(new Error('no api'));
     return rpc('track_order', { p_order_id: id }, false);
@@ -238,6 +249,7 @@
     signOut: signOut,
     placeOrder: placeOrder,
     trackOrder: trackOrder,
+    myRole: myRole,
     listOrders: listOrders,
     setOrderStatus: setOrderStatus,
     staff: function () { return session; }

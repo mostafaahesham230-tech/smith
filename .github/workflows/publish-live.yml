@@ -39,11 +39,12 @@ jobs:
           window.SMITH_SUPA = { url: '$SUPABASE_URL', key: '$SUPABASE_ANON_KEY' };
           window.SMITH_API = '';
           EOF
-          for f in out/app.html out/admin.html out/kitchen.html; do
+          for f in out/app.html out/admin.html out/kitchen.html out/staff.html; do
             sed -i "s|connect-src 'none'|connect-src $SUPABASE_URL|" "$f"
           done
           touch out/.nojekyll
           grep -q "connect-src $SUPABASE_URL" out/app.html
+          grep -q "connect-src $SUPABASE_URL" out/staff.html
           grep -q "$SUPABASE_URL" out/config.js
           echo "built: $(ls out | wc -l) files"
 
