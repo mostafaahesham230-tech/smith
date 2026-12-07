@@ -1,0 +1,47 @@
+name: smith-backend-tests
+# Runs the backend suite against the live project hourly and opens an issue when it
+# fails, so a broken backend cannot pass silently.
+# Needs one repository secret: SUPABASE_PAT (a Supabase personal access token with
+# access to the project). Without it the job fails at the first step and says so.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secret is present
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+        run: |
+          if [ -z "${SUPABASE_PAT:-}" ]; then
+            echo "::error::SUPABASE_PAT is not set. Add a Supabase personal access token as a repository secret named SUPABASE_PAT."
+            exit 1
+          fi
+          printf '%s' "$SUPABASE_PAT" > "$RUNNER_TEMP/pat"
+      - name: Run the backend suite
+        env:
+          PAT_FILE: ${{ runner.temp }}/pat
+        run: bash supabase/tests/backend-tests-2.sh 2>&1 | tee "$RUNNER_TEMP/suite.log"
+      - name: Open or update an issue on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = 'Smith backend tests failing';
+            let log = '';
+            try { log = fs.readFileSync(process.env.RUNNER_TEMP + '/suite.log', 'utf8').slice(-6000); } catch (e) {}
+            const body = `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}\n\n\`\`\`\n${log}\n\`\`\``;
+            const open = await github.rest.issues.listForRepo({...context.repo, state: 'open', labels: 'backend-tests'});
+            const hit = open.data.find(i => i.title === title);
+            if (hit) {
+              await github.rest.issues.createComment({...context.repo, issue_number: hit.number, body});
+            } else {
+              await github.rest.issues.create({...context.repo, title, body, labels: ['backend-tests']});
+            }

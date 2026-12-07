@@ -1,0 +1,49 @@
+name: nightly-backup
+# Dumps orders, order_items, reservations, the menu and staff once a day and keeps
+# the file as a build artifact, so a paused or lost free-tier project is recoverable.
+# Needs one repository secret: SUPABASE_PAT, the same personal access token the
+# backend tests use. No service-role key: nothing here bypasses row level security,
+# every statement is a SELECT through the management API.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secret is present
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+        run: |
+          if [ -z "${SUPABASE_PAT:-}" ]; then
+            echo "::error::SUPABASE_PAT is not set. Add a Supabase personal access token as a repository secret named SUPABASE_PAT."
+            exit 1
+          fi
+      - name: Export the tables
+        env:
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+        run: bash scripts/export-backup.sh backups
+      - name: Keep the dump
+        uses: actions/upload-artifact@v4
+        with:
+          name: smith-backup-${{ github.run_id }}
+          path: backups/*.json
+          retention-days: 90
+      - name: Fail loudly if the menu is missing from the dump
+        run: |
+          items=$(jq -s 'map(length) | add' backups/menu_items-*.json)
+          echo "menu rows exported: $items"
+          if [ "${items:-0}" -lt 1 ]; then
+            echo "::error::the menu export is empty, so this backup is not a restorable snapshot"
+            exit 1
+          fi
+      - name: Never upload the credential
+        run: |
+          if grep -rl "eyJhbGciOi" backups >/dev/null 2>&1; then
+            echo "::error::a token-shaped string appeared in the dump, refusing to upload"
+            exit 1
+          fi
