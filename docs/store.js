@@ -217,6 +217,43 @@
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
   function mount(el, kids) { clear(el); (kids || []).forEach(function (k) { if (k) el.appendChild(k); }); }
 
+  /* ---------- one sign-in card, used by every staff surface ---------- */
+  var signState = { busy: false, err: '', email: '' };
+  function signInCard(onDone) {
+    function submit(e) {
+      if (e) e.preventDefault();
+      var em = document.getElementById('ad_email'), pw = document.getElementById('ad_pass');
+      if (!em || !pw || signState.busy) return;
+      signState.email = em.value.trim();
+      signState.busy = true; signState.err = '';
+      if (onDone) onDone();
+      signIn(em.value.trim(), pw.value).then(function () {
+        signState.busy = false; signState.err = '';
+        if (onDone) onDone();
+      }).catch(function (err) {
+        signState.busy = false;
+        signState.err = (err && (err.status === 400 || err.status === 401 || err.status === 403)) ? 'ad_signin_bad' : 'ad_signin_net';
+        if (onDone) onDone();
+      });
+    }
+    return h('div', { class: 'ad-card rise' }, [
+      h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T('ad_admin') })]),
+      h('p', { class: 'ad-note', text: T('ad_signin_s') }),
+      h('form', { class: 'ad-sign', onsubmit: submit }, [
+        h('div', { class: 'bk-field' }, [
+          h('label', { for: 'ad_email', text: T('ad_email') }),
+          h('input', { id: 'ad_email', type: 'email', autocomplete: 'username', inputmode: 'email', required: true, value: signState.email })
+        ]),
+        h('div', { class: 'bk-field' }, [
+          h('label', { for: 'ad_pass', text: T('ad_pass') }),
+          h('input', { id: 'ad_pass', type: 'password', autocomplete: 'current-password', required: true })
+        ]),
+        signState.err ? h('p', { class: 'ad-err', text: T(signState.err) }) : null,
+        h('button', { type: 'submit', class: 'btn btn--red btn--full', disabled: signState.busy ? true : null }, [signState.busy ? T('ad_signin_wait') : T('ad_signin_btn')])
+      ])
+    ]);
+  }
+
   /* ---------- reservations: saved on this device, staff move the state ---------- */
   function apiOn() { return !!(window.SmithAPI && window.SmithAPI.configured); }
   function apiSupa() { return !!(window.SmithAPI && window.SmithAPI.supa); }
@@ -266,6 +303,56 @@
     });
   }
 
+  /* ---------- orders: same shape as reservations ---------- */
+  var REMOTE_IN = { preparing: 'cooking', served: 'served', new: 'new', cancelled: 'canceled' };
+  var REMOTE_OUT = { new: 'new', cooking: 'preparing', ready: 'preparing', served: 'served', canceled: 'cancelled' };
+
+  function mapOrder(r) {
+    var items = (r.order_items || []).map(function (i) {
+      return { id: i.id, ar: i.name, en: i.name, price: Number(i.unit_price) || 0, q: Number(i.qty) || 1, note: '', opts: [] };
+    });
+    return {
+      id: r.id, remote: r.id, no: String(r.id).replace(/-/g, '').slice(0, 4),
+      table: r.table_no === null || r.table_no === undefined || r.table_no === '' ? null : Number(r.table_no),
+      items: items, note: r.note || '',
+      subtotal: Number(r.subtotal) || 0, service: Number(r.service) || 0,
+      tax: Number(r.tax) || 0, total: Number(r.total) || 0,
+      status: REMOTE_IN[r.status] || r.status || 'new',
+      born: r.created_at ? Date.parse(r.created_at) : Date.now(),
+      stageAt: r.created_at ? Date.parse(r.created_at) : Date.now(),
+      moves: [{ s: REMOTE_IN[r.status] || 'new', at: Date.now() }]
+    };
+  }
+
+  function orderSync() {
+    if (!apiOn() || !apiSupa()) return Promise.resolve(false);
+    if (!staff()) return Promise.resolve(false);
+    return window.SmithAPI.listOrders().then(function (rows) {
+      var mapped = (rows || []).map(mapOrder);
+      write(function (s) { s.orders = mapped; });
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  /* the guest's tracking screen: the order id is the key, so ask the function */
+  function orderTrack(localId) {
+    if (!apiOn() || !apiSupa()) return Promise.resolve(false);
+    var o = (load().orders || []).filter(function (x) { return x.id === localId; })[0];
+    var key = o && (o.remote || (/^[0-9a-f-]{20,}$/.test(o.id) ? o.id : null));
+    if (!key) return Promise.resolve(false);
+    return window.SmithAPI.trackOrder(key).then(function (d) {
+      if (!d || !d.order) return false;
+      var st2 = d.order.status;
+      write(function (s) {
+        var x = (s.orders || []).filter(function (y) { return y.id === localId; })[0];
+        if (!x) return;
+        var nx = REMOTE_IN[st2] || st2;
+        if (nx && nx !== x.status) { x.status = nx; x.stageAt = Date.now(); x.moves.push({ s: nx, at: Date.now() }); }
+      });
+      return true;
+    }).catch(function () { return false; });
+  }
+
   /* ---------- cart (per device) ---------- */
   function cartGet() {
     try {
@@ -283,18 +370,42 @@
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
     totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync,
-    apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut,
+    orderSync: orderSync, orderTrack: orderTrack, signInCard: signInCard, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
     createOrder: function (o) {
-      return write(function (st) {
-        var ord = makeOrder(st, o.items, o.table, Date.now(), 'new', o.note);
-        st.orders.push(ord);
-        return ord.id;
+      var ord = write(function (st) {
+        var x = makeOrder(st, o.items, o.table, Date.now(), 'new', o.note);
+        st.orders.push(x);
+        return x;
       });
+      if (apiOn() && apiSupa()) {
+        window.SmithAPI.placeOrder({
+          table: o.table, note: o.note, subtotal: ord.subtotal, service: ord.service,
+          tax: ord.tax, total: ord.total,
+          items: o.items.map(function (l) {
+            return { name: l.ar || l.name || '', q: l.q, price: l.price, line_total: l.price * l.q };
+          })
+        }).then(function (id) {
+          if (!id) return;
+          write(function (st) {
+            var x = (st.orders || []).filter(function (y) { return y.id === ord.id; })[0];
+            if (x) x.remote = typeof id === 'string' ? id : (id.id || id.order_id || null);
+          });
+        }).catch(function () {});
+      }
+      return ord.id;
     },
     setStatus: function (id, status) {
+      if (apiOn() && apiSupa() && staff()) {
+        var cur = (load().orders || []).filter(function (x) { return x.id === id; })[0];
+        var key = cur && (cur.remote || (/^[0-9a-f-]{20,}$/.test(cur.id) ? cur.id : null));
+        if (key && REMOTE_OUT[status]) {
+          window.SmithAPI.setOrderStatus(key, REMOTE_OUT[status]).then(function () { return orderSync(); }).catch(function () {});
+        }
+      }
       write(function (st) {
         var o = st.orders.filter(function (x) { return x.id === id; })[0];
         if (!o) return;
