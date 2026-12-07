@@ -462,7 +462,13 @@
           table: o.table, note: o.note, customer: o.customer, subtotal: ord.subtotal, service: ord.service,
           tax: ord.tax, total: ord.total,
           items: o.items.map(function (l) {
-            return { name: l.ar || l.name || '', q: l.q, price: l.price, line_total: l.price * l.q };
+            /* the ids go with the line: the database prices the options itself,
+               the number on screen is only what the guest sees */
+            return {
+              item_id: l.id, name: l.ar || l.name || '', q: l.q,
+              option_ids: (l.opts || []).map(function (x) { return x.id; }),
+              price: l.price, line_total: l.price * l.q
+            };
           })
         }).then(function (id) {
           var key = typeof id === 'string' ? id : (id && (id.id || id.order_id));
@@ -531,6 +537,7 @@
     statusFail: function () { return statusFail; },
     /* the menu as the server has it: the editor reads and writes there */
     menuPublic: function () { return window.SmithAPI.menuPublic(); },
+    menuSections: function () { return window.SmithAPI.menuSections(); },
     staffList: function () { return window.SmithAPI.staffList(); },
     menuList: function () { return window.SmithAPI.menuList(); },
     menuSave: function (it) { return window.SmithAPI.menuSave(it); },

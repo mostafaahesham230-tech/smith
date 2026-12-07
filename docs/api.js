@@ -286,6 +286,11 @@
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('menu_public_list', {}, false);
   }
+  /* the sections in the order the cafe prints them */
+  function menuSections() {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_sections_list', {}, false);
+  }
   function staffList() {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('staff_list', {}, true);
@@ -350,7 +355,7 @@
     createReservation: createReservation,
     setStatus: setStatus,
     setReservationStatus: setReservationStatus,
-    menuPublic: menuPublic, staffList: staffList,
+    menuPublic: menuPublic, menuSections: menuSections, staffList: staffList,
     menuList: menuList, menuSave: menuSave, menuSetActive: menuSetActive,
     staffCreate: staffCreate, staffSetRole: staffSetRole, staffSetActive: staffSetActive,
     signIn: signIn,
