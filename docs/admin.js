@@ -74,6 +74,9 @@
   function todayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
 
   function ordersView(st) {
+    /* orders live on the server, so a signed-out tab shows the gate, never the
+       browser's cached copy of somebody else's shift */
+    if (S.apiSupa() && !S.staff()) return signView('tab_orders', 'ad_signin_s_orders');
     var t0 = todayStart();
     var today = st.orders.filter(function (o) { return o.born >= t0 && o.status !== 'canceled'; });
     var open = st.orders.filter(function (o) { return o.status === 'new' || o.status === 'cooking' || o.status === 'ready'; });
@@ -125,7 +128,14 @@
       ]);
     });
 
+    var fail = S.statusFail ? S.statusFail() : null;
+    var failBar = fail ? h('div', { class: 'ad-fail', role: 'alert' }, [
+      h('span', { text: T('ad_status_fail') }),
+      h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { S.setStatus(fail.id, fail.status); } }, [T('ad_retry')])
+    ]) : null;
+
     return [
+      failBar,
       kpis,
       h('div', { class: 'ad-card rise', 'data-d': '1' }, [
         h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_orders') }), h('span', { class: 'muted', text: T('ad_n_orders', { n: list.length }) })]),
@@ -174,18 +184,20 @@
   /* ================= reservations ================= */
   /* staff gate: with the hosted backend configured, the bookings tab needs a
      signed-in staff session before it shows anything */
-  function signView() {
-    var f = ui.sign || (ui.sign = { busy: false, err: '' });
+  function signView(labelKey, subKey) {
+    var f = ui.sign || (ui.sign = { busy: false, err: '', email: '' });
     function submit(e) {
       if (e) e.preventDefault();
       var em = document.getElementById('ad_email');
       var pw = document.getElementById('ad_pass');
       if (!em || !pw || f.busy) return;
+      f.email = em.value.trim();
       f.busy = true; f.err = '';
       render();
       S.signIn(em.value.trim(), pw.value).then(function () {
         f.busy = false; f.err = ''; ui.sign = null;
-        S.resSync(); render();
+        ui.syncedAt = 0; /* the tab's own sync runs on the render right after this */
+        render();
       }).catch(function (err) {
         f.busy = false;
         f.err = (err && (err.status === 400 || err.status === 401 || err.status === 403)) ? 'ad_signin_bad' : 'ad_signin_net';
@@ -194,12 +206,12 @@
     }
     return [
       h('div', { class: 'ad-card rise' }, [
-        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T('tab_res') })]),
-        h('p', { class: 'ad-note', text: T('ad_signin_s') }),
+        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_signin_t') }), h('span', { class: 'muted', text: T(labelKey || 'tab_res') })]),
+        h('p', { class: 'ad-note', text: T(subKey || 'ad_signin_s') }),
         h('form', { class: 'ad-sign', onsubmit: submit }, [
           h('div', { class: 'bk-field' }, [
             h('label', { for: 'ad_email', text: T('ad_email') }),
-            h('input', { id: 'ad_email', type: 'email', autocomplete: 'username', inputmode: 'email', required: true, value: (ui.sign && ui.sign.email) || '' })
+            h('input', { id: 'ad_email', type: 'email', autocomplete: 'username', inputmode: 'email', required: true, value: f.email || '' })
           ]),
           h('div', { class: 'bk-field' }, [
             h('label', { for: 'ad_pass', text: T('ad_pass') }),
@@ -480,7 +492,9 @@
   }
   function tablesView(st) {
     var busy = {};
-    st.orders.forEach(function (o) {
+    /* the QR codes are local, but "busy" comes from orders: with no staff session
+       it would be yesterday's cache, so show no busy mark at all */
+    (S.apiSupa() && !S.staff() ? [] : st.orders).forEach(function (o) {
       if (o.status === 'new' || o.status === 'cooking' || o.status === 'ready') busy[o.table] = true;
     });
     var grid = h('div', { class: 'ad-qrs' }, st.tables.slice().sort(function (a, b) { return a.n - b.n; }).map(function (t) {
@@ -534,6 +548,7 @@
 
   /* ================= statistics ================= */
   function statsView(st) {
+    if (S.apiSupa() && !S.staff()) return signView('tab_stats', 'ad_signin_s_orders');
     var t0 = todayStart();
     var today = st.orders.filter(function (o) { return o.born >= t0 && o.status !== 'canceled'; });
     var revenue = today.reduce(function (a, o) { return a + o.total; }, 0);
@@ -675,7 +690,7 @@
     if (!ui.syncedAt || now - ui.syncedAt > 5000 || ui.syncedTab !== t) {
       ui.syncedAt = now; ui.syncedTab = t;
       if (t === 'res') S.resSync();
-      else if (t !== 'menu' && t !== 'tables' && t !== 'staff') S.orderSync();
+      else if (t === 'orders' || t === 'stats') S.orderSync();
     }
     S.mount(view, kids);
     var bars = view.querySelectorAll('.ad-barfill');

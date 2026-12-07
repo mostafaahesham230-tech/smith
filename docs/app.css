@@ -869,4 +869,8 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 
 .ad-sign{display:grid;gap:14px;margin-top:14px}
 .ad-err{margin:0;font-size:14px;color:var(--red-text);font-weight:600}
+/* a write the server refused: the state was rolled back, so say it and offer the tap again */
+.ad-fail{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid var(--red);border-radius:var(--card-r);background:rgba(237,27,38,.10);font-size:14px;color:var(--ink);font-weight:600}
+.kt-warn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 12px 0;padding:10px 14px;border:1px solid var(--red);border-radius:var(--ctl-r);background:rgba(237,27,38,.16);color:var(--ink);font-size:14px;font-weight:600}
+.kt-warn:empty{display:none}
 .ad-staff{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}

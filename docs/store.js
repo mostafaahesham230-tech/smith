@@ -316,7 +316,7 @@
   }
 
   /* ---------- orders: same shape as reservations ---------- */
-  var REMOTE_IN = { preparing: 'cooking', served: 'served', new: 'new', cancelled: 'canceled' };
+  var REMOTE_IN = { preparing: 'cooking', ready: 'ready', served: 'served', new: 'new', cancelled: 'canceled' };
   var REMOTE_OUT = { new: 'new', cooking: 'preparing', ready: 'ready', served: 'served', canceled: 'cancelled' };
 
   function mapOrder(r) {
@@ -332,20 +332,33 @@
       status: REMOTE_IN[r.status] || r.status || 'new',
       born: r.created_at ? Date.parse(r.created_at) : Date.now(),
       stageAt: r.created_at ? Date.parse(r.created_at) : Date.now(),
-      moves: [{ s: REMOTE_IN[r.status] || 'new', at: Date.now() }]
+      /* a stable timestamp: a fresh Date.now() here made every poll look like a
+         change, so the board re-wrote state and re-fetched in a loop */
+      moves: [{ s: REMOTE_IN[r.status] || 'new', at: r.created_at ? Date.parse(r.created_at) : 0 }]
     };
   }
 
-  var orderSyncing = false;
+  var orderSyncing = false, syncQueued = false;
+  /* every tap on the board bumps writeSeq, so a list snapshot that was already in
+     flight when the tap landed can never overwrite the newer state */
+  var writeSeq = 0, statusPending = 0;
+
   function orderSync() {
     if (!apiOn() || !apiSupa()) return Promise.resolve(false);
     if (!staff()) return Promise.resolve(false);
-    if (orderSyncing) return Promise.resolve(false);
+    if (orderSyncing) { syncQueued = true; return Promise.resolve(false); }
     orderSyncing = true;
+    var seq0 = writeSeq;
     return window.SmithAPI.listOrders().then(function (rows) {
+      orderSyncing = false;
+      if (writeSeq !== seq0 || statusPending > 0) {
+        /* older than the board: drop it, and read again once the write settles */
+        if (statusPending === 0 && syncQueued) { syncQueued = false; return orderSync(); }
+        return false;
+      }
+      syncQueued = false;
       var mapped = (rows || []).map(mapOrder);
       write(function (s) { s.orders = mapped; });
-      orderSyncing = false;
       return true;
     }).catch(function () { orderSyncing = false; return false; });
   }
@@ -409,6 +422,10 @@
   }
   function cartClear() { cartSet({ table: null, note: '', lines: [] }); }
 
+  /* the last status write the server refused: the board rolls the ticket back
+     and shows a retry instead of keeping a state the guest's page never sees */
+  var statusFail = null;
+
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
@@ -444,13 +461,10 @@
       return ord.id;
     },
     setStatus: function (id, status) {
-      if (apiOn() && apiSupa() && staff()) {
-        var cur = (load().orders || []).filter(function (x) { return x.id === id; })[0];
-        var key = cur && (cur.remote || (/^[0-9a-f-]{20,}$/.test(cur.id) ? cur.id : null));
-        if (key && REMOTE_OUT[status]) {
-          window.SmithAPI.setOrderStatus(key, REMOTE_OUT[status]).then(function () { return orderSync(); }).catch(function () {});
-        }
-      }
+      var cur = (load().orders || []).filter(function (x) { return x.id === id; })[0];
+      var prev = cur ? { status: cur.status, stageAt: cur.stageAt, moves: (cur.moves || []).slice() } : null;
+      /* optimistic: the tap lands on the board at once, the server decides after */
+      writeSeq++;
       write(function (st) {
         var o = st.orders.filter(function (x) { return x.id === id; })[0];
         if (!o) return;
@@ -458,7 +472,30 @@
         o.stageAt = Date.now();
         o.moves.push({ s: status, at: Date.now() });
       });
+      if (!apiOn() || !apiSupa() || !staff()) return Promise.resolve(true);
+      var key = cur && (cur.remote || (/^[0-9a-f-]{20,}$/.test(cur.id) ? cur.id : null));
+      if (!key || !REMOTE_OUT[status]) return Promise.resolve(true);
+      statusFail = null;
+      statusPending++;
+      return window.SmithAPI.setOrderStatus(key, REMOTE_OUT[status]).then(function () {
+        statusPending--;
+        return orderSync();
+      }).catch(function () {
+        statusPending--;
+        statusFail = { id: id, status: status, no: cur && cur.no };
+        if (prev) {
+          write(function (st) {
+            var o = (st.orders || []).filter(function (x) { return x.id === id; })[0];
+            if (!o) return;
+            o.status = prev.status;
+            o.stageAt = prev.stageAt;
+            o.moves = prev.moves;
+          });
+        }
+        return false;
+      });
     },
+    statusFail: function () { return statusFail; },
     item: function (s2, id) { return s2.menu.items.filter(function (i) { return i.id === id; })[0]; },
     cat: function (s2, id) { return s2.menu.cats.filter(function (c) { return c.id === id; })[0]; },
     baseUrl: function () { return location.href.split('#')[0]; },
