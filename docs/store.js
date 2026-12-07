@@ -218,11 +218,16 @@
   function mount(el, kids) { clear(el); (kids || []).forEach(function (k) { if (k) el.appendChild(k); }); }
 
   /* ---------- reservations: saved on this device, staff move the state ---------- */
-  function apiOn() { return !!(window.SmithAPI && window.SmithAPI.ready()); }
+  function apiOn() { return !!(window.SmithAPI && window.SmithAPI.configured); }
+  function apiSupa() { return !!(window.SmithAPI && window.SmithAPI.supa); }
+  function staff() { return window.SmithAPI ? window.SmithAPI.staff() : null; }
+  function signIn(email, pass) { return window.SmithAPI.signIn(email, pass); }
+  function signOut() { return window.SmithAPI.signOut(); }
 
   /* pull the server's list into the local mirror so every surface re-renders */
   function resSync() {
     if (!apiOn()) return Promise.resolve(false);
+    if (apiSupa() && !staff()) return Promise.resolve(false);
     return window.SmithAPI.list().then(function (rows) {
       write(function (st) { st.reservations = rows; });
       return true;
@@ -245,13 +250,15 @@
         write(function (st) {
           var r = (st.reservations || []).filter(function (x) { return x.id === local.id; })[0];
           if (r && srv && srv.id) { r.id = srv.id; r.no = srv.no || r.no; r.synced = true; }
+          else if (r) { r.synced = true; }
         });
+        if (apiSupa() && staff()) resSync();
       }).catch(function () {});
     }
     return local;
   }
   function resSet(id, status) {
-    if (apiOn()) { window.SmithAPI.setStatus(id, status).then(function () { return resSync(); }).catch(function () {}); }
+    if (apiOn() && (!apiSupa() || staff())) { window.SmithAPI.setStatus(id, status).then(function () { return resSync(); }).catch(function () {}); }
     return write(function (st) {
       var r = (st.reservations || []).filter(function (x) { return x.id === id; })[0];
       if (r) { r.status = status; r.movedAt = Date.now(); }
@@ -275,7 +282,8 @@
   window.Smith = {
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
-    totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync,
+    apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,

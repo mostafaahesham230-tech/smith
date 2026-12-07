@@ -1,46 +1,190 @@
-/* Booking API client. When window.SMITH_API is set and answers, bookings go to the
-   server and the admin reads them from there. When it is empty or unreachable, the
-   site falls back to the on-device store so the static demo still works end to end. */
+/* Booking API client.
+   Two transports behind one shape:
+   - Supabase (window.SMITH_SUPA): guests insert with the anon key, staff sign in
+     with email + password and only then may list rows or change a status.
+   - Plain REST (window.SMITH_API): the small node server in /server.
+   With neither configured the site stays on the on-device store, so the published
+   demo works with no network at all. */
 (function () {
   'use strict';
-  var base = String(window.SMITH_API || '').replace(/\/+$/, '');
-  var state = { ready: false, online: false };
+  var S = window.SMITH_SUPA || {};
+  var SUPA = String(S.url || '').replace(/\/+$/, '');
+  var ANON = String(S.key || '');
+  var REST = String(window.SMITH_API || '').replace(/\/+$/, '');
+  var SESSION = 'smith.staff';
+  var state = { online: false };
+  var session = null;
 
-  function url(path) { return base + path; }
-  function json(res) {
-    if (!res.ok) throw new Error('http ' + res.status);
-    return res.json();
+  function supaMode() { return !!(SUPA && ANON); }
+  function base() { return supaMode() ? SUPA : REST; }
+
+  /* ---------- staff session ---------- */
+  function readSession() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SESSION) || 'null');
+      if (!raw || !raw.access_token) return null;
+      return raw;
+    } catch (e) { return null; }
   }
-  function headers() {
-    var h = { 'Content-Type': 'application/json' };
-    if (window.SMITH_STAFF_KEY) h['X-Staff-Key'] = window.SMITH_STAFF_KEY;
+  function saveSession(s) {
+    session = s;
+    try {
+      if (s) localStorage.setItem(SESSION, JSON.stringify(s));
+      else localStorage.removeItem(SESSION);
+    } catch (e) {}
+  }
+  function authHeaders() {
+    var h = { apikey: ANON, 'Content-Type': 'application/json' };
+    if (session && session.access_token) h.Authorization = 'Bearer ' + session.access_token;
     return h;
+  }
+  function anonHeaders() {
+    return { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+  }
+
+  function authError(res) {
+    var err = new Error('auth ' + res.status);
+    err.status = res.status;
+    return err;
+  }
+
+  function signIn(email, password) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return fetch(SUPA + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (res) {
+      if (!res.ok) throw authError(res);
+      return res.json();
+    }).then(function (d) {
+      saveSession({ access_token: d.access_token, refresh_token: d.refresh_token, email: (d.user && d.user.email) || email, born: Date.now(), ttl: (d.expires_in || 3600) * 1000 });
+      return true;
+    });
+  }
+
+  function refresh() {
+    if (!session || !session.refresh_token) return Promise.reject(new Error('no session'));
+    return fetch(SUPA + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    }).then(function (res) {
+      if (!res.ok) throw authError(res);
+      return res.json();
+    }).then(function (d) {
+      saveSession({ access_token: d.access_token, refresh_token: d.refresh_token, email: (d.user && d.user.email) || session.email, born: Date.now(), ttl: (d.expires_in || 3600) * 1000 });
+      return true;
+    }).catch(function (e) { saveSession(null); throw e; });
+  }
+
+  function fresh() {
+    if (!session) return Promise.reject(new Error('no session'));
+    if (session.born && session.ttl && Date.now() > session.born + session.ttl - 60000) return refresh();
+    return Promise.resolve(true);
+  }
+
+  function signOut() { saveSession(null); return Promise.resolve(true); }
+
+  /* ---------- rows ---------- */
+  function mapRow(r) {
+    return {
+      id: r.id,
+      no: r.id,
+      name: r.name || '',
+      phone: r.phone || '',
+      party: r.party_size || r.party || 1,
+      date: r.res_date || r.date || '',
+      time: r.res_time || r.time || '',
+      note: r.note || '',
+      status: r.status === 'cancelled' ? 'canceled' : (r.status || 'new'),
+      born: r.created_at ? Date.parse(r.created_at) : Date.now()
+    };
+  }
+
+  function list() {
+    if (!supaMode()) {
+      if (!REST) return Promise.reject(new Error('no api'));
+      return fetch(REST + '/reservations', { headers: { 'Content-Type': 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    }
+    return fresh().then(function () {
+      return fetch(SUPA + '/rest/v1/reservations?select=*&order=created_at.desc', { headers: authHeaders() });
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    }).then(function (rows) {
+      return (Array.isArray(rows) ? rows : []).map(mapRow);
+    });
+  }
+
+  function add(rec) {
+    var body = {
+      name: rec.name, phone: rec.phone, party_size: Number(rec.party) || 1,
+      res_date: rec.date, res_time: rec.time, note: rec.note || ''
+    };
+    if (!supaMode()) {
+      if (!REST) return Promise.reject(new Error('no api'));
+      return fetch(REST + '/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    }
+    return fetch(SUPA + '/rest/v1/reservations', {
+      method: 'POST',
+      headers: (function () { var h = anonHeaders(); h.Prefer = 'return=minimal'; return h; })(),
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('http ' + res.status);
+      return { ok: true };
+    });
+  }
+
+  function setStatus(id, status) {
+    var mapped = status === 'canceled' ? 'cancelled' : status;
+    if (!supaMode()) {
+      if (!REST) return Promise.reject(new Error('no api'));
+      return fetch(REST + '/reservations/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: status })
+      }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    }
+    return fresh().then(function () {
+      var h = authHeaders(); h.Prefer = 'return=minimal';
+      return fetch(SUPA + '/rest/v1/reservations?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH', headers: h, body: JSON.stringify({ status: mapped })
+      });
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return { ok: true };
+    });
   }
 
   function ping() {
-    if (!base) return Promise.resolve(false);
-    return fetch(url('/health'), { method: 'GET', mode: 'cors' })
+    if (supaMode()) {
+      return fetch(SUPA + '/auth/v1/health', { headers: { apikey: ANON } })
+        .then(function (r) { state.online = r.ok; return state.online; })
+        .catch(function () { state.online = false; return false; });
+    }
+    if (!REST) return Promise.resolve(false);
+    return fetch(REST + '/health', { method: 'GET', mode: 'cors' })
       .then(function (r) { state.online = r.ok; return state.online; })
       .catch(function () { state.online = false; return false; });
   }
 
-  function list() {
-    if (!base) return Promise.reject(new Error('no api'));
-    return fetch(url('/reservations'), { headers: headers(), mode: 'cors' }).then(json);
-  }
-  function add(rec) {
-    if (!base) return Promise.reject(new Error('no api'));
-    return fetch(url('/reservations'), { method: 'POST', headers: headers(), mode: 'cors', body: JSON.stringify(rec) }).then(json);
-  }
-  function setStatus(id, status) {
-    if (!base) return Promise.reject(new Error('no api'));
-    return fetch(url('/reservations/' + encodeURIComponent(id)), { method: 'PATCH', headers: headers(), mode: 'cors', body: JSON.stringify({ status: status }) }).then(json);
-  }
+  session = readSession();
 
   window.SmithAPI = {
-    configured: !!base, base: base,
+    configured: !!(supaMode() || REST),
+    supa: supaMode(),
+    base: base(),
     ready: function () { return state.online; },
-    ping: ping, list: list, add: add, setStatus: setStatus
+    ping: ping,
+    list: list,
+    add: add,
+    setStatus: setStatus,
+    signIn: signIn,
+    signOut: signOut,
+    staff: function () { return session; }
   };
   ping();
 })();
