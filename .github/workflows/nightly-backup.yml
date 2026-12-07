@@ -1,8 +1,9 @@
 name: nightly-backup
 # Dumps orders, order_items, reservations, the menu and staff once a day and keeps
 # the file as a build artifact, so a paused or lost free-tier project is recoverable.
-# Needs two repository secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
-# Without them the job fails at the first step and says which one is missing.
+# Needs one repository secret: SUPABASE_PAT, the same personal access token the
+# backend tests use. No service-role key: nothing here bypasses row level security,
+# every statement is a SELECT through the management API.
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -14,22 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the secrets are present
+      - name: Check the secret is present
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
         run: |
-          missing=""
-          [ -n "${SUPABASE_URL:-}" ] || missing="$missing SUPABASE_URL"
-          [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ] || missing="$missing SUPABASE_SERVICE_ROLE_KEY"
-          if [ -n "$missing" ]; then
-            echo "::error::missing repository secret(s):$missing. The backup cannot run without them."
+          if [ -z "${SUPABASE_PAT:-}" ]; then
+            echo "::error::SUPABASE_PAT is not set. Add a Supabase personal access token as a repository secret named SUPABASE_PAT."
             exit 1
           fi
       - name: Export the tables
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
         run: bash scripts/export-backup.sh backups
       - name: Keep the dump
         uses: actions/upload-artifact@v4
@@ -39,9 +35,15 @@ jobs:
           retention-days: 90
       - name: Fail loudly if the menu is missing from the dump
         run: |
-          items=$(jq -s 'map(select(type=="array")) | map(length) | add' backups/menu_items-*.json)
+          items=$(jq -s 'map(length) | add' backups/menu_items-*.json)
           echo "menu rows exported: $items"
           if [ "${items:-0}" -lt 1 ]; then
             echo "::error::the menu export is empty, so this backup is not a restorable snapshot"
+            exit 1
+          fi
+      - name: Never upload the credential
+        run: |
+          if grep -rl "eyJhbGciOi" backups >/dev/null 2>&1; then
+            echo "::error::a token-shaped string appeared in the dump, refusing to upload"
             exit 1
           fi
