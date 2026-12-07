@@ -18,13 +18,41 @@
     { id: 'ready', next: 'served', go: 'kt_serve' }
   ];
 
+  /* the choices as a cook reads them: the group once, then what was picked in
+     it. Two sides print as one line, not the group name twice. */
+  function optLines(opts) {
+    var order = [], by = {};
+    opts.forEach(function (x) {
+      var k = x.g || '';
+      if (!by[k]) { by[k] = { g: k, picks: [] }; order.push(by[k]); }
+      by[k].picks.push(x);
+    });
+    return order.map(function (grp) {
+      return h('span', { class: 'kt-op' }, [
+        grp.g ? h('i', { text: grp.g + ':' }) : null,
+        h('span', null, grp.picks.map(function (x, i) {
+          return h('span', { class: 'kt-op__c' }, [
+            i ? ' · ' : null,
+            x.ar,
+            x.price > 0 ? h('b', { class: 'kt-op__p', text: '+' + x.price }) : null
+          ]);
+        }))
+      ]);
+    });
+  }
+
   function ticket(o, col) {
     var mins = (Date.now() - o.born) / 60000;
     var late = mins > 10 && o.status !== 'ready';
+    /* the choices are part of the order, not a footnote: a cook who cannot see
+       "الحجم: دوبل" cannot make the right burger, and the two sides are the dish */
     var items = h('ul', { class: 'kt-tk__items' }, o.items.map(function (l) {
       return h('li', null, [
         h('b', { text: l.q + '×' }),
-        h('span', { text: S.nm(l) + (l.opts && l.opts.length ? ' · ' + l.opts.map(function (x) { return x.ar; }).join(' · ') : '') })
+        h('span', { class: 'kt-tk__n' }, [
+          S.nm(l),
+          (l.opts && l.opts.length) ? h('span', { class: 'kt-tk__opts' }, optLines(l.opts)) : null
+        ])
       ]);
     }));
     /* no aria-label: the ticket names itself with the text it shows (table, number,

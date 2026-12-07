@@ -469,24 +469,22 @@
   /* a group can be required or optional, and can ask for a range of picks:
      one size, exactly two sides, or up to three extras */
   function optMin(g) { return g.req ? Math.max(1, Number(g.min || 1)) : Number(g.min || 0); }
-  /* how many picks the UI allows: the printed cap, or for a required group the
-     minimum. An optional group with no cap allows any number of picks. */
-  function optMax(g) {
-    if (g.max != null) return Number(g.max);
-    if (g.req) return Math.max(1, Number(g.min || 1));
-    return (g.choices || []).length || 9;
-  }
+  /* the cap is the server's cap, or there is no cap. Deriving one from how many
+     choices exist is what printed "اختار لحد 4" on a group the menu never capped,
+     and it silently stopped a guest picking a fifth flavour. */
+  function optMax(g) { return g.max == null ? null : Number(g.max); }
   function optOk(g) { return (ui.opts[g.id] || []).length >= optMin(g); }
+  /* what the label says, from required and max alone:
+     a cap the server sent is printed, an uncapped optional group is just optional */
   function optBadge(g) {
     var mn = optMin(g), mx = optMax(g);
     if (g.req && mn === 1 && mx === 1) return T('cu_req');
-    if (g.req && mn === mx) return T('cu_pick_exact', { n: mn });
-    if (g.req && mx > mn) return T('cu_pick_range', { min: mn, max: mx });
+    if (g.req && mx != null && mn === mx) return T('cu_pick_exact', { n: mn });
+    if (g.req && mx != null && mx > mn) return T('cu_pick_range', { min: mn, max: mx });
+    if (g.req && mn > 1) return T('cu_pick_min', { n: mn });
     if (g.req) return T('cu_req');
-    /* an optional group with no printed cap is just optional: no number is shown
-       because the menu prints none */
-    if (g.max == null || mx <= 1) return T('cu_opt');
-    return T('cu_choose_up_to', { n: mx });
+    if (mx != null && mx > 1) return T('cu_choose_up_to', { n: mx });
+    return T('cu_opt');
   }
   /* a required group that is not answered stops the add and says which one */
   function sheetAdd(it) {
@@ -526,7 +524,7 @@
                 else if (e.target.checked) {
                   /* at the cap the extra tap is refused and said out loud, never
                      silently swallowed while the box still looks ticked */
-                  if (cur.length >= mx) { e.target.checked = false; if (wrap) wrap.classList.add('is-full'); return; }
+                  if (mx != null && cur.length >= mx) { e.target.checked = false; if (wrap) wrap.classList.add('is-full'); return; }
                   if (cur.indexOf(ch.id) < 0) cur.push(ch.id);
                   ui.opts[g.id] = cur;
                   if (wrap) wrap.classList.remove('is-full');
@@ -548,7 +546,7 @@
           ]);
         })),
         h('small', { class: 'cu-bad cu-opt__h', text: T('cu_pick_hint', { n: optMin(g), g: g.ar }) }),
-        mx > 1 ? h('small', { class: 'cu-bad cu-opt__f', text: T('cu_pick_full', { n: mx }) }) : null
+        mx != null && mx > 1 ? h('small', { class: 'cu-bad cu-opt__f', text: T('cu_pick_full', { n: mx }) }) : null
       ]));
     });
     var sheetIn = h('div', { class: 'cu-sheet__in', id: 'sheetIn' }, [

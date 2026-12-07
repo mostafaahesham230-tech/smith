@@ -333,15 +333,28 @@
   var REMOTE_OUT = { new: 'new', cooking: 'preparing', ready: 'ready', served: 'served', canceled: 'cancelled' };
 
   function mapOrder(r) {
-    var items = (r.order_items || []).map(function (i) {
-      return { id: i.id, ar: i.name, en: i.name, price: Number(i.unit_price) || 0, q: Number(i.qty) || 1, note: '', opts: [] };
+    var items = (r.items || r.order_items || []).map(function (i) {
+      return {
+        id: i.id, ar: i.name, en: i.name, price: Number(i.unit_price) || 0, q: Number(i.qty) || 1, note: '',
+        /* what the guest chose, in the shape the board prints: the group, the
+           choice, and what it added */
+        opts: (i.options || []).map(function (o) {
+          return { g: o.group_name || '', ar: o.option_name || o.name || '', price: Number(o.price_delta) || 0 };
+        })
+      };
     });
+    var itemsSum = items.reduce(function (a, i) { return a + i.price * i.q; }, 0);
     return {
       id: r.id, remote: r.id, no: String(r.id).replace(/-/g, '').slice(0, 4),
       table: r.table_no === null || r.table_no === undefined || r.table_no === '' ? null : Number(r.table_no),
       items: items, note: r.note || '', customer: r.customer_name || '',
-      subtotal: Number(r.subtotal) || 0, service: Number(r.service) || 0,
-      tax: Number(r.tax) || 0, total: Number(r.total) || 0,
+      /* the board function sends the total and the priced lines, not the
+         breakdown: null means "not sent", so the console omits the line instead
+         of printing a zero it did not read */
+      subtotal: r.subtotal != null ? Number(r.subtotal) : itemsSum,
+      service: r.service != null ? Number(r.service) : null,
+      tax: r.tax != null ? Number(r.tax) : null,
+      total: Number(r.total) || 0,
       status: REMOTE_IN[r.status] || r.status || 'new',
       born: r.created_at ? Date.parse(r.created_at) : Date.now(),
       stageAt: r.created_at ? Date.parse(r.created_at) : Date.now(),
