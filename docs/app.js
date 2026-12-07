@@ -284,10 +284,16 @@
       h('p', { class: 'cu-sheet__p', id: 'sheetPrice', text: S.money(sheetUnit(it)) }),
       it.desc ? h('p', { class: 'cu-sheet__d', text: it.desc }) : null,
       optKids.length ? h('div', null, optKids) : null,
-      h('div', { class: 'cu-qty' }, [
-        h('button', { type: 'button', 'aria-label': '-', onclick: function () { ui.qty = Math.max(1, ui.qty - 1); var b = document.getElementById('sheetQty'); if (b) { b.textContent = String(ui.qty); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } }, ['−']),
-        h('b', { id: 'sheetQty', text: String(ui.qty) }),
-        h('button', { type: 'button', 'aria-label': '+', onclick: function () { ui.qty = Math.min(9, ui.qty + 1); var b = document.getElementById('sheetQty'); if (b) { b.textContent = String(ui.qty); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } }, ['+'])
+      h('div', { class: 'cu-qty', role: 'group', 'aria-label': T('cu_qty') }, [
+        h('button', {
+          type: 'button', class: 'cu-qty__b', id: 'qtyMinus', 'aria-label': T('cu_qty') + ' −',
+          disabled: ui.qty <= 1, onclick: function () { setQty(ui.qty - 1, it); }
+        }, ['−']),
+        h('b', { class: 'cu-qty__n', id: 'sheetQty', text: String(ui.qty), 'aria-live': 'polite' }),
+        h('button', {
+          type: 'button', class: 'cu-qty__b', id: 'qtyPlus', 'aria-label': T('cu_qty') + ' +',
+          onclick: function () { setQty(ui.qty + 1, it); }
+        }, ['+'])
       ]),
       h('button', { type: 'button', class: 'btn btn--red btn--full btn--order', onclick: function () { addToCart(it); } }, [
         h('span', { text: T('cu_add_cart') }),
@@ -297,6 +303,17 @@
     var overlay = h('div', { class: 'cu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': S.nm(it), onclick: function (e) { if (e.target === overlay) closeSheet(); } }, [sheetIn]);
     dragSheet(sheetIn, overlay);
     return [overlay];
+  }
+  /* one place changes the quantity: the number, its pop, the disabled minus and the
+     running total on the order button all follow from here */
+  function setQty(n, it) {
+    ui.qty = Math.min(9, Math.max(1, n));
+    var num = document.getElementById('sheetQty');
+    var minus = document.getElementById('qtyMinus');
+    var sum = document.getElementById('sheetBtnSum');
+    if (num) { num.textContent = String(ui.qty); num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
+    if (minus) minus.disabled = ui.qty <= 1;
+    if (sum && it) sum.textContent = S.money(sheetUnit(it) * ui.qty);
   }
   function sheetUnit(it) {
     var extra = 0;
