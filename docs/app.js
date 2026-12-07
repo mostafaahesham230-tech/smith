@@ -51,8 +51,12 @@
   /* ---------- chrome ---------- */
   function chrome(st, r) {
     if (brandSub) brandSub.textContent = T('brand_sub');
-    tblBtn.textContent = cart.table ? T('table_n', { n: cart.table }) : T('cu_choose_table').replace(/ .*/, '') + ' —';
-    if (!cart.table) tblBtn.textContent = T('table_word') + ' —';
+    var tbl = cart.table;
+    if (!tbl && r.name === 'order') {
+      var ord = st.orders.filter(function (x) { return x.id === r.id || x.remote === r.id; })[0];
+      if (ord && ord.table) tbl = ord.table;
+    }
+    tblBtn.textContent = tbl ? T('table_n', { n: tbl }) : T('table_word') + ' —';
     var n = cartQty();
     cartCountEl.textContent = String(n);
     cartCountEl.hidden = n === 0;
@@ -643,7 +647,7 @@
 
   /* ---------- order / tracking ---------- */
   function orderView(st, id) {
-    var o = st.orders.filter(function (x) { return x.id === id; })[0];
+    var o = st.orders.filter(function (x) { return x.id === id || x.remote === id; })[0];
     if (o && S.apiSupa()) {
       S.orderTrack(id).then(function (moved) { if (moved) render(); });
       if (!ui.trackTimer) ui.trackTimer = setInterval(function () {
@@ -655,7 +659,20 @@
       /* the link the guest kept: ask the database for it */
       if (!ui.fetchingFor || ui.fetchingFor !== id) {
         ui.fetchingFor = id;
-        S.orderFetch(id).then(function (ok) { ui.fetchingFor = null; if (ok) render(); });
+        S.orderFetch(id).then(function (ok) {
+          ui.fetchingFor = null;
+          ui.fetchTries = (ui.fetchTries || 0) + 1;
+          render();
+          /* one more try before we ever tell a guest we lost the order */
+          if (!ok && ui.fetchTries < 3) setTimeout(render, 600);
+        }).catch(function () { ui.fetchingFor = null; render(); });
+      }
+      if ((ui.fetchTries || 0) >= 3) {
+        return [h('div', { class: 'cu-empty' }, [
+          h('b', { text: T('cu_not_found_t') }),
+          h('p', { class: 'muted', text: T('cu_not_found_s') }),
+          h('button', { type: 'button', class: 'btn btn--red', onclick: function () { go('#/menu'); } }, [T('cu_menu')])
+        ])];
       }
       return [h('div', { class: 'cu-empty' }, [h('b', { text: T('cu_loading_t') }), h('p', { class: 'muted', text: T('cu_loading_s') })])];
     }

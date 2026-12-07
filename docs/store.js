@@ -376,9 +376,13 @@
     if (fetchingId === remoteId && fetchingP) return fetchingP;
     fetchingId = remoteId;
     fetchingP = window.SmithAPI.trackOrder(remoteId).then(function (d) {
-      if (!d || !d.order) { fetchingId = null; fetchingP = null; return false; }
-      var row = d.order;
-      row.order_items = d.items || row.order_items || [];
+      /* the function returns {order, items}; accept a bare order row too */
+      var row = null, items = [];
+      if (Array.isArray(d)) { row = d[0] || null; }
+      else if (d && d.order) { row = d.order; items = d.items || d.order_items || []; }
+      else if (d && d.id) { row = d; items = d.items || d.order_items || []; }
+      if (!row) { fetchingId = null; fetchingP = null; return false; }
+      row.order_items = items.length ? items : (row.order_items || []);
       var mapped = mapOrder(row);
       write(function (s) {
         if (!s.orders) s.orders = [];
