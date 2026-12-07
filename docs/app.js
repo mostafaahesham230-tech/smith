@@ -548,6 +548,24 @@
       swipeLine(line, l);
       return line;
     });
+    /* the checkout asks who it is for and which table. Both are required: the
+       kitchen calls the name out, and a ticket with no table cannot be carried. */
+    var nameEl = h('input', {
+      id: 'cu_name', class: 'cu-in', type: 'text', autocomplete: 'name', placeholder: T('cu_name_ph'),
+      oninput: function (e) { cart.name = e.target.value; if (e.target.value.trim()) ui.badName = false; S.cartSet(cart); }
+    });
+    nameEl.value = cart.name || '';
+    var tableEl = h('input', {
+      id: 'cu_table', class: 'cu-in', type: 'text', inputmode: 'numeric', placeholder: T('cu_table_ph'),
+      oninput: function (e) {
+        var v = e.target.value.replace(/[^0-9]/g, '');
+        if (v !== e.target.value) e.target.value = v;
+        cart.table = v ? Number(v) : null;
+        if (v) ui.badTable = false;
+        S.cartSet(cart);
+      }
+    });
+    tableEl.value = cart.table ? String(cart.table) : '';
     /* a textarea takes its text through .value, not through an attribute */
     var noteEl = h('textarea', {
       class: 'cu-note', placeholder: T('cu_note_ph'),
@@ -556,10 +574,10 @@
     noteEl.value = cart.note || '';
     var sendBtn = h('button', {
       type: 'button', class: 'btn btn--red btn--full btn--order', id: 'sendBtn',
-      disabled: !cart.table, onclick: send
+      disabled: cart.lines.length ? null : true, onclick: send
     }, [
-      h('span', { class: 'btn__lbl', text: cart.table ? T('cu_send') : T('cu_choose_table') }),
-      cart.table ? h('b', { class: 'btn__sum' }, [S.moneyEl(t.total)]) : null
+      h('span', { class: 'btn__lbl', text: T('cu_send') }),
+      h('b', { class: 'btn__sum' }, [S.moneyEl(t.total)])
     ]);
     return [
       h('h2', { class: 'h2 rise' }, [T('cu_cart')]),
@@ -568,6 +586,16 @@
         h('a', { href: '#/table', text: T('cu_change_table') })
       ]),
       h('div', { class: 'cu-lines' }, rows),
+      h('div', { class: 'cu-form' }, [
+        h('label', { class: 'cu-fld' + (ui.badName ? ' is-bad' : '') }, [
+          h('span', { text: T('cu_name_label') }), nameEl,
+          ui.badName ? h('small', { class: 'cu-bad', text: T('cu_need_name') }) : null
+        ]),
+        h('label', { class: 'cu-fld' + (ui.badTable ? ' is-bad' : '') }, [
+          h('span', { text: T('cu_table_label') }), tableEl,
+          ui.badTable ? h('small', { class: 'cu-bad', text: T('cu_need_table') }) : null
+        ])
+      ]),
       h('label', { class: 'ad-field' }, [h('span', { text: T('cu_note_label') })]),
       noteEl,
       h('div', { class: 'cu-tot' }, [
@@ -622,7 +650,15 @@
   }
 
   function send() {
-    if (!cart.table || !cart.lines.length) return;
+    if (!cart.lines.length) return;
+    var who = (cart.name || '').trim();
+    if (!who || !cart.table) {
+      ui.badName = !who; ui.badTable = !cart.table;
+      render();
+      var f = document.getElementById(!who ? 'cu_name' : 'cu_table');
+      if (f) f.focus();
+      return;
+    }
     var btn = document.getElementById('sendBtn');
     if (btn) {
       btn.classList.add('is-busy');
@@ -631,7 +667,7 @@
     }
     var finish = function () {
       var id = S.createOrder({
-        table: cart.table, items: cart.lines, note: cart.note,
+        table: cart.table, items: cart.lines, note: cart.note, customer: who,
         onId: function (serverId, localId) {
           /* the guest's link is the server id from the moment it exists */
           if (location.hash === '#/order/' + localId) { go('#/order/' + serverId); render(); }
@@ -705,6 +741,7 @@
       h('div', { class: 'cu-track rise' }, [
         h('div', { class: 'cu-track__no' }, [
           h('div', { class: 'cu-track__id' }, [h('span', { class: 'eyebrow', text: T('cu_order_word') }), h('b', { dir: 'ltr', text: '#' + o.no })]),
+          o.customer ? h('p', { class: 'cu-track__who', text: T('cu_hi', { n: o.customer }) }) : null,
           h('div', { class: 'pill pill--' + o.status, text: S.statusLabel(o.status) })
         ]),
         h('p', { class: 'muted', text: T('table_n', { n: o.table }) + ' · ' + T('cu_opened', { t: S.clock(o.born) }) }),
@@ -721,7 +758,6 @@
         ])
       ]),
       h('button', { type: 'button', class: 'btn btn--red btn--full', onclick: function () { go('#/menu'); } }, [T('cu_order_again')]),
-      h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { location.href = 'kitchen.html'; } }, [T('cu_view_kitchen')])
     ];
   }
 

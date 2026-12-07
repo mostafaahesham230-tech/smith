@@ -34,11 +34,11 @@
     return { subtotal: sub, service: service, tax: tax, total: sub + service + tax };
   }
 
-  function makeOrder(s, items, table, born, status, note) {
+  function makeOrder(s, items, table, born, status, note, customer) {
     s.seq += 1;
     var t = totals(items, s.settings);
     return {
-      id: 'S-' + s.seq, no: s.seq, table: table, items: items, note: note || '',
+      id: 'S-' + s.seq, no: s.seq, table: table, items: items, note: note || '', customer: customer || '',
       subtotal: t.subtotal, service: t.service, tax: t.tax, total: t.total,
       status: status || 'new', born: born || Date.now(), stageAt: born || Date.now(),
       moves: [{ s: status || 'new', at: born || Date.now() }]
@@ -326,7 +326,7 @@
     return {
       id: r.id, remote: r.id, no: String(r.id).replace(/-/g, '').slice(0, 4),
       table: r.table_no === null || r.table_no === undefined || r.table_no === '' ? null : Number(r.table_no),
-      items: items, note: r.note || '',
+      items: items, note: r.note || '', customer: r.customer_name || '',
       subtotal: Number(r.subtotal) || 0, service: Number(r.service) || 0,
       tax: Number(r.tax) || 0, total: Number(r.total) || 0,
       status: REMOTE_IN[r.status] || r.status || 'new',
@@ -437,13 +437,13 @@
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
     createOrder: function (o) {
       var ord = write(function (st) {
-        var x = makeOrder(st, o.items, o.table, Date.now(), 'new', o.note);
+        var x = makeOrder(st, o.items, o.table, Date.now(), 'new', o.note, o.customer);
         st.orders.push(x);
         return x;
       });
       if (apiOn() && apiSupa()) {
         window.SmithAPI.placeOrder({
-          table: o.table, note: o.note, subtotal: ord.subtotal, service: ord.service,
+          table: o.table, note: o.note, customer: o.customer, subtotal: ord.subtotal, service: ord.service,
           tax: ord.tax, total: ord.total,
           items: o.items.map(function (l) {
             return { name: l.ar || l.name || '', q: l.q, price: l.price, line_total: l.price * l.q };

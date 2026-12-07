@@ -36,6 +36,7 @@
     }, [
       h('div', { class: 'kt-tk__top' }, [
         h('span', { class: 'kt-tk__tbl', text: T('table_n', { n: o.table }) }),
+        o.customer ? h('span', { class: 'kt-tk__who', text: o.customer }) : null,
         h('span', { class: 'kt-tk__no', text: '#' + o.no })
       ]),
       items,
