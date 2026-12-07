@@ -777,7 +777,7 @@ body{background:var(--bg);color:var(--ink)}
 /* ============ one currency unit + one surface per row ============ */
 .money{display:inline-flex;align-items:baseline;gap:.3em;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1;white-space:nowrap}
 .money__n{font-family:var(--body);font-style:normal;font-weight:inherit;font-size:1em;line-height:1;color:inherit;font-variant-numeric:tabular-nums lining-nums}
-.money__u{font-family:var(--body);font-style:normal;font-size:.6em;font-weight:600;color:var(--ink-3);letter-spacing:.01em;line-height:1}
+.money__u{font-family:var(--body);font-style:normal;font-size:.6em;font-weight:600;color:var(--ink-2);letter-spacing:.01em;line-height:1}
 .btn .money__u,.cu-bar__sum .money__u,.cu-item__add .money__u{color:inherit;opacity:.8}
 .ad-kpi__n .money{gap:.22em}
 .ad-kpi__n .money__u{font-size:.5em}
@@ -812,6 +812,6 @@ body{background:var(--bg);color:var(--ink)}
 .cu-foot{padding:20px 16px calc(104px + env(safe-area-inset-bottom));max-width:640px;margin-inline:auto;border-top:1px solid var(--line);margin-top:22px}
 .cu-foot__in{display:grid;gap:8px}
 .cu-foot__row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
-.cu-foot__k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700;min-width:74px}
+.cu-foot__k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:700;min-width:74px}
 .cu-foot__v{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
 a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
