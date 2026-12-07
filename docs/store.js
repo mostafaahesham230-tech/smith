@@ -562,6 +562,7 @@
     menuOptionSetActive: function (id, a) { return window.SmithAPI.menuOptionSetActive(id, a); },
     menuGroupDelete: function (id) { return window.SmithAPI.menuGroupDelete(id); },
     menuGroupDetach: function (id) { return window.SmithAPI.menuGroupDetach(id); },
+    menuOptionsAdmin: function (id) { return window.SmithAPI.menuOptionsAdmin(id); },
     srvMessage: function (e) { return window.SmithAPI.srvMessage(e); },
     staffCreate: function (e, p, r) { return window.SmithAPI.staffCreate(e, p, r); },
     staffSetRole: function (id, r) { return window.SmithAPI.staffSetRole(id, r); },
