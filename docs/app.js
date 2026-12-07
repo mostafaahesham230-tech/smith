@@ -687,6 +687,8 @@
   (function () {
     var brand = document.querySelector('.cu-top__brand');
     if (!brand) return;
+    /* the demo has no API behind the door, so it has no door */
+    if (!S.apiSupa()) return;
     var timer = null, held = false;
     function stop() { if (timer) { clearTimeout(timer); timer = null; } }
     function fire() {

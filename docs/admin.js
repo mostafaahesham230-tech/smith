@@ -7,7 +7,10 @@
   var tabsEl = document.getElementById('tabs');
   var ui = { filter: 'all', q: '', cat: null };
 
-  var TABS = ['orders', 'res', 'menu', 'staff', 'tables', 'stats', 'settings'];
+  /* the strip, in the order the owner reads it. المحتوى / الصور / العروض are not
+     here on purpose: there is nothing real behind them yet, and an empty tab is
+     worse than a shorter row. */
+  var TABS = ['orders', 'menu', 'res', 'tables', 'pay', 'staff', 'stats'];
   var PERMS = ['orders', 'menu', 'staff', 'tables', 'stats', 'settings'];
 
   function tab() {
@@ -21,25 +24,9 @@
         type: 'button', class: 'ad-tab' + (t === cur ? ' is-on' : ''), onclick: function () { location.hash = '#/' + t; }
       }, [T('tab_' + t)]);
     }));
-    tabsFade();
   }
 
-  /* fade the side of the tab strip that still has tabs past it, so a cut-off tab
-     reads as "scroll me" instead of as a broken word (same idea as the guest strip) */
-  function tabsFade() {
-    if (!tabsEl) return;
-    var max = tabsEl.scrollWidth - tabsEl.clientWidth;
-    var sl = Math.abs(tabsEl.scrollLeft);
-    var rtl = getComputedStyle(tabsEl).direction === 'rtl';
-    var moreStart = sl > 2;
-    var moreEnd = max - sl > 2;
-    var left = rtl ? moreEnd : moreStart;
-    var right = rtl ? moreStart : moreEnd;
-    /* physical sides, so the fade lands on the edge that is actually clipped in RTL too */
-    tabsEl.style.setProperty('--cfL', (left ? 44 : 0) + 'px');
-    tabsEl.style.setProperty('--cfR', (right ? 44 : 0) + 'px');
-    tabsEl.setAttribute('data-fade', left && right ? 'both' : left ? 'left' : right ? 'right' : 'none');
-  }
+  /* the strip wraps now, so there is no clipped edge to fade */
 
   /* ---------- small UI helpers ---------- */
   function field(label, input, hint) {
@@ -248,12 +235,7 @@
         ])
       ]);
     });
-    var who = S.apiSupa() && S.staff() ? h('div', { class: 'ad-staff' }, [
-      h('span', { class: 'muted', text: T('ad_signed') + ' ' + (S.staff().email || '') }),
-      h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { S.signOut(); ui.sign = null; render(); } }, [T('ad_signout')])
-    ]) : null;
     return [
-      who,
       h('div', { class: 'ad-card rise' }, [
         h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_res') }), h('span', { class: 'muted', text: T('ad_n_orders', { n: list.length }) })]),
         chips,
@@ -494,6 +476,25 @@
     url.search = '?t=' + n;
     return url.href;
   }
+  function addTable() {
+    S.write(function (x) {
+      var n = 1;
+      x.tables.forEach(function (t) { n = Math.max(n, t.n + 1); });
+      var col = (x.tables.length % 4), row = Math.floor(x.tables.length / 4);
+      x.tables.push({ n: n, x: 50 + col * 60, y: 60 + row * 55, r: 18, zone: '', seats: 4 });
+    });
+  }
+
+  /* the codes live in their own window: the panel keeps the list, the printout
+     keeps the codes */
+  function openPrint(st) {
+    var list = st.tables.slice().sort(function (a, b) { return a.n - b.n; }).map(function (t) {
+      return { n: t.n, zone: t.zone || '', seats: t.seats || 2, url: appLink(t.n) };
+    });
+    try { localStorage.setItem('smith.print', JSON.stringify({ tables: list })); } catch (e) {}
+    window.open('print.html', '_blank');
+  }
+
   function tablesView(st) {
     var busy = {};
     /* the QR codes are local, but "busy" comes from orders: with no staff session
@@ -501,22 +502,19 @@
     (S.apiSupa() && !S.staff() ? [] : st.orders).forEach(function (o) {
       if (o.status === 'new' || o.status === 'cooking' || o.status === 'ready') busy[o.table] = true;
     });
-    var grid = h('div', { class: 'ad-qrs' }, st.tables.slice().sort(function (a, b) { return a.n - b.n; }).map(function (t) {
-      var canvas = h('canvas', { width: '200', height: '200', 'aria-label': T('table_n', { n: t.n }) });
-      setTimeout(function () { try { window.SmithQR.draw(canvas, appLink(t.n), 300); } catch (e) { if (window.console) console.error(e); } }, 0);
-      return h('div', { class: 'ad-qr' }, [
-        h('b', { text: T('table_n', { n: t.n }) }),
-        h('small', { text: (t.zone || '') + ' · ' + T('ad_seats', { n: t.seats || 2 }) + (busy[t.n] ? ' · ' + T('ad_busy') : '') }),
-        canvas,
+    var rows = st.tables.slice().sort(function (a, b) { return a.n - b.n; }).map(function (t) {
+      return h('div', { class: 'ad-row' }, [
+        h('div', { class: 'ad-row__main' }, [
+          h('b', { text: T('table_n', { n: t.n }) }),
+          h('small', { text: (t.zone || '') + ' · ' + T('ad_seats', { n: t.seats || 2 }) + (busy[t.n] ? ' · ' + T('ad_busy') : '') })
+        ]),
         h('div', { class: 'ad-row__act' }, [
-          h('a', { class: 'btn btn--sm btn--ghost', href: appLink(t.n) }, [T('ad_open')]),
           h('button', {
             type: 'button', class: 'btn btn--sm btn--ghost', onclick: function (e) {
               var btn = e.currentTarget;
               var done = function () { btn.textContent = T('ad_copied'); setTimeout(function () { btn.textContent = T('ad_link'); }, 1500); };
-              try {
-                navigator.clipboard.writeText(appLink(t.n)).then(done, function () { window.prompt(T('ad_copy_prompt'), appLink(t.n)); });
-              } catch (err) { window.prompt(T('ad_copy_prompt'), appLink(t.n)); }
+              try { navigator.clipboard.writeText(appLink(t.n)).then(done, function () { window.prompt(T('ad_copy_prompt'), appLink(t.n)); }); }
+              catch (err) { window.prompt(T('ad_copy_prompt'), appLink(t.n)); }
             }
           }, [T('ad_link')]),
           h('button', {
@@ -527,24 +525,18 @@
           }, [T('delete')])
         ])
       ]);
-    }));
+    });
     return [
       h('div', { class: 'ad-card rise' }, [
         h('div', { class: 'ad-card__h' }, [
           h('h2', { text: T('ad_tables_title') }),
-          h('button', {
-            type: 'button', class: 'btn btn--sm btn--red', onclick: function () {
-              S.write(function (x) {
-                var n = 1;
-                x.tables.forEach(function (t) { n = Math.max(n, t.n + 1); });
-                var col = (x.tables.length % 4), row = Math.floor(x.tables.length / 4);
-                x.tables.push({ n: n, x: 50 + col * 60, y: 60 + row * 55, r: 18, zone: '', seats: 4 });
-              });
-            }
-          }, [T('ad_add_table')])
+          h('div', { class: 'ad-row__act' }, [
+            h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { openPrint(st); } }, [T('ad_print')]),
+            h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: addTable }, [T('ad_add_table')])
+          ])
         ]),
         h('p', { class: 'muted', text: T('ad_tables_hint') }),
-        grid,
+        rows.length ? h('div', null, rows) : h('p', { class: 'muted', text: T('ad_no_tables') }),
         h('p', { class: 'ad-note', text: T('ad_tables_note') })
       ])
     ];
@@ -631,8 +623,8 @@
     ];
   }
 
-  /* ================= settings ================= */
-  function settingsView(st) {
+  /* ================= payment: the money knobs ================= */
+  function payView(st) {
     var svc = inp(st.settings.service, 'number', { min: '0', max: '30' });
     var tax = inp(st.settings.tax, 'number', { min: '0', max: '30' });
     var auto = h('input', { type: 'checkbox', checked: !!st.settings.autoKitchen });
@@ -689,8 +681,25 @@
     }).catch(function () { roleChecked = false; });
   }
 
+  /* the strip sits under the place: name, address, hours, who is in, and the way out */
+  function paintHeader() {
+    var meta = document.getElementById('placeMeta');
+    if (meta) meta.textContent = T('ft_addr') + ' · ' + T('ft_hours');
+    var act = document.getElementById('adAct');
+    if (!act) return;
+    var stf = S.apiSupa() && S.staff();
+    S.mount(act, stf ? [
+      h('span', { class: 'ad-top__who', text: stf.email || '' }),
+      h('button', {
+        type: 'button', class: 'ad-top__back',
+        onclick: function () { S.signOut(); ui.sign = null; location.replace('staff.html?e=out'); }
+      }, [T('ad_signout')])
+    ] : []);
+  }
+
   function render() {
     guard();
+    paintHeader();
     var st = S.load();
     var t = tab();
     renderTabs();
@@ -703,7 +712,7 @@
     else if (t === 'staff') kids = staffView(st);
     else if (t === 'tables') kids = tablesView(st);
     else if (t === 'stats') kids = statsView(st);
-    else if (t === 'settings') kids = settingsView(st);
+    else if (t === 'pay') kids = payView(st);
     else kids = ordersView(st);
     /* one sync per tab switch or five seconds, never on every render */
     var now = Date.now();
@@ -717,16 +726,12 @@
     for (var i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute('data-w') + '%';
   }
 
-  document.getElementById('adminTag').textContent = T('ad_admin');
   if (window.themeSwitch) document.getElementById('langSlot').appendChild(window.themeSwitch('ad-theme'));
   document.getElementById('langSlot').appendChild(window.langSwitch('ad-lang'));
   window.I18N.onChange(function () {
-    document.getElementById('adminTag').textContent = T('ad_admin');
-    render();
+      render();
   });
   document.title = 'The Smith · ' + T('ad_admin');
-  tabsEl.addEventListener('scroll', tabsFade, { passive: true });
-  window.addEventListener('resize', tabsFade);
   window.addEventListener('hashchange', render);
   S.onChange(function () {
     var t = tab();
