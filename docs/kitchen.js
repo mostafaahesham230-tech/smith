@@ -99,7 +99,9 @@
         list.length ? h('div', null, list.map(function (o) { return ticket(o, c); })) : h('p', { class: 'kt-empty', text: T('kt_none') })
       ]);
     }));
-    var served = st.orders.filter(function (o) { return o.status === 'served'; })
+    var onBoard = {};
+    active.forEach(function (o) { onBoard[o.id] = true; });
+    var served = st.orders.filter(function (o) { return o.status === 'served' && !onBoard[o.id]; })
       .sort(function (a, b) { return b.stageAt - a.stageAt; }).slice(0, 8);
     S.mount(servedEl, [
       h('h2', { text: T('kt_out') }),
