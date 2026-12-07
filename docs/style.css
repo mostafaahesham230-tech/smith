@@ -18,7 +18,7 @@ body{margin:0;background:var(--cream);color:var(--char);font-family:var(--body);
 img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:2px solid var(--red-deep);outline-offset:3px;box-shadow:0 0 0 5px rgba(253,253,251,.95)}
 .sm-skip{position:absolute;top:-60px;inset-inline-start:8px;background:var(--char);color:var(--cream);padding:8px 14px;z-index:99;border-radius:4px}
 .sm-skip:focus{top:8px}
 .sm-wrap{width:100%;max-width:1080px;margin-inline:auto;padding-inline:20px}
