@@ -50,6 +50,73 @@
   function cartQty() { return cart.lines.reduce(function (a, l) { return a + l.q; }, 0); }
   function cartTotals(st) { return S.totals(cart.lines, st.settings); }
 
+  /* ---------- motion ----------
+     A section rises into place as it comes into view, but it is only ever hidden
+     when this code is running: arm the page, watch what is below the fold, and
+     sweep anything the observer missed so nothing can stay invisible. */
+  var revealArmed = false;
+  var revealTimer = null;
+  function armReveal() {
+    if (REDUCE || typeof window.IntersectionObserver !== 'function') return;
+    document.documentElement.classList.add('reveal-armed');
+    revealArmed = true;
+    var nodes = view.querySelectorAll('.cu-item, .cu-card, .cu-line, .cu-sec__h, .rise');
+    if (!nodes.length) return;
+    var ioFired = false;
+    var io = new IntersectionObserver(function (entries) {
+      ioFired = true;
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    for (var j = 0; j < nodes.length; j++) {
+      nodes[j].classList.add('rv');
+      if (nodes[j].getBoundingClientRect().top < window.innerHeight) nodes[j].classList.add('is-in');
+      else io.observe(nodes[j]);
+    }
+    /* the belt to that braces: anything on screen right now is shown even if the
+       observer is slow, and if the observer never answers at all the whole page
+       disarms and reads as plain static content */
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(function () {
+      if (!ioFired) { document.documentElement.classList.remove('reveal-armed'); revealArmed = false; return; }
+      var left = view.querySelectorAll('.rv:not(.is-in)');
+      for (var k = 0; k < left.length; k++) {
+        var r = left[k].getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) left[k].classList.add('is-in');
+      }
+    }, 900);
+  }
+
+  /* a new screen slides in instead of being swapped */
+  var lastRoute = '';
+  function enterView(name) {
+    if (REDUCE) return;
+    if (lastRoute === name) return;
+    lastRoute = name;
+    view.classList.remove('is-enter');
+    void view.offsetWidth;
+    view.classList.add('is-enter');
+  }
+
+  /* a section change reads as a change, not as a jump */
+  function switchCat(id) {
+    ui.cat = id;
+    ui.q = '';
+    var host = document.getElementById('menuList');
+    if (REDUCE || !host) { render(); return; }
+    host.style.transition = 'opacity .14s ease-out, transform .14s ease-out';
+    host.style.opacity = '0';
+    host.style.transform = 'translateY(6px)';
+    setTimeout(function () {
+      render();
+      var h2 = document.getElementById('menuList');
+      if (h2) { h2.style.transition = ''; h2.style.opacity = ''; h2.style.transform = ''; }
+    }, 140);
+  }
+
   /* ---------- chrome ---------- */
   function chrome(st, r) {
     if (brandSub) brandSub.textContent = T('brand_sub');
@@ -88,7 +155,7 @@
       S.mount(catsEl, [h('div', { class: 'cu-cats__ink', id: 'catsInk' })].concat(st.menu.cats.map(function (c) {
         return h('button', {
           type: 'button', class: 'cu-cat' + (cur === c.id ? ' is-on' : ''), 'data-cat': c.id,
-          onclick: function () { ui.cat = c.id; ui.q = ''; render(); }
+          onclick: function () { switchCat(c.id); }
         }, [S.catName(c)]);
       })));
       moveInk();
@@ -280,6 +347,7 @@
         h('p', { class: 'muted cu-count', text: T('cu_results', { n: list.length }) }),
         h('div', null, list.map(itemRow))
       ]);
+      armReveal();
       return;
     }
     var cat = catNow(st, null);
@@ -290,6 +358,7 @@
       h('div', null, items.map(itemRow)),
       h('p', { class: 'cu-menu-note', text: T('cu_prices_note') })
     ])]);
+    armReveal();
   }
 
   /* the menu as a wall of photos: browse, then add straight from the card.
@@ -956,6 +1025,10 @@
       ui.flash = null;
     }
     if (r.name === 'menu' || r.name === 'photos') pullMenu();
+    /* the tracking page's live block is left alone: it changes on its own, and a
+       status that moves is read, not watched */
+    if (r.name === 'menu' || r.name === 'photos' || r.name === 'cart' || r.name === 'book') armReveal();
+    enterView(r.name + (r.item || '') + (r.id || ''));
     if (r.name === 'menu' && !r.item) { attachCatSwipe(); moveInk(); }
       paintFoot();
 }

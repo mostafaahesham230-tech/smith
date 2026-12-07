@@ -383,7 +383,7 @@ button.ad-row__main:hover{border-color:var(--red)}
 .ad-top__lang{margin-inline-start:auto}
 
 /* item rows with the cafe's own photos */
-.cu-item{animation:cuRise .42s cubic-bezier(.22,.7,.2,1) both;transition:background .25s}
+.cu-item{transition:background .25s}
 .cu-item__ph{flex:0 0 auto;width:60px;height:60px;border-radius:11px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line);display:grid;place-items:center}
 .cu-item__ph img{width:100%;height:100%;object-fit:cover}
 .cu-item__ph--type{position:relative;font-family:var(--head);font-size:24px;color:var(--terra-text);background:var(--bg-2);border:1.5px dotted rgba(174,65,40,.5)}
@@ -414,7 +414,7 @@ button.ad-row__main:hover{border-color:var(--red)}
 
 /* cart lines: swipe to remove */
 .cu-lines{margin-top:6px}
-.cu-line{display:block;position:relative;padding:0;border-bottom:1px dotted var(--line);overflow:hidden;animation:cuRise .4s cubic-bezier(.22,.7,.2,1) both}
+.cu-line{display:block;position:relative;padding:0;border-bottom:1px dotted var(--line);overflow:hidden}
 .cu-line__del{position:absolute;inset-block:0;inset-inline-end:0;width:84px;display:grid;place-items:center;background:var(--red-deep);color:var(--on-red);font-size:18px}
 .cu-line__in{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;grid-template-areas:"name name" "step price";gap:10px 12px;align-items:center;padding:14px 0;background:var(--bg-2);transition:transform .22s cubic-bezier(.22,.7,.2,1);touch-action:pan-y}
 .cu-line__b{grid-area:name}
@@ -427,7 +427,9 @@ button.ad-row__main:hover{border-color:var(--red)}
 @keyframes cuRise{from{opacity:0;transform:translateY(9px)}}
 @keyframes cuFade{from{opacity:0}}
 @keyframes cuSheet{from{opacity:.4;transform:translateY(46px)}}
-.rise{animation:cuRise .5s cubic-bezier(.22,.7,.2,1) both}
+/* nothing on a customer page starts hidden: the reveal below is armed by JS,
+   and content that never gets armed is simply there */
+.rise{animation:none}
 .cu-step button{transition:background .15s,color .15s}
 .cu-step button:active{background:var(--red-deep);color:var(--on-red)}
 
@@ -664,7 +666,7 @@ body{background:var(--bg);color:var(--ink)}
 }
 .btn:active,.cu-top__cart:active,.cu-top__tbl:active,.cu-sheet__x:active,.cu-item__add:active,.cu-cat:active,.cu-step button:active,.cu-qty__b:active,.ad-tab:active,.kt-tk__go:active,.langsw:active,.themesw:active{transform:scale(.95)}
 @keyframes cuRowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.cu-item,.cu-line{animation:cuRowIn .3s cubic-bezier(.22,.7,.2,1) both}
+.cu-line{animation:cuRowIn .3s cubic-bezier(.22,.7,.2,1)}
 .cu-item:nth-child(1),.cu-line:nth-child(1){animation-delay:0s}
 .cu-item:nth-child(2),.cu-line:nth-child(2){animation-delay:.03s}
 .cu-item:nth-child(3),.cu-line:nth-child(3){animation-delay:.06s}
@@ -674,7 +676,7 @@ body{background:var(--bg);color:var(--ink)}
 @keyframes cuBarIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .cu-bar__in{animation:cuBarIn .26s cubic-bezier(.22,.7,.2,1) both}
 #menuList{transition:transform .28s cubic-bezier(.22,.7,.2,1),opacity .28s ease;will-change:transform}
-.cu-tot,.cu-track,.cu-empty{animation:cuRowIn .3s cubic-bezier(.22,.7,.2,1) both}
+.cu-tot,.cu-track,.cu-empty{animation:cuRowIn .3s cubic-bezier(.22,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){
   .cu-item,.cu-line,.cu-bar__in,.cu-tot,.cu-track,.cu-empty{animation:none}
   #menuList{transition:none}
@@ -942,3 +944,23 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .kt-lost b{font-size:14.5px;font-weight:700;line-height:1.5}
 .kt-lost__b{min-height:38px;padding:0 16px;border:0;border-radius:var(--ctl-r);background:var(--on-red);color:#8E0F16;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .kt-warn:has(.kt-lost){background:var(--red-deep);border-color:var(--red-deep);color:var(--on-red);position:sticky;top:0;z-index:40}
+
+/* ---------- motion on the customer pages ----------
+   The rule: nothing starts hidden. JS adds .reveal-armed only when it can observe,
+   so a failed script, a missing IntersectionObserver or reduced-motion all leave the
+   page fully visible. Everything here moves transform and opacity only. */
+.reveal-armed .rv{opacity:0;transform:translateY(10px)}
+.reveal-armed .rv.is-in{opacity:1;transform:none;transition:opacity .34s ease-out,transform .34s cubic-bezier(.22,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){
+  .reveal-armed .rv{opacity:1;transform:none;transition:none}
+}
+#view.is-enter{animation:viewIn .24s cubic-bezier(.22,.7,.2,1)}
+@keyframes viewIn{from{opacity:.001;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #view.is-enter{animation:none}
+  .cu-cats__ink{transition:none}
+}
+/* a cart line arrives by moving, not by blinking in */
+.cu-line.is-new{animation:lineIn .26s cubic-bezier(.22,.7,.2,1)}
+@keyframes lineIn{from{opacity:.001;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.cu-line.is-new{animation:none}}
