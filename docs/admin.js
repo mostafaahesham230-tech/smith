@@ -617,7 +617,7 @@
     var t = tab();
     renderTabs();
     var kids;
-    if (t === 'res') kids = resView(st);
+    if (t === 'res') { kids = resView(st); S.resSync(); }
     else if (t === 'menu') kids = menuView(st);
     else if (t === 'staff') kids = staffView(st);
     else if (t === 'tables') kids = tablesView(st);

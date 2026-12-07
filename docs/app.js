@@ -427,18 +427,11 @@
     var d = new Date(); d.setDate(d.getDate() + (off || 0));
     return d.toISOString().slice(0, 10);
   }
-  function waText(r) {
-    return 'حجز جديد · The Smith\n' + T('bk_name') + ': ' + r.name + '\n' + T('bk_phone') + ': ' + r.phone +
-      '\n' + T('bk_party') + ': ' + r.party + '\n' + T('bk_date') + ': ' + r.date + '\n' + T('bk_time') + ': ' + r.time +
-      (r.note ? '\n' + T('bk_note') + ': ' + r.note : '');
-  }
   function bookView(st) {
     if (ui.book) {
       var r = ui.book;
-      var wa = 'https://wa.me/201092215373?text=' + encodeURIComponent(waText(r));
       return [
         h('h2', { class: 'h2 rise' }, [T('bk_done_t')]),
-        h('p', { class: 'muted rise', 'data-d': '1' }, [T('bk_done_s')]),
         h('div', { class: 'bk-sum rise', 'data-d': '2' }, [
           h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_who') }), h('b', { text: r.name })]),
           h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_phone') }), h('b', { text: r.phone })]),
@@ -446,7 +439,6 @@
           h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_when') }), h('b', { text: r.date + ' · ' + r.time })]),
           r.note ? h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_note') }), h('b', { text: r.note })]) : null
         ]),
-        h('a', { class: 'btn btn--red btn--full', href: wa, target: '_blank', rel: 'noopener noreferrer' }, [T('bk_wa')]),
         h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { ui.book = null; render(); } }, [T('bk_again')])
       ];
     }
