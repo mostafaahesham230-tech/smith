@@ -327,6 +327,57 @@
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('menu_item_set_active', { p_id: id, p_active: !!active }, true);
   }
+  /* the owner's option editor: the functions own the rules (a max below the min
+     is refused, an unknown item is refused) and the screen shows their words */
+  function menuGroupSave(g) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    var args = {
+      p_item_id: g.item_id, p_name_ar: g.name_ar, p_name_en: g.name_en || '',
+      p_required: !!g.required,
+      p_min: Number(g.min) || 0,
+      p_max: (g.max === null || g.max === '' || g.max === undefined) ? null : Number(g.max)
+    };
+    if (g.id) args.p_id = g.id;
+    return rpc('menu_group_save', args, true);
+  }
+  function menuOptionSave(o) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    var args = {
+      p_group_id: o.group_id, p_name_ar: o.name_ar, p_name_en: o.name_en || '',
+      p_price_delta: Number(o.price_delta) || 0, p_active: o.active !== false
+    };
+    if (o.id) args.p_id = o.id;
+    return rpc('menu_option_save', args, true);
+  }
+  function menuOptionSetActive(id, active) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_option_set_active', { p_id: id, p_active: !!active }, true);
+  }
+  /* detach keeps the group and its options and only unbinds them from the item;
+     delete removes them. Two different promises, two different buttons. */
+  function menuGroupDetach(id) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_group_detach', { p_id: id }, true);
+  }
+  function menuGroupDelete(id) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_group_delete', { p_id: id }, true);
+  }
+  /* the server's own sentence, for the screen to print unchanged */
+  function srvMessage(err) {
+    var b = err && err.body;
+    if (b) {
+      try {
+        var j = JSON.parse(b);
+        if (j && j.message) return String(j.message);
+      } catch (e) {
+        if (String(b).trim()) return String(b).trim().slice(0, 300);
+      }
+    }
+    if (err && err.status) return 'HTTP ' + err.status;
+    return '';
+  }
+
   function staffCreate(email, password, role) {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('staff_create', { p_email: email, p_password: password, p_role: role }, true);
@@ -369,6 +420,10 @@
     setReservationStatus: setReservationStatus,
     menuPublic: menuPublic, menuSections: menuSections, staffList: staffList,
     menuList: menuList, menuSave: menuSave, menuSetActive: menuSetActive,
+    menuGroupSave: menuGroupSave, menuOptionSave: menuOptionSave,
+    menuOptionSetActive: menuOptionSetActive, menuGroupDelete: menuGroupDelete,
+    menuGroupDetach: menuGroupDetach,
+    srvMessage: srvMessage,
     staffCreate: staffCreate, staffSetRole: staffSetRole, staffSetActive: staffSetActive,
     signIn: signIn,
     signOut: signOut,
