@@ -156,8 +156,8 @@
       o.note ? h('p', { class: 'kt-tk__note', text: T('ad_note_prefix', { t: o.note }) }) : null,
       h('div', { class: 'cu-tot' }, [
         h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', null, [S.moneyEl(o.subtotal)])]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', null, [S.moneyEl(o.service)])]),
-        h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', null, [S.moneyEl(o.tax)])]),
+        o.service == null ? null : h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', null, [S.moneyEl(o.service)])]),
+        o.tax == null ? null : h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_tax', { n: st.settings.tax }) }), h('span', null, [S.moneyEl(o.tax)])]),
         h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(o.total)])])
       ]),
       h('h3', { class: 'h3', text: T('ad_movement') }),

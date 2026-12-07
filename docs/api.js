@@ -273,13 +273,14 @@
   function listOrders() {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return fresh().then(function () {
-      /* a working day is what the board and the console need: everything still
-         open, plus today's, newest first, capped so the 5-second poll stays small */
-      var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
-      var q = '/rest/v1/orders?select=*,order_items(*)'
-        + '&or=(status.in.(new,preparing,ready),created_at.gte.' + encodeURIComponent(midnight.toISOString()) + ')'
-        + '&order=created_at.desc&limit=80';
-      return fetch(SUPA + q, { headers: authHeaders() });
+      /* the board reads the staff function, not the table. An order's choices
+         live in their own table, so a plain order_items(*) select can never
+         carry them and a cook cannot tell دوبل from سنجل or which two sides
+         were chosen. kitchen_orders returns open and today's orders with each
+         item's options: group, choice and what it added. */
+      return fetch(SUPA + '/rest/v1/rpc/kitchen_orders', {
+        method: 'POST', headers: authHeaders(), body: '{}'
+      });
     }).then(function (res) {
       if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
       if (!res.ok) throw new Error('http ' + res.status);
