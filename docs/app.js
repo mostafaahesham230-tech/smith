@@ -277,7 +277,7 @@
       h('div', { class: 'cu-sheet__grab', 'aria-hidden': 'true' }),
       h('div', { class: 'cu-sheet__h' }, [
         h('h2', { text: S.nm(it) }),
-        h('button', { type: 'button', class: 'cu-sheet__x', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
+        h('button', { type: 'button', class: 'cu-sheet__x', id: 'sheetClose', 'aria-label': T('close'), onclick: closeSheet }, ['×'])
       ]),
       S.nmAlt(it) ? h('div', { class: 'cu-item__en', text: S.nmAlt(it) }) : null,
       it.img ? h('div', { class: 'cu-sheet__ph' }, [h('img', { src: it.img, alt: '', loading: 'lazy' })]) : null,
@@ -308,7 +308,45 @@
     });
     return it.price + extra;
   }
-  function closeSheet() { ui.qty = 1; ui.opts = {}; history.replaceState(null, '', '#/menu'); render(); }
+  function closeSheet() {
+    var from = ui.sheetFor;
+    ui.qty = 1; ui.opts = {}; ui.sheetFor = null;
+    history.replaceState(null, '', '#/menu');
+    render();
+    focusItemAdd(from);
+  }
+
+  /* put focus back on the item that opened the sheet. the menu list fills in on the
+     next tick, so the lookup runs twice: once now, once after the list is mounted */
+  function focusItemAdd(id) {
+    if (!id) return;
+    var restore = function () {
+      var row = view.querySelector('.cu-item[data-id="' + id + '"]');
+      var btn = row && row.querySelector('.cu-item__add');
+      if (btn) btn.focus();
+    };
+    restore();
+    setTimeout(restore, 0);
+  }
+
+  /* the item sheet is a modal dialog: Escape closes it, Tab stays inside it */
+  function sheetFocusables(sheet) {
+    var list = sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(list, function (el) { return el.offsetWidth || el.offsetHeight || el.getClientRects().length; });
+  }
+  document.addEventListener('keydown', function (e) {
+    var sheet = document.querySelector('.cu-sheet');
+    if (!sheet) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    var f = sheetFocusables(sheet);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], here = document.activeElement;
+    var outside = !sheet.contains(here);
+    if (e.shiftKey) {
+      if (here === first || outside) { e.preventDefault(); last.focus(); }
+    } else if (here === last || outside) { e.preventDefault(); first.focus(); }
+  });
 
   /* drag the sheet down to close */
   function dragSheet(sheetIn, overlay) {
@@ -355,6 +393,7 @@
     history.replaceState(null, '', '#/menu');
     ui.flash = added;
     render();
+    focusItemAdd(added);
     if (!REDUCE) {
       var badge = cartCountEl;
       badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
@@ -373,7 +412,7 @@
     var t = cartTotals(st);
     var rows = cart.lines.map(function (l, i) {
       var line = h('div', { class: 'cu-line', 'data-d': REDUCE ? null : String(Math.min(i + 1, 6)) }, [
-        h('div', { class: 'cu-line__del', 'aria-hidden': 'true' }, ['✕']),
+        h('button', { type: 'button', class: 'cu-line__del', 'aria-label': T('delete') + ' ' + S.nm(l), onclick: function () { bump(l, -l.q); } }, ['✕']),
         h('div', { class: 'cu-line__in' }, [
           h('div', { class: 'cu-line__b' }, [
             h('div', { class: 'cu-line__n', text: S.nm(l) }),
@@ -390,6 +429,12 @@
       swipeLine(line, l);
       return line;
     });
+    /* a textarea takes its text through .value, not through an attribute */
+    var noteEl = h('textarea', {
+      class: 'cu-note', placeholder: T('cu_note_ph'),
+      oninput: function (e) { cart.note = e.target.value; S.cartSet(cart); }
+    });
+    noteEl.value = cart.note || '';
     var sendBtn = h('button', {
       type: 'button', class: 'btn btn--red btn--full btn--order', id: 'sendBtn',
       disabled: !cart.table, onclick: send
@@ -405,10 +450,7 @@
       ]),
       h('div', { class: 'cu-lines' }, rows),
       h('label', { class: 'ad-field' }, [h('span', { text: T('cu_note_label') })]),
-      h('textarea', {
-        class: 'cu-note', placeholder: T('cu_note_ph'), value: cart.note,
-        oninput: function (e) { cart.note = e.target.value; S.cartSet(cart); }
-      }),
+      noteEl,
       h('div', { class: 'cu-tot' }, [
         h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_subtotal') }), h('span', { text: S.money(t.subtotal) })]),
         h('div', { class: 'cu-tot__r' }, [h('span', { text: T('cu_service', { n: st.settings.service }) }), h('span', { text: S.money(t.service) })]),
@@ -539,8 +581,17 @@
     else if (r.name === 'order') kids = orderView(st, r.id);
     else kids = menuView(st);
     if (r.item) kids = kids.concat(sheetView(st, r.item));
+    var wasOpen = !!ui.sheetFor;
     S.mount(view, kids);
     chrome(st, r);
+    if (r.item) {
+      ui.sheetFor = r.item;
+      var sheetNow = document.querySelector('.cu-sheet');
+      if (!wasOpen || !sheetNow || !sheetNow.contains(document.activeElement)) {
+        var sheetX = document.getElementById('sheetClose');
+        if (sheetX) sheetX.focus();
+      }
+    } else if (wasOpen) ui.sheetFor = null;
     if (ui.flash) {
       var row = view.querySelector('.cu-item[data-id="' + ui.flash + '"]');
       if (row) { row.classList.add('is-added'); setTimeout(function () { row.classList.remove('is-added'); }, 700); }

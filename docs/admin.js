@@ -21,6 +21,23 @@
         type: 'button', class: 'ad-tab' + (t === cur ? ' is-on' : ''), onclick: function () { location.hash = '#/' + t; }
       }, [T('tab_' + t)]);
     }));
+    tabsFade();
+  }
+
+  /* fade the side of the tab strip that still has tabs past it, so a cut-off tab
+     reads as "scroll me" instead of as a broken word (same idea as the guest strip) */
+  function tabsFade() {
+    if (!tabsEl) return;
+    var max = tabsEl.scrollWidth - tabsEl.clientWidth;
+    var sl = Math.abs(tabsEl.scrollLeft);
+    var rtl = getComputedStyle(tabsEl).direction === 'rtl';
+    var moreStart = sl > 2;
+    var moreEnd = max - sl > 2;
+    var left = rtl ? moreEnd : moreStart;
+    var right = rtl ? moreStart : moreEnd;
+    tabsEl.style.setProperty('--cf0', (left ? 56 : 0) + 'px');
+    tabsEl.style.setProperty('--cf1', (right ? 56 : 0) + 'px');
+    tabsEl.setAttribute('data-fade', left && right ? 'both' : left ? 'left' : right ? 'right' : 'none');
   }
 
   /* ---------- small UI helpers ---------- */
@@ -312,7 +329,7 @@
   function staffView(st) {
     var roles = st.roles;
     var rows = st.staff.map(function (p) {
-      var roleSel = sel(roles.map(function (r) { return [r.id, S.roleLabel(r.id)]; }), p.role);
+      var roleSel = sel(roles.map(function (r) { return [r.id, S.roleLabel(r.id)]; }), p.role, { 'aria-label': T('ad_role') + ' — ' + p.name });
       roleSel.addEventListener('change', function () {
         S.write(function (x) { var p2 = x.staff.filter(function (y) { return y.id === p.id; })[0]; if (p2) p2.role = roleSel.value; });
       });
@@ -585,6 +602,8 @@
     render();
   });
   document.title = 'The Smith · ' + T('ad_admin');
+  tabsEl.addEventListener('scroll', tabsFade, { passive: true });
+  window.addEventListener('resize', tabsFade);
   window.addEventListener('hashchange', render);
   S.onChange(function () {
     var t = tab();

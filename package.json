@@ -10,5 +10,5 @@
     "serve": "python3 -m http.server 8080 --directory docs",
     "test": "npm run syntax && npm run check"
   },
-  "license": "UNLICENSED"
+  "license": "MIT"
 }

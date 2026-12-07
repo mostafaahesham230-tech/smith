@@ -99,7 +99,7 @@
       .sort(function (a, b) { return b.stageAt - a.stageAt; }).slice(0, 8);
     S.mount(servedEl, [
       h('h2', { text: T('kt_out') }),
-      served.length ? h('ul', null, served.map(function (o) {
+      served.length ? h('ul', { tabindex: '0', 'aria-label': T('kt_out') }, served.map(function (o) {
         return h('li', null, [h('b', { text: '#' + o.no }), ' · ' + T('table_n', { n: o.table }) + ' · ' + S.clock(o.stageAt)]);
       })) : h('p', { class: 'kt-empty', text: T('kt_none_yet') })
     ]);

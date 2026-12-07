@@ -1,0 +1,29 @@
+The Smith site
+==============
+
+What the MIT license covers
+---------------------------
+The MIT license in LICENSE covers the source code in this repository: the
+HTML, CSS and JavaScript under docs/, and the tooling under tools/ and
+.github/.
+
+What it does not cover
+----------------------
+The café's brand and content are not part of that grant and stay with
+The Smith Cafe & Kitchen (أرض الجولف، مدينة نصر):
+
+  - the names "The Smith" and "The Smith Cafe & Kitchen", and the wordmark
+  - the café's logo
+  - the menu: sections, item names, descriptions and prices
+  - the photography of the café and its dishes, under docs/img/
+
+Those are used here for the café's own site with the café's permission. They
+are not licensed to anyone else by this repository, and nothing in LICENSE
+grants a right to reuse them.
+
+Fonts
+-----
+The fonts bundled in docs/fonts/ (Aref Ruqaa, Almarai, Playfair Display) are
+distributed under the SIL Open Font License, Version 1.1. The full license
+text ships at docs/fonts/OFL.txt. Copyright in each typeface remains with its
+authors.

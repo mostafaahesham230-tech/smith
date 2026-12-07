@@ -309,8 +309,10 @@
     var el = document.createElement('button');
     el.type = 'button';
     el.className = 'langsw ' + (cls || '');
-    el.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربية');
+    /* the accessible name starts with the visible label, so it still names the control
+       for screen readers without breaking speech-input matching */
     el.textContent = lang === 'ar' ? 'EN' : 'ع';
+    el.setAttribute('aria-label', el.textContent + (lang === 'ar' ? ' · Switch to English' : ' · التبديل للعربية'));
     el.addEventListener('click', function () { set(lang === 'ar' ? 'en' : 'ar'); });
     return el;
   };
