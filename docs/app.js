@@ -276,28 +276,58 @@
      from the site's own copy, keyed by the same item id, so a new item shows up
      with its price from the server and an old one keeps its picture. */
   var menuPulled = false;
+  var menuState = 'idle';   /* idle | loading | ready | failed */
+  /* the server's groups read as the site's groups: a group knows whether it is
+     required, how many picks it takes, and what each pick adds */
+  function mapGroups(list) {
+    if (!Array.isArray(list) || !list.length) return [];
+    return list.map(function (g) {
+      var choices = (g.options || g.choices || []).map(function (o) {
+        return {
+          id: o.id, ar: o.name_ar || o.ar || '', en: o.name_en || o.en || '',
+          price: Number(o.price_delta != null ? o.price_delta : (o.price || 0)) || 0
+        };
+      });
+      var mx = g.max == null ? choices.length : Number(g.max);
+      return {
+        id: g.group_id || g.id, ar: g.name_ar || g.ar || '', en: g.name_en || g.en || '',
+        req: !!g.required, min: Number(g.min || 0), max: mx || choices.length,
+        choices: choices
+      };
+    });
+  }
   function pullMenu() {
     if (menuPulled || !S.apiSupa() || !S.menuPublic) return;
     menuPulled = true;
-    S.menuPublic().then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) return;
-      var live = rows.filter(function (r) { return r.active !== false; });
+    menuState = 'loading';
+    Promise.all([
+      S.menuPublic(),
+      (S.menuSections ? S.menuSections() : Promise.resolve([]))
+    ]).then(function (res) {
+      var rows = res[0] || [], secs = res[1] || [];
+      if (!Array.isArray(rows) || !rows.length) { menuState = 'failed'; render(); return; }
       S.write(function (st) {
+        /* the sections are the server's list, in the cafe's order */
+        if (Array.isArray(secs) && secs.length) {
+          st.menu.cats = secs.slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); })
+            .map(function (c) { return { id: c.id, ar: c.name_ar, en: c.name_en || '' }; });
+        }
         var old = {};
         (st.menu.items || []).forEach(function (x) { old[x.id] = x; });
-        st.menu.items = live.map(function (r) {
+        st.menu.items = rows.filter(function (r) { return r.active !== false; }).map(function (r) {
           var o = old[r.id] || {};
           return Object.assign({}, o, {
             id: r.id, ar: r.name_ar, en: r.name_en || '',
             price: Number(r.price), cat: r.cat, avail: true,
-            /* option groups come from the menu table when the server sends them;
-               the site's own copy is the fallback for items seeded without them */
-            opts: (Array.isArray(r.opts) && r.opts.length) ? r.opts : o.opts
+            /* the groups are the server's, per item, exactly as the menu prints
+               them. Nothing is attached by section and nothing is invented. */
+            opts: mapGroups(r.options)
           });
         });
       });
+      menuState = 'ready';
       render();
-    }).catch(function () { menuPulled = false; });
+    }).catch(function () { menuPulled = false; menuState = 'failed'; render(); });
   }
 
   /* ---------- menu ---------- */
@@ -341,6 +371,19 @@
     var st = S.load();
     var host = document.getElementById('menuList');
     if (!host) return;
+    /* with an API on, the guest menu is the server's menu or it is nothing:
+       the site's own copy is not a fallback a guest can order from */
+    if (S.apiSupa() && menuState !== 'ready') {
+      S.mount(host, [h('div', { class: 'cu-empty' }, menuState === 'failed' ? [
+        h('b', { text: T('cu_menu_off_t') }),
+        h('p', { class: 'muted', text: T('cu_menu_off_s') }),
+        h('button', { type: 'button', class: 'btn btn--red', onclick: function () { menuPulled = false; menuState = 'idle'; pullMenu(); renderMenuList(); } }, [T('cu_retry')])
+      ] : [
+        h('b', { text: T('cu_loading_t') }),
+        h('p', { class: 'muted', text: T('cu_loading_s') })
+      ])]);
+      return;
+    }
     var q = ui.q.trim();
     if (q) {
       var list = st.menu.items.filter(function (i) {
@@ -424,7 +467,7 @@
   /* a group can be required or optional, and can ask for a range of picks:
      one size, exactly two sides, or up to three extras */
   function optMin(g) { return g.req ? Math.max(1, Number(g.min || 1)) : Number(g.min || 0); }
-  function optMax(g) { return Number(g.max || (g.req ? 1 : 9)); }
+  function optMax(g) { return Number(g.max || (g.req ? 1 : (g.choices || []).length || 9)); }
   function optOk(g) { return (ui.opts[g.id] || []).length >= optMin(g); }
   function optBadge(g) {
     var mn = optMin(g), mx = optMax(g);
@@ -432,6 +475,9 @@
     if (g.req && mn === mx) return T('cu_pick_exact', { n: mn });
     if (g.req && mx > mn) return T('cu_pick_range', { min: mn, max: mx });
     if (g.req) return T('cu_req');
+    /* an optional group with no printed cap is just optional: the server says
+       max null, so the site does not invent a number */
+    if (g.max == null) return T('cu_opt');
     if (mx > 1) return T('cu_choose_up_to', { n: mx });
     return T('cu_opt');
   }
