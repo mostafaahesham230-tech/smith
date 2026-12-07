@@ -1,0 +1,47 @@
+name: nightly-backup
+# Dumps orders, order_items, reservations, the menu and staff once a day and keeps
+# the file as a build artifact, so a paused or lost free-tier project is recoverable.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+# Without them the job fails at the first step and says which one is missing.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets are present
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          missing=""
+          [ -n "${SUPABASE_URL:-}" ] || missing="$missing SUPABASE_URL"
+          [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ] || missing="$missing SUPABASE_SERVICE_ROLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::missing repository secret(s):$missing. The backup cannot run without them."
+            exit 1
+          fi
+      - name: Export the tables
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: bash scripts/export-backup.sh backups
+      - name: Keep the dump
+        uses: actions/upload-artifact@v4
+        with:
+          name: smith-backup-${{ github.run_id }}
+          path: backups/*.json
+          retention-days: 90
+      - name: Fail loudly if the menu is missing from the dump
+        run: |
+          items=$(jq -s 'map(select(type=="array")) | map(length) | add' backups/menu_items-*.json)
+          echo "menu rows exported: $items"
+          if [ "${items:-0}" -lt 1 ]; then
+            echo "::error::the menu export is empty, so this backup is not a restorable snapshot"
+            exit 1
+          fi
