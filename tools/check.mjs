@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const pages = ['index.html', 'app.html', 'kitchen.html', 'admin.html'];
-const scripts = ['i18n.js', 'data.js', 'store.js', 'app.js', 'kitchen.js', 'admin.js', 'landing.js', 'qr.js'];
 
 let fails = 0;
 const ok = (cond, label, extra) => {

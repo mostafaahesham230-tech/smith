@@ -3,7 +3,6 @@
   'use strict';
   var S = window.Smith, h = S.h;
   function T(k, v) { return window.I18N.t(k, v); }
-  var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var colsEl = document.getElementById('cols');
   var statsEl = document.getElementById('stats');
