@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ED1B26">
+<title>The Smith · اطلب من الترابيزة</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="cu-top">
+  <div class="cu-top__in">
+    <a class="wordmark cu-top__brand" href="index.html">The Smith<small>كافيه آند كيتشن</small></a>
+    <button type="button" class="cu-top__tbl" id="tblBtn">ترابيزة —</button>
+    <button type="button" class="cu-top__cart" id="cartBtn" aria-label="السلة">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.6 9H7.6z"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M6 6 5 3H2"/></svg>
+      <b id="cartCount" hidden>0</b>
+    </button>
+  </div>
+  <div class="cu-sub"><span id="subLeft">المنيو</span><span id="subRight">الأسعار قبل الخدمة والضريبة</span></div>
+</header>
+
+<div class="cu-cats" id="cats" hidden></div>
+<main class="cu-wrap" id="view"></main>
+<div class="cu-bar" id="bar" hidden></div>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
