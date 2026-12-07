@@ -1,0 +1,66 @@
+name: publish live
+
+# The demo in docs/ stays sealed (connect-src 'none', no API). This job publishes
+# the wired copy - same files, Supabase config and a CSP limited to that project -
+# to the smith-live repo, so the live link never lags behind main.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-live
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build the wired copy
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_ANON_KEY secret is missing"; exit 1
+          fi
+          rm -rf out && cp -r docs out
+          cat > out/config.js <<EOF
+          /* Wired to the live Supabase project. The anon key is public by design: it can
+             insert a booking or an order and nothing else. Reading rows and changing a
+             status need a signed-in staff session. */
+          window.SMITH_SUPA = { url: '$SUPABASE_URL', key: '$SUPABASE_ANON_KEY' };
+          window.SMITH_API = '';
+          EOF
+          for f in out/app.html out/admin.html out/kitchen.html; do
+            sed -i "s|connect-src 'none'|connect-src $SUPABASE_URL|" "$f"
+          done
+          touch out/.nojekyll
+          grep -q "connect-src $SUPABASE_URL" out/app.html
+          grep -q "$SUPABASE_URL" out/config.js
+          echo "built: $(ls out | wc -l) files"
+
+      - name: Publish to smith-live
+        env:
+          SSH_KEY: ${{ secrets.SMITH_LIVE_DEPLOY_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          cd out
+          git init -q -b main
+          git config user.name "smith publish"
+          git config user.email "publish@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Live build from ${GITHUB_SHA:0:7}"
+          git push -q --force git@github.com:mostafaahesham230-tech/smith-live.git HEAD:main
+          echo "published ${GITHUB_SHA:0:7}"
