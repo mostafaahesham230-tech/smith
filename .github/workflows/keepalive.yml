@@ -1,0 +1,30 @@
+name: keepalive
+
+# The free Supabase project pauses after a week without database activity, and a
+# paused project means failed bookings. One insert a day keeps it awake.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: insert a heartbeat row
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_ANON_KEY" ]; then echo "SUPABASE_ANON_KEY secret is not set"; exit 1; fi
+          code=$(curl -sS -o /tmp/body -w '%{http_code}' -X POST \
+            "https://ehrbboimgerdtritguam.supabase.co/rest/v1/heartbeat" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "heartbeat status: $code"
+          if [ "$code" != "201" ]; then cat /tmp/body; exit 1; fi

@@ -638,6 +638,13 @@
   /* ---------- order / tracking ---------- */
   function orderView(st, id) {
     var o = st.orders.filter(function (x) { return x.id === id; })[0];
+    if (o && S.apiSupa()) {
+      S.orderTrack(id).then(function (moved) { if (moved) render(); });
+      if (!ui.trackTimer) ui.trackTimer = setInterval(function () {
+        if (location.hash.indexOf('#/order/') !== 0) { clearInterval(ui.trackTimer); ui.trackTimer = null; return; }
+        S.orderTrack(location.hash.split('/')[2]).then(function (moved) { if (moved) render(); });
+      }, 15000);
+    }
     if (!o) {
       return [h('div', { class: 'cu-empty' }, [
         h('b', { text: T('cu_not_found_t') }),

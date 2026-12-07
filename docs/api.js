@@ -171,6 +171,57 @@
       .catch(function () { state.online = false; return false; });
   }
 
+  /* ---------- orders ---------- */
+  function rpc(fn, args, asStaff) {
+    var h = asStaff ? authHeaders() : anonHeaders();
+    return fetch(SUPA + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args) })
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) { if (asStaff) saveSession(null); throw authError(res); }
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      });
+  }
+
+  function placeOrder(o) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('place_order', {
+      p_table_no: o.table === null || o.table === undefined ? null : String(o.table),
+      p_note: o.note || '',
+      p_subtotal: o.subtotal, p_service: o.service, p_tax: o.tax, p_total: o.total,
+      p_items: (o.items || []).map(function (l) {
+        return { name: l.name || l.ar || '', qty: Number(l.q || l.qty) || 1, unit_price: Number(l.price || l.unit_price) || 0, line_total: Number(l.line_total) || (Number(l.price) || 0) * (Number(l.q) || 1) };
+      })
+    }, false);
+  }
+
+  function trackOrder(id) {
+    if (!supaMode() || !id) return Promise.reject(new Error('no api'));
+    return rpc('track_order', { p_order_id: id }, false);
+  }
+
+  function listOrders() {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return fresh().then(function () {
+      return fetch(SUPA + '/rest/v1/orders?select=*,order_items(*)&order=created_at.desc', { headers: authHeaders() });
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    });
+  }
+
+  function setOrderStatus(id, status) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return fresh().then(function () {
+      var h = authHeaders(); h.Prefer = 'return=minimal';
+      return fetch(SUPA + '/rest/v1/orders?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: h, body: JSON.stringify({ status: status }) });
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return { ok: true };
+    });
+  }
+
   session = readSession();
 
   window.SmithAPI = {
@@ -184,6 +235,10 @@
     setStatus: setStatus,
     signIn: signIn,
     signOut: signOut,
+    placeOrder: placeOrder,
+    trackOrder: trackOrder,
+    listOrders: listOrders,
+    setOrderStatus: setOrderStatus,
     staff: function () { return session; }
   };
   ping();
