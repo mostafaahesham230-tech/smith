@@ -244,7 +244,100 @@
     ];
   }
 
+  /* ---------- the hosted menu: the server's list, written through its functions ---------- */
+  var srv = { items: null, err: '', busy: false };
+  function srvLoad() {
+    if (!S.apiSupa() || srv.busy) return;
+    srv.busy = true;
+    S.menuList().then(function (rows) {
+      srv.items = (Array.isArray(rows) ? rows : []).map(function (r) {
+        return { id: r.id, ar: r.name_ar, en: r.name_en || '', price: r.price, cat: r.cat, avail: r.active !== false };
+      });
+      srv.err = ''; srv.busy = false;
+      render();
+    }).catch(function (e) {
+      srv.busy = false;
+      srv.err = (e && e.status === 401) ? 'ad_menu_session' : 'ad_menu_net';
+      render();
+    });
+  }
+
+  function editItemSrv(it) {
+    var isNew = !it;
+    var ar = inp(it ? it.ar : '', 'text', { placeholder: T('ad_name') });
+    var en = inp(it ? it.en || '' : '', 'text', { placeholder: 'English' });
+    var price = inp(it ? it.price : '', 'number', { min: '0', step: '5' });
+    var cat = sel(((S.load().menu && S.load().menu.cats) || []).map(function (c) { return [c.id, S.catName(c)]; }), it ? it.cat : ui.cat);
+    var active = h('input', { type: 'checkbox', checked: !it || it.avail !== false });
+    var m = modal(isNew ? T('ad_new_item') : T('ad_edit_item'), [
+      field(T('ad_name'), ar),
+      field(T('ad_name_en'), en),
+      h('div', { class: 'ad-grid2' }, [field(T('ad_price'), price), field(T('ad_section'), cat)]),
+      h('label', { class: 'cu-opt__r' }, [active, h('span', { text: T('ad_available') })])
+    ], [
+      h('button', {
+        type: 'button', class: 'btn btn--red btn--sm', onclick: function () {
+          var p = parseInt(price.value, 10);
+          if (!ar.value.trim() || isNaN(p)) { window.alert(T('ad_req')); return; }
+          srv.err = '';
+          S.menuSave({
+            id: it ? it.id : null, name_ar: ar.value.trim(), name_en: en.value.trim(),
+            price: p, cat: cat.value, active: active.checked
+          }).then(function () { m.close(); srv.items = null; srvLoad(); })
+            .catch(function () { m.close(); srv.err = 'ad_menu_save_fail'; render(); });
+        }
+      }, [isNew ? T('add') : T('save')])
+    ]);
+  }
+
+  function menuViewSrv() {
+    var cats = (S.load().menu && S.load().menu.cats) || [];
+    var cat = ui.cat && cats.some(function (c) { return c.id === ui.cat; }) ? ui.cat : (cats[0] ? cats[0].id : null);
+    ui.cat = cat;
+    if (srv.items === null) srvLoad();
+    var items = (srv.items || []).filter(function (i) { return i.cat === cat; });
+    var chips = h('div', { class: 'ad-listbar' }, cats.map(function (c) {
+      return h('button', {
+        type: 'button', class: 'cu-cat' + (c.id === cat ? ' is-on' : ''),
+        onclick: function () { ui.cat = c.id; render(); }
+      }, [S.catName(c)]);
+    }));
+    var rows = items.map(function (it) {
+      return h('div', { class: 'ad-row' }, [
+        h('div', { class: 'ad-row__main' }, [
+          h('b', { text: it.ar }),
+          h('small', null, [(it.en || '—') + ' · ', S.moneyEl(it.price), it.avail ? '' : ' · ' + T('ad_out')])
+        ]),
+        h('div', { class: 'ad-row__act' }, [
+          h('button', {
+            type: 'button', class: 'btn btn--sm btn--ghost',
+            onclick: function () {
+              S.menuSetActive(it.id, !it.avail).then(function () { srv.items = null; srvLoad(); })
+                .catch(function () { srv.err = 'ad_menu_save_fail'; render(); });
+            }
+          }, [it.avail ? T('ad_hide') : T('ad_show')]),
+          h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onclick: function () { editItemSrv(it); } }, [T('edit')])
+        ])
+      ]);
+    });
+    return [
+      h('div', { class: 'ad-card rise' }, [
+        h('div', { class: 'ad-card__h' }, [
+          h('h2', { text: T('tab_menu') }),
+          h('div', { class: 'ad-row__act' }, [
+            h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { editItemSrv(null); } }, [T('ad_add_item')])
+          ])
+        ]),
+        srv.err ? h('p', { class: 'ad-note ad-note--bad', role: 'alert', text: T(srv.err) }) : null,
+        chips,
+        srv.items === null ? h('p', { class: 'muted', text: T('ad_loading') }) : (rows.length ? h('div', null, rows) : h('p', { class: 'muted', text: T('ad_empty_cat') })),
+        h('p', { class: 'ad-note', text: T('ad_menu_srv_note') })
+      ])
+    ];
+  }
+
   function menuView(st) {
+    if (S.apiSupa()) return menuViewSrv();
     var cat = ui.cat && S.cat(st, ui.cat) ? ui.cat : (st.menu.cats[0] ? st.menu.cats[0].id : null);
     ui.cat = cat;
     var chips = h('div', { class: 'ad-listbar' }, st.menu.cats.map(function (c) {

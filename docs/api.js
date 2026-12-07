@@ -132,8 +132,18 @@
     return createReservation(rec);
   }
 
+  /* confirm and cancel are staff actions on the function, not a column write */
+  function setReservationStatus(id, status) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    var action = (status === 'cancelled' || status === 'canceled') ? 'cancel' : 'confirm';
+    return rpc('set_reservation_status', { p_id: id, p_action: action }, true).then(function (out) {
+      return { ok: true, out: out };
+    });
+  }
+
   function setStatus(id, status) {
     var mapped = status === 'canceled' ? 'cancelled' : status;
+    if (supaMode()) return setReservationStatus(id, status);
     if (!supaMode()) {
       if (!REST) return Promise.reject(new Error('no api'));
       return fetch(REST + '/reservations/' + encodeURIComponent(id), {
@@ -241,7 +251,13 @@
   function listOrders() {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return fresh().then(function () {
-      return fetch(SUPA + '/rest/v1/orders?select=*,order_items(*)&order=created_at.desc', { headers: authHeaders() });
+      /* a working day is what the board and the console need: everything still
+         open, plus today's, newest first, capped so the 5-second poll stays small */
+      var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+      var q = '/rest/v1/orders?select=*,order_items(*)'
+        + '&or=(status.in.(new,preparing,ready),created_at.gte.' + encodeURIComponent(midnight.toISOString()) + ')'
+        + '&order=created_at.desc&limit=80';
+      return fetch(SUPA + q, { headers: authHeaders() });
     }).then(function (res) {
       if (res.status === 401 || res.status === 403) { saveSession(null); throw authError(res); }
       if (!res.ok) throw new Error('http ' + res.status);
@@ -251,6 +267,40 @@
 
   /* a status move goes through the function, never a direct update: it owns the
      transitions, and it is the thing that refuses a move with a reason */
+  /* the menu lives on the server; the editor reads and writes it there so what
+     the cafe adds is what a guest can order */
+  function menuList() {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_items_list', {}, true);
+  }
+  function menuSave(it) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_item_save', {
+      p_id: it.id || null,
+      p_name_ar: it.name_ar,
+      p_name_en: it.name_en || '',
+      p_price: Number(it.price),
+      p_cat: it.cat,
+      p_active: it.active !== false
+    }, true);
+  }
+  function menuSetActive(id, active) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('menu_item_set_active', { p_id: id, p_active: !!active }, true);
+  }
+  function staffCreate(email, password, role) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('staff_create', { p_email: email, p_password: password, p_role: role }, true);
+  }
+  function staffSetRole(id, role) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('staff_set_role', { p_id: id, p_role: role }, true);
+  }
+  function staffSetActive(id, active) {
+    if (!supaMode()) return Promise.reject(new Error('no api'));
+    return rpc('staff_set_active', { p_id: id, p_active: !!active }, true);
+  }
+
   function setOrderStatus(id, status) {
     if (!supaMode()) return Promise.reject(new Error('no api'));
     return rpc('set_order_status', { p_order_id: id, p_status: status }, true).then(function (out) {
@@ -277,6 +327,9 @@
     add: add,
     createReservation: createReservation,
     setStatus: setStatus,
+    setReservationStatus: setReservationStatus,
+    menuList: menuList, menuSave: menuSave, menuSetActive: menuSetActive,
+    staffCreate: staffCreate, staffSetRole: staffSetRole, staffSetActive: staffSetActive,
     signIn: signIn,
     signOut: signOut,
     placeOrder: placeOrder,
