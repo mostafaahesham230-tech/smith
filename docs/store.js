@@ -268,6 +268,7 @@
   function staff() { return window.SmithAPI ? window.SmithAPI.staff() : null; }
   function signIn(email, pass) { return window.SmithAPI.signIn(email, pass); }
   function signOut() { return window.SmithAPI.signOut(); }
+  function myRole() { return window.SmithAPI && window.SmithAPI.myRole ? window.SmithAPI.myRole() : Promise.resolve(null); }
 
   /* pull the server's list into the local mirror so every surface re-renders */
   var syncing = false;
@@ -430,7 +431,7 @@
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
     totals: totals, money: money, moneyEl: moneyEl, resAdd: resAdd, resSet: resSet, resSync: resSync,
-    apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut,
+    apiOn: apiOn, apiSupa: apiSupa, staff: staff, signIn: signIn, signOut: signOut, myRole: myRole,
     orderSync: orderSync, orderTrack: orderTrack, orderFetch: orderFetch, signInCard: signInCard, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
     nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,

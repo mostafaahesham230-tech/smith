@@ -78,7 +78,20 @@
     el.addEventListener('pointercancel', function () { on = false; el.style.transition = ''; el.style.transform = ''; });
   }
 
+  /* the kitchen takes a kitchen account, and the owner may watch it */
+  var roleChecked = false;
+  function guard() {
+    if (roleChecked || !S.apiSupa() || !S.staff()) return;
+    roleChecked = true;
+    S.myRole().then(function (role) {
+      if (role === 'owner' || role === 'kitchen') return;
+      S.signOut();
+      location.replace('staff.html?e=role');
+    }).catch(function () { roleChecked = false; });
+  }
+
   function render() {
+    guard();
     if (S.apiSupa() && !S.staff()) { S.mount(warnEl, []); S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders', 'kt_live')]); return; }
     if (S.apiSupa() && S.staff()) S.orderSync();
     /* a status the server refused is rolled back and said out loud, so nobody

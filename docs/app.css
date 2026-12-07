@@ -876,7 +876,14 @@ a.cu-foot__v:hover{border-bottom-color:var(--line-strong)}
 .cu-item .cu-item__ph--type,.cu-item__ph.cu-item__ph--type{color:var(--ink-2);border:0;box-shadow:none;background:var(--bg-2);font-family:var(--body);font-size:16px;font-weight:600}
 .cu-item .cu-item__ph--type::after{display:none}
 
+.ad-wrap--door{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 40px)}
+.ad-door{width:100%;max-width:420px}
 .ad-sign{display:grid;gap:14px;margin-top:14px}
+/* the logo is the staff door: nothing on screen says so, and the ring says the
+   press registered */
+.cu-top__brand{position:relative;-webkit-touch-callout:none;user-select:none}
+.cu-top__brand.is-door::after{content:"";position:absolute;inset:-7px;border-radius:16px;border:2px solid var(--red-text);animation:doorHint .45s ease}
+@keyframes doorHint{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .ad-err{margin:0;font-size:14px;color:var(--red-text);font-weight:600}
 /* a write the server refused: the state was rolled back, so say it and offer the tap again */
 .ad-fail{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid var(--red);border-radius:var(--card-r);background:rgba(237,27,38,.10);font-size:14px;color:var(--ink);font-weight:600}

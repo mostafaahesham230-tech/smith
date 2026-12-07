@@ -676,7 +676,21 @@
   }
 
   /* ================= render ================= */
+  /* the admin is the owner's screen. A kitchen account that lands here is sent
+     back to the door, not shown a panel it cannot use. */
+  var roleChecked = false;
+  function guard() {
+    if (roleChecked || !S.apiSupa() || !S.staff()) return;
+    roleChecked = true;
+    S.myRole().then(function (role) {
+      if (role === 'owner') return;
+      S.signOut(); ui.sign = null;
+      location.replace('staff.html?e=role');
+    }).catch(function () { roleChecked = false; });
+  }
+
   function render() {
+    guard();
     var st = S.load();
     var t = tab();
     renderTabs();

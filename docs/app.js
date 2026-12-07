@@ -681,6 +681,31 @@
     if (REDUCE) finish(); else setTimeout(finish, 420);
   }
 
+  /* ---------- the staff door ---------- */
+  /* press and hold the logo for 800ms. Nothing on the customer pages points at
+     a staff surface; a short ring is the only sign that the press registered. */
+  (function () {
+    var brand = document.querySelector('.cu-top__brand');
+    if (!brand) return;
+    var timer = null, held = false;
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+    function fire() {
+      timer = null; held = true;
+      brand.classList.add('is-door');
+      setTimeout(function () { location.href = 'staff.html'; }, 240);
+    }
+    brand.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      held = false; stop();
+      timer = setTimeout(fire, 800);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+      brand.addEventListener(ev, function () { stop(); if (!held) brand.classList.remove('is-door'); });
+    });
+    brand.addEventListener('click', function (e) { if (held) { e.preventDefault(); held = false; } });
+    brand.addEventListener('contextmenu', function (e) { if (timer || held) e.preventDefault(); });
+  })();
+
   /* ---------- order / tracking ---------- */
   function orderView(st, id) {
     var o = st.orders.filter(function (x) { return x.id === id || x.remote === id; })[0];
