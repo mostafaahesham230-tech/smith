@@ -37,7 +37,7 @@
   --served-bg:#EFEAE0; --served-fg:rgba(48,34,31,.70);
   --ok-bg:#EAF3E6; --ok-fg:#2C4A22; --ok-line:#4C7A3C;
   --tbl-idle:#E7E1D4; --map-street:#E1D6C4; --map-block:#F1EADB; --map-edge:#D6C9B3;
-  --img-ring:rgba(48,34,31,.08); --shadow-card:0 2px 0 rgba(48,34,31,.14);
+  --img-ring:rgba(48,34,31,.08); --shadow-card:0 6px 18px rgba(48,34,31,.10);
   --bar-fade:rgba(246,241,230,0);
   --ctl-lift:0 2px 0 rgba(48,34,31,.20);
   --ctl-lift-hover:0 6px 14px rgba(48,34,31,.16);
@@ -751,3 +751,18 @@ body{background:var(--bg);color:var(--ink)}
 .ad-row{transition:transform .12s ease,background .18s ease}
 .ad-row:active{transform:scale(.995)}
 @media (prefers-reduced-motion:reduce){.kt-tk:active,.ad-row:active{transform:none}}
+/* the sheet footer hugs the photo: no dead band under the image */
+.cu-sheet__ph{height:172px}
+.cu-sheet__meta{margin:10px 2px 0}
+.cu-sheet__foot{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.cu-sheet__opts{margin:8px 0 0}
+/* the monogram fills its tile */
+.cu-item__ph--type{font-size:46px}
+/* admin tabs stay on one line and scroll sideways instead of wrapping */
+.ad-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ad-tabs::-webkit-scrollbar{display:none}
+.ad-tab{flex:0 0 auto;white-space:nowrap}
+/* kitchen: the column is a label, the ticket is the surface - one card, not two */
+.kt-col{background:transparent;box-shadow:none;padding:0 0 6px}
+.kt-col__h{padding:2px 4px 8px}
+.kt-cols{padding:12px 14px 18px}

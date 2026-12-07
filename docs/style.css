@@ -36,7 +36,7 @@
   --served-bg:#EFEAE0; --served-fg:rgba(48,34,31,.70);
   --ok-bg:#EAF3E6; --ok-fg:#2C4A22; --ok-line:#4C7A3C;
   --tbl-idle:#E7E1D4; --map-street:#E1D6C4; --map-block:#F1EADB; --map-edge:#D6C9B3;
-  --img-ring:rgba(48,34,31,.08); --shadow-card:0 2px 0 rgba(48,34,31,.14);
+  --img-ring:rgba(48,34,31,.08); --shadow-card:0 6px 18px rgba(48,34,31,.10);
   --bar-fade:rgba(246,241,230,0);
   --ctl-lift:0 2px 0 rgba(48,34,31,.20);
   --ctl-lift-hover:0 6px 14px rgba(48,34,31,.16);
@@ -556,3 +556,6 @@ body{background:var(--bg);color:var(--ink)}
 .sm-door__go{color:var(--red-text)}
 .sm-foot__links a,.sm-foot a{color:var(--ink);border-bottom:1px solid var(--line-strong)}
 .sm-foot__links a:hover,.sm-foot a:hover{color:var(--red-text);border-color:var(--red-text)}
+/* the wordmark is never dimmed: it is the brand, not a disabled control */
+.sm-top__brand,.sm-hero__brand{color:var(--ink);opacity:1;transform:none}
+.sm-top:not(.is-solid) .sm-top__brand{opacity:1}
