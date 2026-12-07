@@ -28,6 +28,12 @@ jobs:
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           V: 5.2.1
           SHA256: ae54ef0b3ecae4b2d0086a9f99cd44d5c0830e00a51aa0461981178ba4c29fcd
+          # Branch-Protection and Webhooks ask the GraphQL API for settings that only
+          # a repo admin token can read; the job's GITHUB_TOKEN never can, and the
+          # scan dies on that permission error instead of reporting the other 17
+          # checks. So those two are skipped here on purpose: branch protection is
+          # verified by the required checks themselves on every PR.
+          CHECKS: Binary-Artifacts,CI-Tests,CII-Best-Practices,Code-Review,Contributors,Dangerous-Workflow,Dependency-Update-Tool,Fuzzing,License,Maintained,Packaging,Pinned-Dependencies,SAST,Security-Policy,Signed-Releases,Token-Permissions,Vulnerabilities
         run: |
           set -euo pipefail
           tgz="scorecard_${V}_linux_amd64.tar.gz"
@@ -35,7 +41,7 @@ jobs:
           echo "${SHA256}  /tmp/$tgz" | sha256sum -c -
           tar -xzf "/tmp/$tgz" -C /tmp scorecard
           /tmp/scorecard version | head -3
-          /tmp/scorecard --repo="github.com/${{ github.repository }}" --format json --output scorecard.json --show-details
+          /tmp/scorecard --repo="github.com/${{ github.repository }}" --checks "$CHECKS" --format json --output scorecard.json --show-details
 
       - name: Map the result to SARIF
         run: node tools/scorecard-sarif.mjs scorecard.json scorecard.sarif
