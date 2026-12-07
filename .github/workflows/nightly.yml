@@ -1,0 +1,182 @@
+name: nightly
+
+# The checks have to run without anyone remembering to run them. This is the
+# same static suite ci runs, plus a smoke test against the published site and
+# the live database, on a schedule. It carries no secrets: the live build's own
+# config.js holds the public anon key, and that is all the smoke needs.
+# A failure opens (or updates) an issue, because a red run in a tab nobody
+# opens is not a signal.
+
+on:
+  schedule:
+    - cron: '17 1 * * *'   # 03:17 Cairo, quiet hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  LIVE: https://mostafaahesham230-tech.github.io/smith-live
+  DEMO: https://mostafaahesham230-tech.github.io/smith
+
+jobs:
+  static:
+    name: static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: JavaScript syntax
+        run: |
+          set -e
+          for f in docs/*.js; do node --check "$f"; echo "ok $f"; done
+
+      - name: Site checks (CSP, links, i18n, data, wording)
+        run: node tools/check.mjs
+
+      - name: No off-site subresources
+        run: python3 tools/no-offsite.py
+
+      - name: Nothing third-party ships
+        run: node tools/no-deps.mjs
+
+      - name: Every entry point serves
+        run: |
+          set -e
+          python3 -m http.server 8080 --directory docs >/dev/null 2>&1 &
+          sleep 1
+          for p in index.html app.html kitchen.html admin.html staff.html print.html; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "http://localhost:8080/$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || { echo "::error::$p answered $code"; exit 1; }
+          done
+
+  live:
+    name: live smoke
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: The published pages answer
+        run: |
+          set -e
+          for p in app.html kitchen.html admin.html staff.html print.html config.js app.js api.js store.js kitchen.js admin.js i18n.js app.css; do
+            code=$(curl -sS --retry 3 --retry-delay 5 -o /dev/null -w "%{http_code}" "$LIVE/$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || { echo "::error::$LIVE/$p answered $code"; exit 1; }
+          done
+
+      - name: The demo stays sealed
+        run: |
+          set -e
+          curl -sS --retry 3 "$DEMO/app.html" | grep -q "connect-src 'none'" \
+            || { echo "::error::the demo page no longer seals the network"; exit 1; }
+          curl -sS --retry 3 "$DEMO/config.js" | grep -q "url: ''" \
+            || { echo "::error::the demo build carries a backend address"; exit 1; }
+          echo "demo: sealed, no backend"
+
+      - name: The live build is wired to its own backend
+        run: |
+          set -e
+          curl -sS --retry 3 "$LIVE/config.js" > /tmp/cfg.js
+          URL=$(sed -n "s/.*url: '\([^']*\)'.*/\1/p" /tmp/cfg.js)
+          KEY=$(sed -n "s/.*key: '\([^']*\)'.*/\1/p" /tmp/cfg.js)
+          [ -n "$URL" ] && [ -n "$KEY" ] || { echo "::error::the live config carries no backend"; exit 1; }
+          curl -sS --retry 3 "$LIVE/app.html" | grep -q "connect-src $URL" \
+            || { echo "::error::the live CSP does not allow its own backend"; exit 1; }
+          echo "SUPA=$URL" >> "$GITHUB_ENV"
+          echo "KEY=$KEY" >> "$GITHUB_ENV"
+          echo "live: $URL"
+
+      - name: The menu is the cafe's and it answers
+        run: |
+          set -e
+          curl -sS --retry 3 -X POST "$SUPA/rest/v1/rpc/menu_public_list" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}' > /tmp/menu.json
+          N=$(jq 'length' /tmp/menu.json)
+          G=$(jq '[.[] | (.options // []) | length] | add // 0' /tmp/menu.json)
+          echo "items=$N groups=$G"
+          [ "$N" -ge 150 ] || { echo "::error::the menu came back with $N items"; exit 1; }
+          [ "$G" -ge 30 ] || { echo "::error::the menu came back with $G option groups"; exit 1; }
+
+      - name: A guest cannot read the board or the orders
+        run: |
+          set -e
+          code=$(curl -sS --retry 3 -o /tmp/kt.json -w "%{http_code}" -X POST "$SUPA/rest/v1/rpc/kitchen_orders" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}')
+          echo "kitchen_orders as a guest -> $code"
+          case "$code" in 401|403) ;; *) echo "::error::a guest reached the kitchen board ($code)"; exit 1;; esac
+          code=$(curl -sS --retry 3 -o /dev/null -w "%{http_code}" "$SUPA/rest/v1/orders?select=id&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "orders as a guest -> $code"
+          case "$code" in 401|403) ;; *) echo "::error::a guest reached the orders table ($code)"; exit 1;; esac
+
+      - name: The published build is this repo's build
+        run: |
+          set -e
+          for f in app.js api.js store.js kitchen.js admin.js i18n.js app.css; do
+            curl -sS --retry 3 "$LIVE/$f" > "/tmp/live-$f"
+            diff -q "docs/$f" "/tmp/live-$f" >/dev/null \
+              || { echo "::error::$f on the live site differs from this repo (publish lagging or failed)"; exit 1; }
+            echo "same $f"
+          done
+
+  raise:
+    name: say it out loud
+    runs-on: ubuntu-latest
+    needs: [static, live]
+    if: failure()
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -e
+          TITLE="Nightly checks failed"
+          BODY="The scheduled checks failed on $(date -u +%Y-%m-%d).
+
+          Run: $RUN
+
+          This issue stays open until a nightly run passes again."
+          ID=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$ID" ]; then
+            gh issue comment "$ID" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+            echo "commented on issue #$ID"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
+            echo "opened the nightly issue"
+          fi
+
+  clear:
+    name: close it when it passes
+    runs-on: ubuntu-latest
+    needs: [static, live]
+    if: success()
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close the nightly issue if it is open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TITLE="Nightly checks failed"
+          ID=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$ID" ]; then
+            gh issue close "$ID" --repo "$GITHUB_REPOSITORY" --comment "The nightly run passed on $(date -u +%Y-%m-%d). Closing."
+          else
+            echo "no open nightly issue"
+          fi
