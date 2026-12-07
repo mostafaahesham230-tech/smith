@@ -38,7 +38,7 @@
   --tbl-idle:#E7E1D4; --map-street:#E1D6C4; --map-block:#F1EADB; --map-edge:#D6C9B3;
   --img-ring:rgba(48,34,31,.08); --shadow-card:0 6px 18px rgba(48,34,31,.10);
   --bar-fade:rgba(246,241,230,0);
-  --ctl-lift:0 2px 0 rgba(48,34,31,.20);
+  --ctl-lift:0 2px 6px rgba(48,34,31,.16);
   --ctl-lift-hover:0 6px 14px rgba(48,34,31,.16);
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -106,7 +106,7 @@ a{color:inherit}
 
 /* menu */
 .sm-menu{background:var(--bg-2)}
-.sm-card{background:var(--card);border:1.5px solid var(--line-strong);border-radius:6px;padding:22px 18px 16px;position:relative;box-shadow:6px 6px 0 var(--char)}
+.sm-card{background:var(--card);border:1.5px solid var(--line-strong);border-radius:6px;padding:22px 18px 16px;position:relative;box-shadow:var(--shadow-card)}
 .sm-card::before{content:"";position:absolute;inset:5px;border:1.5px dotted var(--terra);border-radius:3px;pointer-events:none}
 .sm-card__head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:6px;position:relative}
 .sm-card__title{font-family:var(--head);font-weight:700;font-size:32px;color:var(--red-text)}
@@ -271,7 +271,7 @@ a{color:inherit}
 
 /* where */
 .sm-where{background:var(--bg-2)}
-.sm-where__card{background:var(--card);border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;box-shadow:6px 6px 0 var(--char)}
+.sm-where__card{background:var(--card);border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;box-shadow:var(--shadow-card)}
 .sm-where__map{display:block;width:100%;height:auto;border-bottom:1.5px solid var(--line-strong)}
 .sm-map__streets path{fill:none;stroke:var(--map-street);stroke-width:9;stroke-linecap:round}
 .sm-map__blocks rect{fill:var(--map-block);stroke:var(--map-edge);stroke-width:1.5}
@@ -400,7 +400,7 @@ section[id],header[id]{scroll-margin-top:74px}
 
 .reveal.is-in{animation:smRise .75s cubic-bezier(.22,.7,.2,1) both}
 .sm-door{transition:transform .22s cubic-bezier(.22,.7,.2,1),box-shadow .22s}
-.sm-door:hover{transform:translateY(-4px);box-shadow:7px 9px 0 rgba(48,34,31,.4)}
+.sm-door:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(48,34,31,.18)}
 .sm-door:active{transform:translateY(0)}
 
 /* menu card swap */
@@ -559,3 +559,7 @@ body{background:var(--bg);color:var(--ink)}
 /* the wordmark is never dimmed: it is the brand, not a disabled control */
 .sm-top__brand,.sm-hero__brand{color:var(--ink);opacity:1;transform:none}
 .sm-top:not(.is-solid) .sm-top__brand{opacity:1}
+
+/* no card anywhere draws a flat offset block: one shadow token, soft in light */
+.sm-card,.sm-where__card,.sm-door{box-shadow:var(--shadow-card)}
+.sm-door:hover{box-shadow:0 12px 26px rgba(48,34,31,.18)}
