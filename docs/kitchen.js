@@ -77,7 +77,7 @@
   }
 
   function render() {
-    if (S.apiSupa() && !S.staff()) { S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render)]); return; }
+    if (S.apiSupa() && !S.staff()) { S.mount(statsEl, []); S.mount(colsEl, [S.signInCard(render, 'ad_signin_s_orders')]); return; }
     if (S.apiSupa() && S.staff()) S.orderSync();
     var st = S.load();
     liveLbl.textContent = T('kt_live');

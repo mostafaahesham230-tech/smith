@@ -645,7 +645,7 @@
       ]),
       h('div', { class: 'ad-card rise', 'data-d': '2' }, [
         h('div', { class: 'ad-card__h' }, [h('h2', { text: T('ad_data') })]),
-        h('p', { class: 'muted', text: T('ad_data_note') }),
+        h('p', { class: 'muted', text: T(S.apiSupa() ? 'ad_data_note_live' : 'ad_data_note') }),
         h('button', {
           type: 'button', class: 'btn btn--sm btn--danger', onclick: function () {
             if (!window.confirm(T('ad_reset_q'))) return;
@@ -663,14 +663,20 @@
     var t = tab();
     renderTabs();
     var kids;
-    if (t === 'res') { kids = resView(st); S.resSync(); }
-    else if (t !== 'menu' && t !== 'tables' && t !== 'staff') S.orderSync();
+    if (t === 'res') kids = resView(st);
     else if (t === 'menu') kids = menuView(st);
     else if (t === 'staff') kids = staffView(st);
     else if (t === 'tables') kids = tablesView(st);
     else if (t === 'stats') kids = statsView(st);
     else if (t === 'settings') kids = settingsView(st);
     else kids = ordersView(st);
+    /* one sync per tab switch or five seconds, never on every render */
+    var now = Date.now();
+    if (!ui.syncedAt || now - ui.syncedAt > 5000 || ui.syncedTab !== t) {
+      ui.syncedAt = now; ui.syncedTab = t;
+      if (t === 'res') S.resSync();
+      else if (t !== 'menu' && t !== 'tables' && t !== 'staff') S.orderSync();
+    }
     S.mount(view, kids);
     var bars = view.querySelectorAll('.ad-barfill');
     for (var i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute('data-w') + '%';
