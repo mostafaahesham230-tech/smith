@@ -170,7 +170,7 @@
   /* on the live build the note has to describe the real thing, not the demo */
   function truthNote() {
     var n = document.querySelector('[data-i18n="lg_app_note"]');
-    if (n && window.SmithAPI && window.SmithAPI.supa) n.textContent = window.I18N.t('lg_app_note_live');
+    if (n && window.SMITH_SUPA && window.SMITH_SUPA.url) n.textContent = window.I18N.t('lg_app_note_live');
   }
   window.I18N.onChange(function () {
     truthNote();
