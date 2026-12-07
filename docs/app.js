@@ -13,6 +13,7 @@
   var cartCountEl = document.getElementById('cartCount');
   var subLeft = document.getElementById('subLeft');
   var subRight = document.getElementById('subRight');
+  var modesEl = document.getElementById('modes');
   var brandSub = document.getElementById('brandSub');
   var langSlot = document.getElementById('langSlot');
 
@@ -33,6 +34,7 @@
     var parts = raw.split('/').filter(Boolean);
     if (!parts.length) return { name: cart.table ? 'menu' : 'table' };
     if (parts[0] === 'item' && parts[1]) return { name: 'menu', item: parts[1] };
+    if (parts[0] === 'photos') return { name: 'photos' };
     if (parts[0] === 'order' && parts[1]) return { name: 'order', id: parts[1] };
     return { name: parts[0] };
   }
@@ -60,8 +62,27 @@
     var n = cartQty();
     cartCountEl.textContent = String(n);
     cartCountEl.hidden = n === 0;
-    var showCats = r.name === 'menu' && !r.item;
+    var showCats = (r.name === 'menu' && !r.item) || r.name === 'photos';
     catsEl.hidden = !showCats;
+    /* the list and the photos are two ways to read the same menu: one toggle,
+       in the menu header, so a guest never wonders which one they are on */
+    if (modesEl) {
+      modesEl.hidden = !showCats;
+      if (showCats) {
+        var onPhotos = r.name === 'photos';
+        S.mount(modesEl, [
+          h('button', {
+            type: 'button', class: 'cu-mode' + (onPhotos ? '' : ' is-on'), 'aria-pressed': onPhotos ? 'false' : 'true',
+            onclick: function () { if (onPhotos) go('#/menu'); }
+          }, [T('cu_mode_list')]),
+          h('button', {
+            type: 'button', class: 'cu-mode' + (onPhotos ? ' is-on' : ''), 'aria-pressed': onPhotos ? 'true' : 'false',
+            onclick: function () { if (!onPhotos) go('#/photos'); }
+          }, [T('cu_mode_photos')])
+        ]);
+      }
+    }
+    if (showCats) { subRight.hidden = true; subRight.textContent = ''; }
     if (showCats) {
       var cur = catNow(st, null);
       S.mount(catsEl, [h('div', { class: 'cu-cats__ink', id: 'catsInk' })].concat(st.menu.cats.map(function (c) {
@@ -74,7 +95,7 @@
       catsFade();
     }
     subLeft.textContent = r.name === 'order' ? T('cu_track') : (r.name === 'cart' ? T('cu_cart') : (r.name === 'table' ? T('table_word') : T('cu_menu')));
-    subRight.textContent = T('cu_prices_note');
+    if (!showCats) { subRight.hidden = false; subRight.textContent = T('cu_prices_note'); }
     if (r.name === 'order') {
       var ord = st.orders.filter(function (x) { return x.id === r.id; })[0];
       if (ord) {
@@ -241,8 +262,65 @@
     var c = S.cat(st, cat);
     S.mount(host, [h('section', { class: 'cu-sec' }, [
       h('div', { class: 'cu-sec__h' }, [h('h2', { text: S.catName(c) }), h('span', { text: S.catAlt(c) })]),
-      h('div', null, items.map(itemRow))
+      h('div', null, items.map(itemRow)),
+      h('p', { class: 'cu-menu-note', text: T('cu_prices_note') })
     ])]);
+  }
+
+  /* the menu as a wall of photos: browse, then add straight from the card.
+     An item with choices still opens its sheet, because the choice is the order. */
+  function photoCard(it) {
+    var out = it.avail === false;
+    var name = S.nm(it);
+    var initial = (S.nmAlt(it) || name).slice(0, 1);
+    var media = it.img
+      ? h('img', { src: it.img, alt: '', loading: 'lazy', width: '300', height: '300' })
+      : h('span', { class: 'cu-card__type', 'aria-hidden': 'true', text: initial });
+    return h('article', { class: 'cu-card' + (out ? ' is-out' : ''), 'data-id': it.id }, [
+      h('button', {
+        type: 'button', class: 'cu-card__open', 'aria-label': T('cu_open') + ': ' + name,
+        onclick: function () { go('#/item/' + it.id); }
+      }, [h('span', { class: 'cu-card__ph' + (it.img ? '' : ' cu-card__ph--type') }, [media])]),
+      h('div', { class: 'cu-card__b' }, [
+        h('h3', { class: 'cu-card__n', text: name }),
+        h('div', { class: 'cu-card__p' }, [it.from ? h('small', { text: T('cu_from') + ' ' }) : null, S.moneyEl(it.price)])
+      ]),
+      h('button', {
+        type: 'button', class: 'cu-card__add',
+        'aria-label': (out ? T('cu_out') + ': ' : T('cu_add_cart') + ': ') + name,
+        disabled: out, onclick: function () { addFromCard(it); }
+      }, [out ? '×' : '+'])
+    ]);
+  }
+
+  function photosView(st) {
+    var cat = catNow(st, null);
+    var items = st.menu.items.filter(function (i) { return i.cat === cat; });
+    var c = S.cat(st, cat);
+    return [h('section', { class: 'cu-sec cu-photo' }, [
+      h('div', { class: 'cu-sec__h' }, [h('h2', { text: S.catName(c) }), h('span', { text: S.catAlt(c) })]),
+      items.length
+        ? h('div', { class: 'cu-grid' }, items.map(photoCard))
+        : h('p', { class: 'muted cu-count', text: T('cu_none') }),
+      h('p', { class: 'cu-menu-note', text: T('cu_prices_note') })
+    ])];
+  }
+
+  /* one tap on a card is one item in the cart; the sheet is only needed when
+     the item carries choices */
+  function addFromCard(it) {
+    if (it.avail === false) return;
+    if ((it.opts || []).length) { go('#/item/' + it.id); return; }
+    var key = it.id + '|';
+    var line = cart.lines.filter(function (l) { return l.key === key; })[0];
+    if (line) line.q = Math.min(20, line.q + 1);
+    else cart.lines.push({ key: key, id: it.id, ar: it.ar, en: it.en, price: it.price, q: 1, note: '', opts: [] });
+    S.cartSet(cart);
+    ui.flash = it.id;
+    render();
+    if (!REDUCE) {
+      cartCountEl.classList.remove('bump'); void cartCountEl.offsetWidth; cartCountEl.classList.add('bump');
+    }
   }
 
   /* ---------- item sheet ---------- */
@@ -822,6 +900,7 @@
     else if (r.name === 'cart') kids = cartView(st);
     else if (r.name === 'order') kids = orderView(st, r.id);
     else if (r.name === 'book') kids = bookView(st);
+    else if (r.name === 'photos') kids = photosView(st);
     else kids = menuView(st);
     if (r.item) kids = kids.concat(sheetView(st, r.item));
     var wasOpen = !!ui.sheetFor;
@@ -836,7 +915,7 @@
       }
     } else if (wasOpen) ui.sheetFor = null;
     if (ui.flash) {
-      var row = view.querySelector('.cu-item[data-id="' + ui.flash + '"]');
+      var row = view.querySelector('.cu-item[data-id="' + ui.flash + '"], .cu-card[data-id="' + ui.flash + '"]');
       if (row) { row.classList.add('is-added'); setTimeout(function () { row.classList.remove('is-added'); }, 700); }
       ui.flash = null;
     }
