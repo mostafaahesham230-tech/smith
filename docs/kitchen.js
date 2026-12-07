@@ -26,9 +26,11 @@
         h('span', { text: S.nm(l) + (l.opts && l.opts.length ? ' · ' + l.opts.map(function (x) { return x.ar; }).join(' · ') : '') })
       ]);
     }));
+    /* no aria-label: the ticket names itself with the text it shows (table, number,
+       items, note, timer, next step), so voice control can match what is on screen
+       and the name follows the timer as it ticks */
     var btn = h('button', {
       type: 'button', class: 'kt-tk' + (late ? ' is-late' : '') + (seen[o.id] ? '' : ' is-fresh'),
-      'aria-label': T('cu_order_word') + ' ' + o.no + ' · ' + T('table_n', { n: o.table }) + ' · ' + T(col.go),
       onclick: function () { S.setStatus(o.id, col.next); }
     }, [
       h('div', { class: 'kt-tk__top' }, [
