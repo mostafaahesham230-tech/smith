@@ -356,3 +356,25 @@ button.ad-row__main:hover{border-color:var(--red)}
 [data-d="8"]{animation-delay:.4s}
 [data-d="9"]{animation-delay:.45s}
 button.ad-row__main:hover{background:rgba(237,27,38,.06);border-color:transparent}
+
+/* ---------- header that holds at 390 in both directions ---------- */
+.cu-top__in{max-width:640px;margin-inline:auto;gap:8px;padding:8px 12px}
+.cu-top__brand{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-inline-end:0}
+.cu-top__brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-top__tbl{flex:0 0 auto;margin-inline-start:auto;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-top__cart{flex:0 0 auto}
+.cu-sub{display:flex;align-items:center;gap:10px;padding:4px 12px;
+  padding-inline:max(12px,calc((100% - 640px)/2))}
+#subLeft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#subRight{flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.cu-sub .cu-lang{flex:0 0 auto;display:inline-flex}
+.cu-sub .langsw{min-width:32px;height:26px;padding:0 8px;font-size:11px}
+.cu-lang.langsw{color:var(--brown);border-color:var(--line);background:var(--cream)}
+.cu-lang.langsw:active{background:var(--paper)}
+/* the strip reads as a scroller: the side that still has content fades out
+   instead of slicing a chip in half (--cf0 = inline-start side, --cf1 = inline-end) */
+.cu-cats{--cf0:0px;--cf1:0px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 var(--cf0),#000 calc(100% - var(--cf1)),transparent 100%)}
+.cu-cats[data-fade="none"]{-webkit-mask-image:none;mask-image:none}
+@media (min-width:720px){.cu-cats{padding-inline-start:max(14px,calc((100% - 640px)/2))}}

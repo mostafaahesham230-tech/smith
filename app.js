@@ -67,6 +67,7 @@
         }, [S.catName(c)]);
       })));
       moveInk();
+      catsFade();
     }
     subLeft.textContent = r.name === 'order' ? T('cu_track') : (r.name === 'cart' ? T('cu_cart') : (r.name === 'table' ? T('table_word') : T('cu_menu')));
     subRight.textContent = cart.table ? T('table_n', { n: cart.table }) : T('cu_prices_note');
@@ -95,6 +96,23 @@
       barEl.hidden = true;
       S.clear(barEl);
     }
+  }
+
+  /* fade the category strip on whichever side still has content, so a cut chip
+     reads as "scroll me" instead of a sliced word */
+  function catsFade() {
+    if (!catsEl) return;
+    if (catsEl.hidden) { catsEl.setAttribute('data-fade', 'none'); return; }
+    var max = catsEl.scrollWidth - catsEl.clientWidth;
+    var sl = Math.abs(catsEl.scrollLeft);
+    var rtl = getComputedStyle(catsEl).direction === 'rtl';
+    var moreStart = sl > 2;
+    var moreEnd = max - sl > 2;
+    var left = rtl ? moreEnd : moreStart;
+    var right = rtl ? moreStart : moreEnd;
+    catsEl.style.setProperty('--cf0', (left ? 56 : 0) + 'px');
+    catsEl.style.setProperty('--cf1', (right ? 56 : 0) + 'px');
+    catsEl.setAttribute('data-fade', left && right ? 'both' : left ? 'left' : right ? 'right' : 'none');
   }
 
   function moveInk() {
@@ -571,7 +589,9 @@
 
   /* language */
   langSlot.appendChild(window.langSwitch('cu-lang'));
-  window.I18N.onChange(function () { ui.ink = null; render(); });
+  window.I18N.onChange(function () { ui.ink = null; render(); setTimeout(catsFade, 40); });
+  catsEl.addEventListener('scroll', catsFade, { passive: true });
+  window.addEventListener('resize', catsFade);
 
   document.title = 'The Smith · ' + T('cu_track');
   if (!location.hash) history.replaceState(null, '', cart.table ? '#/menu' : '#/table');
