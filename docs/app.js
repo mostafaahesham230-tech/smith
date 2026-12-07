@@ -482,8 +482,11 @@
       if (!f.date || f.date < dmin || f.date > dmax) e.date = T('bk_err_date');
       var hm = /^([0-9]{2}):([0-9]{2})$/.exec(f.time || '');
       var mins = hm ? (+hm[1]) * 60 + (+hm[2]) : -1;
-      if (mins < 540 && mins > 30) e.time = T('bk_err_time');
-      if (mins < 0) e.time = T('bk_err_time');
+      /* their hours: 9:00 to 1:00, and Monday closes at midnight */
+      var monday = false;
+      if (f.date) { var dd = new Date(f.date + 'T12:00:00'); monday = dd.getDay() === 1; }
+      var lastCall = monday ? 0 : 60;
+      if (mins < 0 || (mins < 540 && mins > lastCall)) e.time = T('bk_err_time');
       ui.bookErr = e;
       var keys = Object.keys(e);
       if (keys.length) {

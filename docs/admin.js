@@ -35,8 +35,9 @@
     var moreEnd = max - sl > 2;
     var left = rtl ? moreEnd : moreStart;
     var right = rtl ? moreStart : moreEnd;
-    tabsEl.style.setProperty('--cf0', (left ? 56 : 0) + 'px');
-    tabsEl.style.setProperty('--cf1', (right ? 56 : 0) + 'px');
+    /* physical sides, so the fade lands on the edge that is actually clipped in RTL too */
+    tabsEl.style.setProperty('--cfL', (left ? 44 : 0) + 'px');
+    tabsEl.style.setProperty('--cfR', (right ? 44 : 0) + 'px');
     tabsEl.setAttribute('data-fade', left && right ? 'both' : left ? 'left' : right ? 'right' : 'none');
   }
 
