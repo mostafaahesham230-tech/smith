@@ -668,3 +668,27 @@ body{background:var(--bg);color:var(--ink)}
 .btn--order .btn__sum{background:rgba(20,16,15,.14)}
 .cu-item__add{background:var(--bg-2);border:1px solid var(--line-strong);color:var(--ink)}
 [data-theme="light"] .cu-item__add{background:var(--card);border:1px solid var(--line-strong);box-shadow:0 2px 6px rgba(48,34,31,.10)}
+/* the add control is the mockup's solid circle: cream on the dark ground, ink on light */
+.cu-item__add{background:var(--on-red);border:0;color:#14100F;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.cu-item__add:hover{background:#FFF;color:#14100F}
+.cu-item__add:active{transform:scale(.92);background:#FFF}
+[data-theme="light"] .cu-item__add{background:var(--ink);border:0;color:var(--on-red);box-shadow:0 4px 12px rgba(48,34,31,.22)}
+[data-theme="light"] .cu-item__add:hover{background:#4B3A33;color:var(--on-red)}
+.cu-item.is-added .cu-item__add{background:var(--red-deep);color:var(--on-red)}
+/* an item with no photo gets a monogram tile, not an empty box */
+.cu-item__ph--type{border:0;box-shadow:none;background:
+  linear-gradient(150deg,var(--card-2),var(--bg) 70%),
+  repeating-linear-gradient(135deg,transparent 0 7px,var(--line) 7px 8px);
+  background-blend-mode:normal;display:grid;place-items:center;position:relative}
+.cu-item__ph--type::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--line-strong);border-radius:12px}
+.cu-item__ph--type span{font-family:var(--head);font-size:26px;line-height:1;color:var(--ink);opacity:.9}
+/* the sheet closes its gaps so it reads as one card */
+.cu-sheet__ph{height:168px;margin:10px 0 0}
+.cu-sheet__meta{margin:12px 2px 0}
+.cu-sheet__d{margin:6px 2px 0}
+.cu-sheet__opts{margin:10px 0 0}
+.cu-sheet__foot{margin:12px 0 0;padding:10px 0 0}
+.cu-qty{margin:0}
+.cu-item__ph--type span{font-size:30px;color:var(--amber);opacity:1;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+[data-theme="light"] .cu-item__ph--type span{color:var(--red-deep);text-shadow:none}
+.cu-item__ph--type{background:linear-gradient(155deg,var(--card-2),var(--bg) 78%)}
