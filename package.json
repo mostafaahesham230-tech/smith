@@ -1,0 +1,14 @@
+{
+  "name": "the-smith-site",
+  "version": "3.0.0",
+  "private": true,
+  "description": "The Smith Cafe & Kitchen - static site with a table-ordering app (guest menu, kitchen display, admin).",
+  "type": "module",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "syntax": "for f in *.js; do node --check \"$f\"; done",
+    "serve": "python3 -m http.server 8080",
+    "test": "npm run syntax && npm run check"
+  },
+  "license": "UNLICENSED"
+}

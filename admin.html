@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#30221F">
-<title>The Smith · لوحة التحكم</title>
+<title>The Smith</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
@@ -15,16 +15,18 @@
 <body class="ad-app">
 <header class="ad-top">
   <div class="ad-top__in">
-    <span class="wordmark ad-top__brand">The Smith</span>
-    <span class="ad-top__tag">ADMIN</span>
+    <a class="wordmark ad-top__brand" href="index.html">The Smith</a>
+    <span class="ad-top__tag" id="adminTag">ADMIN</span>
+    <span class="ad-top__lang" id="langSlot"></span>
     <span class="ad-top__links">
-      <a class="ad-top__back" href="kitchen.html">شاشة المطبخ</a>
-      <a class="ad-top__back" href="app.html">منيو العميل</a>
+      <a class="ad-top__back" href="kitchen.html" id="toKitchen">شاشة المطبخ</a>
+      <a class="ad-top__back" href="app.html" id="toMenu">منيو العميل</a>
     </span>
   </div>
-  <nav class="ad-tabs" id="tabs" aria-label="أقسام لوحة التحكم"></nav>
+  <nav class="ad-tabs" id="tabs" aria-label="Admin"></nav>
 </header>
 <main class="ad-wrap" id="view"></main>
+<script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="qr.js"></script>

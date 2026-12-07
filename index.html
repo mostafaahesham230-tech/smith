@@ -7,28 +7,43 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ED1B26">
-<title>The Smith · الطلب من الترابيزة</title>
-<meta name="description" content="نسخة تجريبية مرسومة لذا سميث: اطلب من الترابيزة، وشوف الطلب على شاشة المطبخ.">
+<title>The Smith · كافيه آند كيتشن</title>
+<meta name="description" content="ذا سميث كافيه آند كيتشن، أرض الجولف، مدينة نصر. فطار وبرانش ومنيو كامل، والطلب من الترابيزة.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="sm-skip" href="#demo">روح للنظام</a>
+<a class="sm-skip" href="#menu">المنيو</a>
+
+<div class="sm-top" id="topbar">
+  <div class="sm-top__in">
+    <a class="sm-top__brand" href="#top">The Smith</a>
+    <nav class="sm-top__nav" aria-label="Sections">
+      <a href="#menu" data-i18n="lg_nav_menu">المنيو</a>
+      <a href="#place" data-i18n="lg_nav_place">المكان</a>
+      <a href="#gallery" data-i18n="lg_nav_gallery">من المطبخ</a>
+      <a href="#where" data-i18n="lg_nav_where">مكانا</a>
+      <a href="#demo" data-i18n="lg_nav_app">النظام</a>
+    </nav>
+    <span class="sm-top__lang" id="langSlot"></span>
+  </div>
+</div>
 
 <!-- ============ HERO ============ -->
 <header class="sm-hero" id="top">
   <div class="sm-hero__frame" aria-hidden="true"></div>
   <div class="sm-wrap sm-hero__inner">
-    <p class="sm-hero__brand"><span class="sm-hero__ar">The Smith</span><span class="sm-hero__en">كافيه آند كيتشن</span></p>
-    <h1 class="sm-hero__title">الفطار هنا<br>بقى <em>طقس</em>.</h1>
-    <p class="sm-hero__lead">ستايل بريطاني قديم، وأكل بمستوى عالمي. في أرض الجولف.</p>
+    <p class="sm-hero__brand"><span class="sm-hero__ar">The Smith</span><span class="sm-hero__en" data-i18n="brand_sub">كافيه آند كيتشن</span></p>
+    <h1 class="sm-hero__title"><span class="sm-w" data-i18n="lg_hero_t1">الفطار هنا</span> <span class="sm-w" data-i18n="lg_hero_t2">بقى</span> <em class="sm-w" data-i18n="lg_hero_em">طقس</em><span class="sm-dot">.</span></h1>
+    <p class="sm-hero__lead" data-i18n="lg_hero_lead">ستايل بريطاني قديم، وأكل بمستوى عالمي. في أرض الجولف.</p>
+    <div class="sm-hero__cta">
+      <a class="sm-btn sm-btn--cream" href="#menu" data-i18n="lg_hero_cta">شوف المنيو</a>
+      <a class="sm-btn sm-btn--line" href="app.html" data-i18n="lg_hero_cta2">اطلب من الترابيزة</a>
+    </div>
     <figure class="sm-hero__photo">
-      <img src="img/coffee-flat.jpg" alt="فنجان قهوة سوداء ومعلقة وإبريق لبن على ترابيزة خشب" width="1200" height="800">
-      <figcaption class="sm-slot-tag">صورة مؤقتة · صورتكم هنا</figcaption>
+      <img src="img/items/hot-84.jpg" alt="قهوة سادة في فنجان على ترابيزة خشب جانبها إبريق نحاسي" width="800" height="800">
     </figure>
-    <a class="sm-btn sm-btn--cream" href="app.html">اطلب من الترابيزة</a>
-    <p class="sm-hero__note">نسخة تجريبية اتعملت مخصوص لذا سميث</p>
   </div>
   <svg class="sm-hero__edge" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24V8q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0V24z" fill="#FDFDFB"/></svg>
 </header>
@@ -37,19 +52,18 @@
 <!-- ============ THE PLACE ============ -->
 <section class="sm-sec sm-place" id="place">
   <div class="sm-wrap">
-    <p class="sm-eyebrow">THE PLACE</p>
-    <h2 class="sm-h2">مكان له شخصية</h2>
+    <p class="sm-eyebrow" data-i18n="lg_place_eyebrow">THE PLACE</p>
+    <h2 class="sm-h2" data-i18n="lg_place_h">مكان له شخصية</h2>
     <svg class="sm-rule" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
-    <p class="sm-lead">أول كافيه بيقدّم فكرة <span class="sm-lat">British Vintage lifestyle</span> بجودة أكل عالمية. خشب غامق، لمبات أمبر، وأحمر على الحيطة.</p>
+    <p class="sm-lead reveal" data-i18n="lg_place_lead">أول كافيه بيقدّم فكرة British Vintage lifestyle بجودة أكل عالمية. خشب غامق، لمبات أمبر، وأحمر على الحيطة.</p>
     <div class="sm-place__grid">
-      <figure class="sm-frame sm-frame--tall">
-        <img src="img/room.jpg" alt="صالة كافيه بخشب غامق ورفوف وكراسي" width="1200" height="800">
-        <figcaption class="sm-slot-tag">مؤقتة · صورة الصالة عندكم</figcaption>
+      <figure class="sm-frame sm-frame--tall reveal">
+        <img src="img/items/grilled-49.jpg" alt="ستيك مشوي على لوح خشب مع خضار" width="800" height="800" loading="lazy">
       </figure>
-      <div class="sm-place__text">
-        <p>الصبح: ضوء، فطار على الترابيزة، وقهوة على مهل.</p>
-        <p>بالليل: لمبات دافية، وبار، وأكل يتشارك.</p>
-        <p class="sm-place__quote">فطار وبرانش، وويكند زحمة.</p>
+      <div class="sm-place__text reveal">
+        <p data-i18n="lg_place_p1">الصبح: ضوء، فطار على الترابيزة، وقهوة على مهل.</p>
+        <p data-i18n="lg_place_p2">بالليل: لمبات دافية، وبار، وأكل يتشارك.</p>
+        <p class="sm-place__quote" data-i18n="lg_place_q">فطار وبرانش، وويكند زحمة.</p>
       </div>
     </div>
   </div>
@@ -58,124 +72,122 @@
 <!-- ============ MENU ============ -->
 <section class="sm-sec sm-menu" id="menu">
   <div class="sm-wrap">
-    <p class="sm-eyebrow">THE MENU</p>
-    <h2 class="sm-h2">المنيو</h2>
+    <p class="sm-eyebrow" data-i18n="lg_menu_eyebrow">THE MENU</p>
+    <h2 class="sm-h2" data-i18n="lg_menu_h">المنيو</h2>
     <svg class="sm-rule" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
-    <p class="sm-lead">٢٣ قسم وحوالي ١٧٠ صنف. وده فطار الصبح، بأسعاركم.</p>
+    <p class="sm-lead reveal" id="menuLead"></p>
 
-    <div class="sm-card" id="menu-card">
+    <div class="sm-card reveal" id="menu-card">
       <div class="sm-card__head">
-        <span class="sm-card__title">إفطار</span>
-        <span class="sm-card__en">BREAKFAST</span>
+        <span class="sm-card__title" id="cardTitle">إفطار</span>
+        <span class="sm-card__en" id="cardEn">BREAKFAST</span>
       </div>
-      <ul class="sm-card__list" id="breakfast-list"></ul>
-      <p class="sm-card__foot">الأسعار قبل خدمة ١٢٪ وضريبة ١٤٪</p>
+      <ul class="sm-card__list" id="dishList"></ul>
+      <p class="sm-card__foot" id="cardFoot"></p>
     </div>
 
-    <div class="sm-chips" id="cat-chips" aria-label="أقسام المنيو"></div>
+    <div class="sm-chips" id="chips" aria-label="Menu sections"></div>
 
     <div class="sm-menu__photos">
-      <figure class="sm-frame"><img src="img/burger.jpg" alt="برجر مع بطاطس وخضار على طبق" width="1200" height="800"><figcaption class="sm-slot-tag">مؤقتة</figcaption></figure>
-      <figure class="sm-frame"><img src="img/pasta.jpg" alt="طبق مكرونة بالطماطم على طبق أبيض" width="800" height="1208"><figcaption class="sm-slot-tag">مؤقتة</figcaption></figure>
+      <figure class="sm-frame reveal"><img src="img/items/breakfast-4.jpg" alt="أومليت محشي على طبق مع بطاطس" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-frame reveal"><img src="img/items/pasta-67.jpg" alt="طبق مكرونة بالصوص الأحمر وكفتة" width="800" height="800" loading="lazy"></figure>
     </div>
-  </div>
-</section>
-
-<!-- ============ THE APP (front door) ============ -->
-<section class="sm-sec sm-demo" id="demo">
-  <div class="sm-wrap">
-    <p class="sm-eyebrow sm-eyebrow--amber">THE APP</p>
-    <h2 class="sm-h2 sm-h2--light">النظام شغال دلوقتي</h2>
-    <svg class="sm-rule sm-rule--amber" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
-    <p class="sm-lead sm-lead--light">تلات شاشات شغالة على بجد: العميل بيطلب من موبايله، المطبخ بيستلم، وإنتم بتديروا المنيو والترابيزات والإحصائيات. افتحوا تلاتتهم في تابات جنب بعض، واطلبوا من المنيو، وشوفوا الطلب بيتحرك في المطبخ لوحده.</p>
-
-    <div class="sm-doors">
-      <a class="sm-door" href="app.html">
-        <span class="sm-door__n">١</span>
-        <b>منيو العميل</b>
-        <small>اختار ترابيزة، ضيف للسلة، وتابع الطلب</small>
-        <span class="sm-door__go">افتح المنيو ←</span>
-      </a>
-      <a class="sm-door" href="kitchen.html">
-        <span class="sm-door__n">٢</span>
-        <b>شاشة المطبخ</b>
-        <small>الطلبات في تلات أعمدة، دوسة واحدة بتنقلها</small>
-        <span class="sm-door__go">افتح المطبخ ←</span>
-      </a>
-      <a class="sm-door" href="admin.html">
-        <span class="sm-door__n">٣</span>
-        <b>لوحة التحكم</b>
-        <small>الطلبات، المنيو، الموظفين، الترابيزات والأكواد، الإحصائيات</small>
-        <span class="sm-door__go">افتح اللوحة ←</span>
-      </a>
-    </div>
-    <p class="sm-demo__note">كل حاجة محفوظة في المتصفح، والتابات بتتزامن مع بعض على نفس الجهاز. من غير سيرفر، مفيش مزامنة بين موبايلين مختلفين.</p>
   </div>
 </section>
 
 <!-- ============ GALLERY ============ -->
 <section class="sm-sec sm-gallery" id="gallery">
   <div class="sm-wrap">
-    <p class="sm-eyebrow">GALLERY</p>
-    <h2 class="sm-h2">من جوه المكان</h2>
+    <p class="sm-eyebrow" data-i18n="lg_gallery_eyebrow">FROM THE KITCHEN</p>
+    <h2 class="sm-h2" data-i18n="lg_gallery_h">من المطبخ</h2>
     <svg class="sm-rule" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
-    <div class="sm-gal">
-      <figure class="sm-gal__a sm-frame"><img src="img/bar.jpg" alt="بار وركن جلوس بخشب غامق وإضاءة دافية" width="1200" height="800"></figure>
-      <figure class="sm-gal__b sm-frame"><img src="img/plates.jpg" alt="أطباق ستيك وبطاطس على ترابيزة دائرية من الخشب" width="1024" height="1024"></figure>
-      <figure class="sm-gal__c sm-frame sm-frame--dark"><img src="img/night.jpg" alt="بار بالليل بلمبات معلقة بإضاءة أمبر" width="960" height="640"></figure>
-      <figure class="sm-gal__d sm-frame"><img src="img/cake.jpg" alt="تشكيلة حلويات مزينة على طبق" width="960" height="640"></figure>
-      <div class="sm-slot sm-gal__e" role="img" aria-label="مكان محجوز لصورة من الكافيه">
-        <span class="sm-slot__corner"></span>
-        <span class="sm-slot__text">صورة من عندكم<br><small>الفطار على الترابيزة</small></span>
-      </div>
-      <div class="sm-slot sm-gal__f" role="img" aria-label="مكان محجوز لصورة من الكافيه">
-        <span class="sm-slot__corner"></span>
-        <span class="sm-slot__text">صورة من عندكم<br><small>الركن الأحمر</small></span>
-      </div>
+    <div class="sm-gal" id="gal">
+      <figure class="sm-gal__a sm-frame"><img src="img/items/sandwiches-61.jpg" alt="برجر مزدوج مع بطاطس" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-gal__b sm-frame"><img src="img/items/hot-91.jpg" alt="لاتيه برسمة على الرغوة في فنجان غامق" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-gal__c sm-frame"><img src="img/items/grilled-46.jpg" alt="طبق مشويات مشكل مع أرز وخضار" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-gal__d sm-frame"><img src="img/items/starters-20.jpg" alt="أجنحة دجاج مشوية بصوص" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-gal__e sm-frame"><img src="img/items/salads-14.jpg" alt="سلطة دجاج مشوي مع صوص" width="800" height="800" loading="lazy"></figure>
+      <figure class="sm-gal__f sm-frame"><img src="img/items/desserts-78.jpg" alt="بان كيك بالشوكولاتة" width="800" height="800" loading="lazy"></figure>
     </div>
-    <p class="sm-gal__note">الصور دي مؤقتة ومجانية. الأماكن المنقّطة بتستنى صوركم.</p>
+    <div class="sm-gal__dots" id="galDots" aria-hidden="true"></div>
   </div>
 </section>
 
 <!-- ============ LOCATION ============ -->
 <section class="sm-sec sm-where" id="where">
   <div class="sm-wrap">
-    <p class="sm-eyebrow">FIND US</p>
-    <h2 class="sm-h2">أرض الجولف</h2>
+    <p class="sm-eyebrow" data-i18n="lg_where_eyebrow">FIND US</p>
+    <h2 class="sm-h2" data-i18n="lg_where_h">أرض الجولف</h2>
     <svg class="sm-rule" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
-    <div class="sm-where__card">
-      <svg class="sm-where__map" viewBox="0 0 320 180" role="img" aria-label="رسمة توضيحية لشارع ونقطة المكان">
+    <div class="sm-where__card reveal">
+      <svg class="sm-where__map" viewBox="0 0 320 180" role="img" aria-label="خريطة مبسطة لمكان الكافيه">
         <rect width="320" height="180" fill="#FDFDFB"/>
         <g class="sm-map__streets"><path d="M-10 120L330 70"/><path d="M60 -10L120 190"/><path d="M200 -10L250 190"/><path d="M-10 40L330 150"/></g>
         <g class="sm-map__blocks"><rect x="70" y="20" width="40" height="30" rx="2"/><rect x="130" y="85" width="50" height="34" rx="2"/><rect x="260" y="20" width="44" height="40" rx="2"/><rect x="20" y="130" width="34" height="34" rx="2"/><rect x="215" y="120" width="30" height="40" rx="2"/></g>
         <g transform="translate(168 70)"><circle r="20" fill="#ED1B26" opacity=".14"/><path d="M0 -18c-9 0-15 6-15 14 0 10 15 24 15 24s15-14 15-24c0-8-6-14-15-14z" fill="#ED1B26"/><circle cy="-4" r="5" fill="#FDFDFB"/></g>
       </svg>
       <dl class="sm-where__facts">
-        <div><dt>العنوان</dt><dd>أرض الجولف، مدينة نصر، القاهرة</dd></div>
-        <div><dt>المواعيد</dt><dd>كل يوم من ٩ الصبح لحد ١ بعد نص الليل<br><small class="sm-note">المواعيد دي من الإنترنت. نكتب مواعيدكم الرسمية.</small></dd></div>
-        <div><dt>إنستجرام</dt><dd class="sm-lat">@the_smith_cafe</dd></div>
+        <div><dt data-i18n="lg_address">العنوان</dt><dd data-i18n="lg_address_v">٣ شارع سمير مختار، أرض الجولف، مدينة نصر، القاهرة</dd></div>
+        <div><dt data-i18n="lg_hours">المواعيد</dt><dd data-i18n="lg_hours_v">كل يوم من ٩ الصبح لحد ١ بعد نص الليل، والاتنين لحد ١٢ بالليل.</dd></div>
+        <div><dt data-i18n="lg_phone">التليفون</dt><dd><a class="sm-lat sm-tel" href="tel:+201092215373">0109 221 5373</a></dd></div>
+        <div><dt data-i18n="lg_instagram">إنستجرام</dt><dd><a class="sm-lat" href="https://www.instagram.com/the_smith_cafe/" target="_blank" rel="noopener noreferrer">@the_smith_cafe</a></dd></div>
       </dl>
-      <a class="sm-btn sm-btn--red" href="https://www.google.com/maps/search/?api=1&amp;query=The+Smith+Cafe+and+Kitchen+Ard+El+Golf+Nasr+City" target="_blank" rel="noopener noreferrer">افتح على الخريطة</a>
+      <div class="sm-where__btns">
+        <a class="sm-btn sm-btn--red" href="https://www.google.com/maps/search/?api=1&amp;query=The+Smith+Cafe+and+Kitchen+Ard+El+Golf+Nasr+City" target="_blank" rel="noopener noreferrer" data-i18n="lg_map">افتح على الخريطة</a>
+        <a class="sm-btn sm-btn--ghost" href="tel:+201092215373" data-i18n="lg_call">اتصل بينا</a>
+      </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ THE SYSTEM ============ -->
+<section class="sm-sec sm-demo" id="demo">
+  <div class="sm-wrap">
+    <p class="sm-eyebrow sm-eyebrow--amber" data-i18n="lg_app_eyebrow">THE SYSTEM</p>
+    <h2 class="sm-h2 sm-h2--light" data-i18n="lg_app_h">الطلب من الترابيزة</h2>
+    <svg class="sm-rule sm-rule--amber" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
+    <p class="sm-lead sm-lead--light" data-i18n="lg_app_lead">تلات شاشات: العميل بيطلب من موبايله، المطبخ بيستلم، وإنتم بتديروا المنيو والترابيزات والإحصائيات.</p>
+
+    <div class="sm-doors">
+      <a class="sm-door reveal" href="app.html">
+        <span class="sm-door__n">١</span>
+        <b data-i18n="lg_door1_t">منيو العميل</b>
+        <small data-i18n="lg_door1_s">اختار ترابيزة، ضيف للسلة، وتابع الطلب</small>
+        <span class="sm-door__go" data-i18n="lg_door1_go">افتح المنيو</span>
+      </a>
+      <a class="sm-door reveal" href="kitchen.html">
+        <span class="sm-door__n">٢</span>
+        <b data-i18n="lg_door2_t">شاشة المطبخ</b>
+        <small data-i18n="lg_door2_s">الطلبات في تلات أعمدة، دوسة واحدة بتنقلها</small>
+        <span class="sm-door__go" data-i18n="lg_door2_go">افتح المطبخ</span>
+      </a>
+      <a class="sm-door reveal" href="admin.html">
+        <span class="sm-door__n">٣</span>
+        <b data-i18n="lg_door3_t">لوحة التحكم</b>
+        <small data-i18n="lg_door3_s">الطلبات، المنيو، الموظفين، الترابيزات والأكواد، الإحصائيات</small>
+        <span class="sm-door__go" data-i18n="lg_door3_go">افتح اللوحة</span>
+      </a>
+    </div>
+    <p class="sm-demo__note" data-i18n="lg_app_note">الشاشات دي شغالة على نفس الموقع. الحالة محفوظة في المتصفح، والتابات بتتزامن مع بعض على نفس الجهاز.</p>
   </div>
 </section>
 
 <!-- ============ CLOSING ============ -->
 <section class="sm-sec sm-close" id="next">
   <div class="sm-wrap">
-    <p class="sm-eyebrow sm-eyebrow--amber">THE SYSTEM</p>
-    <h2 class="sm-h2 sm-h2--light">اللي شفته شغال كده في كافيهكم</h2>
+    <p class="sm-eyebrow sm-eyebrow--amber">THE SMITH</p>
+    <h2 class="sm-h2 sm-h2--light" data-i18n="lg_close_h">اللي شفته شغال كده في كافيهكم</h2>
     <svg class="sm-rule sm-rule--amber" viewBox="0 0 240 12" aria-hidden="true"><line x1="0" y1="6" x2="100" y2="6"/><path d="M120 0l6 6-6 6-6-6z"/><line x1="140" y1="6" x2="240" y2="6"/></svg>
     <ol class="sm-points">
-      <li><span class="sm-points__n">١</span><div><b>العميل يطلب من الترابيزة</b><p>يفتح المنيو من QR، ويختار، ويبعت. من غير ما يستنى حد.</p></div></li>
-      <li><span class="sm-points__n">٢</span><div><b>المطبخ يشوف الطلب فورًا</b><p>الطلبات بالترتيب على الشاشة، في الفطار والويكند كمان.</p></div></li>
-      <li><span class="sm-points__n">٣</span><div><b>العميل يتابع طلبه</b><p>لينك بيوريه الطلب وصل لفين.</p></div></li>
-      <li><span class="sm-points__n">٤</span><div><b>إنتم تتحكموا في كل حاجة</b><p>المنيو والأسعار بيتعدلوا من لوحة التحكم، مع الموظفين والأدوار وأكواد الترابيزات وتقرير بأشهر صنف ووقت الزحمة.</p></div></li>
+      <li class="reveal"><span class="sm-points__n">١</span><div><b data-i18n="lg_pt1_t">العميل يطلب من الترابيزة</b><p data-i18n="lg_pt1_d">يفتح المنيو من الكود اللي على الترابيزة، ويختار، ويبعت. من غير ما يستنى حد.</p></div></li>
+      <li class="reveal"><span class="sm-points__n">٢</span><div><b data-i18n="lg_pt2_t">المطبخ يشوف الطلب فورًا</b><p data-i18n="lg_pt2_d">الطلبات بالترتيب على الشاشة، في الفطار والويكند كمان.</p></div></li>
+      <li class="reveal"><span class="sm-points__n">٣</span><div><b data-i18n="lg_pt3_t">العميل يتابع طلبه</b><p data-i18n="lg_pt3_d">لينك بيوريه الطلب وصل لفين.</p></div></li>
+      <li class="reveal"><span class="sm-points__n">٤</span><div><b data-i18n="lg_pt4_t">إنتم تتحكموا في كل حاجة</b><p data-i18n="lg_pt4_d">المنيو والأسعار بيتعدلوا من لوحة التحكم، مع الموظفين والأدوار وتقرير بأشهر صنف ووقت الزحمة.</p></div></li>
     </ol>
-    <div class="sm-next">
-      <p class="sm-next__t">الخطوة الجاية</p>
-      <p class="sm-next__d">نشغّل لكم نسخة بمنيوكم وصوركم الحقيقية، تجربوها بنفسكم من غير التزام.</p>
-      <a class="sm-btn sm-btn--cream" href="https://wa.me/201147290816" target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+    <div class="sm-next reveal">
+      <p class="sm-next__t" data-i18n="lg_next_t">للفطار والبرانش</p>
+      <p class="sm-next__d" data-i18n="lg_next_d">المواعيد كل يوم من ٩ الصبح لحد ١ بعد نص الليل، والاتنين لحد ١٢ بالليل.</p>
+      <a class="sm-btn sm-btn--cream" href="https://wa.me/201092215373" target="_blank" rel="noopener noreferrer" data-i18n="lg_whatsapp">كلمنا على واتساب</a>
     </div>
   </div>
 </section>
@@ -183,10 +195,13 @@
 
 <footer class="sm-foot">
   <div class="sm-wrap">
-    <p>نسخة تجريبية معمولة لذا سميث · Cafe &amp; Kitchen. الأسماء والأسعار من منيوهم المنشور على إنستجرام.</p>
-    <p>الصور مؤقتة (CC0).</p>
+    <p data-i18n="lg_foot">The Smith · كافيه آند كيتشن — أرض الجولف، مدينة نصر.</p>
+    <p class="sm-foot__links"><a href="app.html" data-i18n="lg_door1_t">منيو العميل</a> · <a href="kitchen.html" data-i18n="lg_door2_t">شاشة المطبخ</a> · <a href="admin.html" data-i18n="lg_door3_t">لوحة التحكم</a></p>
   </div>
 </footer>
 
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="landing.js"></script>
 </body>
 </html>

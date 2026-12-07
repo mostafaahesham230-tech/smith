@@ -3,14 +3,25 @@
    Same device only. There is no server, so nothing syncs between phones. */
 (function () {
   'use strict';
-  var KEY = 'smith.pos.v2';
-  var CART = 'smith.cart.v2';
+  var KEY = 'smith.pos.v3';
+  var CART = 'smith.cart.v3';
   var bc = ('BroadcastChannel' in window) ? new BroadcastChannel('smith-pos') : null;
   var listeners = [];
   var cache = null;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function uid(p) { return p + Math.random().toString(36).slice(2, 8); }
+  function L() { return (window.I18N && window.I18N.lang) || 'ar'; }
+  function T(k, v) { return window.I18N ? window.I18N.t(k, v) : k; }
+
+  /* names: primary in the reading language, secondary in the other one */
+  function nm(o) { if (!o) return ''; return L() === 'ar' ? (o.ar || o.en || '') : (o.en || o.ar || ''); }
+  function nmAlt(o) { if (!o) return ''; return L() === 'ar' ? (o.en || '') : (o.ar || ''); }
+  function tc(str) {
+    return String(str || '').toLowerCase().replace(/(^|[\s\-\/])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function catName(c) { if (!c) return ''; return L() === 'ar' ? (c.ar || '') : tc(c.en || c.ar || ''); }
+  function catAlt(c) { if (!c) return ''; return L() === 'ar' ? tc(c.en || '') : (c.ar || ''); }
 
   function totals(items, st) {
     var sub = 0;
@@ -52,7 +63,7 @@
         var lines = [], n = 1 + Math.floor(rnd() * 3);
         for (var k = 0; k < n; k++) {
           var it = S.items[Math.floor(rnd() * S.items.length)];
-          lines.push({ id: it.id, ar: it.ar, price: it.price, q: 1 + Math.floor(rnd() * 2), note: '', opts: [] });
+          lines.push({ id: it.id, ar: it.ar, en: it.en, price: it.price, q: 1 + Math.floor(rnd() * 2), note: '', opts: [] });
         }
         var o = makeOrder(s, lines, 1 + Math.floor(rnd() * 12), when.getTime(), 'served');
         o.moves = [{ s: 'new', at: o.born }, { s: 'served', at: o.born + 900000 }];
@@ -61,17 +72,17 @@
     }
     /* three live tickets so the kitchen is not empty on first open */
     var live = [
-      { t: 4, items: [['b1', 2], ['b2', 1]], mins: 6, st: 'cooking' },
-      { t: 9, items: [['b3', 1], ['d2', 1]], mins: 2, st: 'new' },
-      { t: 6, items: [['r2', 1], ['p1', 1], ['d3', 2]], mins: 14, st: 'ready' }
+      { t: 4, picks: [0, 1], mins: 6, st: 'cooking' },
+      { t: 9, picks: [12, 40], mins: 2, st: 'new' },
+      { t: 6, picks: [80, 95, 120], mins: 14, st: 'ready' }
     ];
-    live.forEach(function (L) {
-      var lines = L.items.map(function (p) {
-        var it = S.items.filter(function (x) { return x.id === p[0]; })[0];
-        return { id: it.id, ar: it.ar, price: it.price, q: p[1], note: '', opts: [] };
+    live.forEach(function (Li) {
+      var lines = Li.picks.map(function (idx, i) {
+        var it = S.items[idx % S.items.length];
+        return { id: it.id, ar: it.ar, en: it.en, price: it.price, q: 1 + (i % 2), note: '', opts: [] };
       });
-      var born = now - L.mins * 60000;
-      var o = makeOrder(s, lines, L.t, born, L.st);
+      var born = now - Li.mins * 60000;
+      var o = makeOrder(s, lines, Li.t, born, Li.st);
       o.stageAt = born + 60000;
       s.orders.push(o);
     });
@@ -149,7 +160,7 @@
   }, 1000);
 
   /* ---------- helpers ---------- */
-  function money(n) { return (Math.round(n) || 0) + ' ج'; }
+  function money(n) { return (Math.round(n) || 0) + ' ' + T('currency'); }
   function two(n) { return n < 10 ? '0' + n : '' + n; }
   function clock(ts) {
     var d = new Date(ts);
@@ -157,16 +168,17 @@
   }
   function dayLabel(ts) {
     var d = new Date(ts), t = new Date();
-    var same = d.toDateString() === t.toDateString();
-    if (same) return 'النهاردة ' + clock(ts);
+    if (d.toDateString() === t.toDateString()) return T('today') + ' ' + clock(ts);
     var y = new Date(t.getTime() - 86400000);
-    if (d.toDateString() === y.toDateString()) return 'امبارح ' + clock(ts);
+    if (d.toDateString() === y.toDateString()) return T('yesterday') + ' ' + clock(ts);
     return two(d.getDate()) + '/' + two(d.getMonth() + 1) + ' · ' + clock(ts);
   }
   function elapsed(ts) {
     var sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
     return two(Math.floor(sec / 60)) + ':' + two(sec % 60);
   }
+  function statusLabel(s) { return T('st_' + s); }
+  function roleLabel(id) { return T('role_' + id); }
 
   var SVGNS = 'http://www.w3.org/2000/svg';
   function setup(el, attrs, kids) {
@@ -207,6 +219,7 @@
     KEY: KEY, load: load, write: write, onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     reload: reload, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} cartClear(); reload(); },
     totals: totals, money: money, clock: clock, dayLabel: dayLabel, elapsed: elapsed, two: two, uid: uid,
+    nm: nm, nmAlt: nmAlt, catName: catName, catAlt: catAlt, statusLabel: statusLabel, roleLabel: roleLabel,
     h: h, s: s, clear: clear, mount: mount,
     cartGet: cartGet, cartSet: cartSet, cartClear: cartClear,
     createOrder: function (o) {
@@ -227,8 +240,6 @@
     },
     item: function (s2, id) { return s2.menu.items.filter(function (i) { return i.id === id; })[0]; },
     cat: function (s2, id) { return s2.menu.cats.filter(function (c) { return c.id === id; })[0]; },
-    STATUS: { new: 'جديد', cooking: 'بيتحضر', ready: 'جاهز', served: 'اتقدّم', canceled: 'ملغي' },
-    ROLE: { manager: 'مدير', cashier: 'كاشير', kitchen: 'مطبخ', waiter: 'ويتر' },
     baseUrl: function () { return location.href.split('#')[0]; },
     orderUrl: function (id) { return location.href.split('#')[0] + '#/order/' + id; }
   };

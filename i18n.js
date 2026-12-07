@@ -1,0 +1,317 @@
+/* Two languages, one dictionary. Arabic is the original; the English is written, not translated word for word. */
+(function () {
+  'use strict';
+  var DICT = {
+    ar: {
+      brand_sub: 'كافيه آند كيتشن',
+      table_word: 'ترابيزة', table_n: 'ترابيزة {n}',
+      currency: 'ج',
+      back: 'رجوع', close: 'قفل', save: 'حفظ', delete: 'حذف', edit: 'تعديل', add: 'ضيف',
+      cancel: 'إلغاء', all: 'الكل', yes: 'أيوه', no: 'لأ',
+      st_new: 'جديد', st_cooking: 'بيتحضر', st_ready: 'جاهز', st_served: 'اتقدّم', st_canceled: 'ملغي',
+      role_manager: 'مدير', role_cashier: 'كاشير', role_kitchen: 'مطبخ', role_waiter: 'ويتر',
+
+      cu_pick_title: 'إنت قاعد فين؟',
+      cu_pick_sub: 'دوس على ترابيزتك، أو افتح الكود اللي عليها. الترابيزات اللي لونها باهت فيها طلب شغال دلوقتي.',
+      legend_free: 'فاضية', legend_busy: 'فيها طلب', legend_mine: 'ترابيزتك',
+      cu_continue: 'كمّل للمنيو · ترابيزة {n}',
+      cu_search_ph: 'دوّر على صنف',
+      cu_results: '{n} نتيجة',
+      cu_out: 'خلص',
+      cu_cart_empty_t: 'السلة فاضية',
+      cu_cart_empty_s: 'اختار حاجة من المنيو الأول.',
+      cu_open_menu: 'افتح المنيو',
+      cu_change_table: 'غيّر الترابيزة',
+      cu_note_label: 'ملاحظة للمطبخ (اختياري)',
+      cu_note_ph: 'مثال: من غير بصل، والطلب كله مع بعض',
+      cu_subtotal: 'المجموع', cu_service: 'خدمة {n}%', cu_tax: 'ضريبة {n}%', cu_total: 'الإجمالي',
+      cu_send: 'ابعت الطلب للمطبخ', cu_choose_table: 'اختار ترابيزة الأول',
+      cu_more_items: 'زوّد أصناف', cu_review: 'راجع الطلب', cu_items_n: '{n} صنف',
+      cu_order_again: 'اطلب حاجة تانية', cu_view_kitchen: 'شوف شاشة المطبخ',
+      cu_track: 'متابعة الطلب', cu_order_word: 'طلب',
+      cu_opened: 'اتفتح {t}', cu_your_order: 'طلبك', cu_service_and_tax: 'خدمة وضريبة',
+      cu_not_found_t: 'مش لاقيين الطلب',
+      cu_not_found_s: 'يمكن اللينك قديم، أو الطلب اتمسح من الجهاز ده.',
+      cu_canceled: 'الطلب ده اتلغى. كلم الويتر لو محتاج حاجة.',
+      st1_t: 'استلمنا طلبك', st1_d: 'وصل المطبخ',
+      st2_t: 'بيتحضر', st2_d: 'الشيف شغال عليه',
+      st3_t: 'جاهز', st3_d: 'في الطريق لترابيزتك',
+      st4_t: 'وصل', st4_d: 'بالهنا والشفا',
+      cu_now: 'دلوقتي · {t}', cu_qty: 'الكمية', cu_add_cart: 'ضيف للسلة',
+      cu_choose_up_to: 'اختار لحد {n}', cu_menu: 'المنيو', cu_cart: 'السلة',
+      cu_prices_note: 'الأسعار قبل الخدمة والضريبة',
+      cu_added: 'اتضاف للسلة',
+
+      kt_live: 'بث مباشر', kt_working: 'شغال دلوقتي: {n}', kt_tables: 'الترابيزات {n}',
+      kt_start: 'ابدأ التحضير', kt_ready_btn: 'جاهز', kt_serve: 'اتقدّم',
+      kt_none: 'مفيش طلبات هنا', kt_out: 'آخر الطلبات اللي خرجت', kt_none_yet: 'لسه مفيش',
+
+      ad_admin: 'لوحة التحكم',
+      tab_orders: 'الطلبات', tab_menu: 'المنيو', tab_staff: 'الموظفين',
+      tab_tables: 'الترابيزات', tab_stats: 'الإحصائيات', tab_settings: 'الإعدادات',
+      kpi_open: 'طلب شغال', kpi_today: 'طلب النهاردة', kpi_revenue: 'إيراد النهاردة', kpi_avg: 'متوسط الفاتورة',
+      ad_search_orders: 'دوّر برقم الطلب أو الترابيزة',
+      ad_n_orders: '{n} طلب', ad_no_orders: 'مفيش طلبات بالفلتر ده.',
+      ad_move_to: 'انقله لـ{status}', ad_cancel_order: 'إلغاء الطلب', ad_movement: 'الحركة',
+      ad_note_prefix: 'ملاحظة: {t}',
+      ad_add_cat: '+ قسم', ad_add_item: '+ صنف',
+      ad_menu_note: 'أي تعديل هنا بيظهر في منيو العميل على طول. الأسعار بالجنيه.',
+      ad_cats: 'أقسام المنيو', ad_items_n: '{n} صنف',
+      ad_hide: 'وقّفه', ad_show: 'رجّعه',
+      ad_new_cat: 'قسم جديد', ad_edit_cat: 'تعديل قسم',
+      ad_name: 'الاسم', ad_name_en: 'الاسم بالإنجليزي', ad_desc: 'الوصف',
+      ad_price: 'السعر', ad_section: 'القسم',
+      ad_available: 'متاح في المنيو', ad_from: 'السعر "من" (بيبدأ من)',
+      ad_extras: 'إضافات (اختياري)',
+      ad_extras_hint: 'كل مجموعة في سطر "الاسم|أقصى عدد"، وتحتها الاختيارات بمسافة قبلها "الاسم|السعر".',
+      ad_new_item: 'صنف جديد', ad_edit_item: 'تعديل صنف',
+      ad_req: 'الاسم والسعر مطلوبين.',
+      ad_delete_item_q: 'تحذف "{name}"؟',
+      ad_delete_cat_q: 'القسم فيه {n} صنف. تحذفهم كلهم؟',
+      ad_team: 'الموظفين', ad_n_staff: '{n} موظف',
+      ad_add_staff: 'ضيف موظف', ad_role: 'الدور', ad_active: 'شغال',
+      ad_delete_staff_q: 'تحذف {name}؟',
+      ad_roles: 'الأدوار والصلاحيات',
+      ad_roles_note: 'الصلاحيات بتتخزن مع بيانات الموقع. في النسخة الحقيقية بتتقفل بحساب على السيرفر، لأن أي حاجة في المتصفح مفتوحة لصاحب الجهاز.',
+      perm_orders: 'الطلبات', perm_menu: 'المنيو', perm_staff: 'الموظفين',
+      perm_tables: 'الترابيزات', perm_stats: 'الإحصائيات', perm_settings: 'الإعدادات',
+      ad_tables_title: 'الترابيزات والأكواد',
+      ad_tables_hint: 'كل كود بيفتح منيو الترابيزة على موبايل العميل. اطبعهم وحطهم على الترابيزات.',
+      ad_tables_note: 'الأكواد بتتولد جوه الصفحة من غير أي خدمة خارجية، ومربوطة بالعنوان اللي الموقع مفتوح منه. لو الموقع اتنقل على دومين تاني، بتتولد من جديد لوحدها.',
+      ad_add_table: '+ ترابيزة', ad_open: 'افتح', ad_link: 'لينك', ad_copied: 'اتنسخ',
+      ad_copy_prompt: 'انسخ اللينك:', ad_delete_table_q: 'تحذف ترابيزة {n}؟',
+      ad_busy: 'فيها طلب', ad_seats: '{n} كراسي',
+      ad_last7: 'آخر ٧ أيام', ad_orders_word: 'عدد الطلبات',
+      ad_busiest: 'أعلى يوم: {n} طلب.', ad_by_hour: 'النهاردة بالساعة', ad_top: 'أشهر الأصناف',
+      ad_n_ordered: '{n} طلب',
+      ad_settings_note: 'اللوحة دي مفتوحة من غير تسجيل دخول، لأن الموقع كله شغال في المتصفح من غير سيرفر. النسخة الحقيقية بتتقفل بحساب وصلاحيات.',
+      ad_account: 'الحساب', ad_service_pct: 'الخدمة %', ad_tax_pct: 'الضريبة %',
+      ad_auto: 'المطبخ يحرّك الطلبات تلقائيًا',
+      ad_sec_new: 'ثواني "جديد"', ad_sec_cook: 'ثواني "بيتحضر"', ad_sec_ready: 'ثواني "جاهز"',
+      ad_data: 'بيانات الموقع',
+      ad_data_note: 'الطلبات والمنيو والتعديلات محفوظة في المتصفح ده لوحده. المسح بيرجّع المنيو الأساسي.',
+      ad_reset: 'رجّع البيانات الأساسية', ad_reset_q: 'تمسح كل الطلبات والتعديلات وترجع للبداية؟',
+      ad_kitchen_link: 'شاشة المطبخ', ad_customer_link: 'منيو العميل',
+      cu_from: 'من',
+      cu_entry: 'المدخل',
+      lg_more: 'صنف كمان',
+      lg_next_t: 'للفطار والبرانش',
+      lg_next_d: 'المواعيد كل يوم من ٩ الصبح لحد ١ بعد نص الليل، والاتنين لحد ١٢ بالليل.',
+      lg_whatsapp: 'كلمنا على واتساب',
+      ad_out: 'مش متاح',
+      ad_empty_cat: 'القسم ده فاضي. ضيف صنف.',
+      days: ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'],
+      today: 'النهاردة', yesterday: 'امبارح',
+
+      lg_nav_menu: 'المنيو', lg_nav_place: 'المكان', lg_nav_gallery: 'الصور', lg_nav_where: 'مكانا', lg_nav_app: 'النظام',
+      lg_hero_t1: 'الفطار هنا', lg_hero_t2: 'بقى', lg_hero_em: 'طقس',
+      lg_hero_lead: 'ستايل بريطاني قديم، وأكل بمستوى عالمي. في أرض الجولف.',
+      lg_hero_cta: 'شوف المنيو', lg_hero_cta2: 'اطلب من الترابيزة',
+      lg_place_eyebrow: 'THE PLACE', lg_place_h: 'مكان له شخصية',
+      lg_place_lead: 'أول كافيه بيقدّم فكرة British Vintage lifestyle بجودة أكل عالمية. خشب غامق، لمبات أمبر، وأحمر على الحيطة.',
+      lg_place_p1: 'الصبح: ضوء، فطار على الترابيزة، وقهوة على مهل.',
+      lg_place_p2: 'بالليل: لمبات دافية، وبار، وأكل يتشارك.',
+      lg_place_q: 'فطار وبرانش، وويكند زحمة.',
+      lg_menu_eyebrow: 'THE MENU', lg_menu_h: 'المنيو',
+      lg_menu_lead: '{n} صنف في {c} قسم، بأسعارنا زي ما هي.',
+      lg_menu_note: 'الأسعار قبل خدمة {s}% وضريبة {t}%.',
+      lg_gallery_eyebrow: 'FROM THE KITCHEN', lg_gallery_h: 'من المطبخ',
+      lg_where_eyebrow: 'FIND US', lg_where_h: 'أرض الجولف',
+      lg_address: 'العنوان', lg_address_v: '٣ شارع سمير مختار، أرض الجولف، مدينة نصر، القاهرة',
+      lg_hours: 'المواعيد', lg_hours_v: 'كل يوم من ٩ الصبح لحد ١ بعد نص الليل، والاتنين لحد ١٢ بالليل.',
+      lg_phone: 'التليفون', lg_instagram: 'إنستجرام',
+      lg_call: 'اتصل بينا', lg_map: 'افتح على الخريطة',
+      lg_app_eyebrow: 'THE SYSTEM', lg_app_h: 'الطلب من الترابيزة',
+      lg_app_lead: 'تلات شاشات: العميل بيطلب من موبايله، المطبخ بيستلم، وإنتم بتديروا المنيو والترابيزات والإحصائيات. جرّبهم من هنا.',
+      lg_door1_t: 'منيو العميل', lg_door1_s: 'اختار ترابيزة، ضيف للسلة، وتابع الطلب', lg_door1_go: 'افتح المنيو',
+      lg_door2_t: 'شاشة المطبخ', lg_door2_s: 'الطلبات في تلات أعمدة، دوسة واحدة بتنقلها', lg_door2_go: 'افتح المطبخ',
+      lg_door3_t: 'لوحة التحكم', lg_door3_s: 'الطلبات، المنيو، الموظفين، الترابيزات والأكواد، الإحصائيات', lg_door3_go: 'افتح اللوحة',
+      lg_app_note: 'الشاشات دي شغالة فعلاً على نفس الموقع. الحالة محفوظة في المتصفح، والتابات بتتزامن مع بعض على نفس الجهاز.',
+      lg_close_h: 'اللي شفته شغال كده في كافيهكم',
+      lg_pt1_t: 'العميل يطلب من الترابيزة', lg_pt1_d: 'يفتح المنيو من الكود اللي على الترابيزة، ويختار، ويبعت. من غير ما يستنى حد.',
+      lg_pt2_t: 'المطبخ يشوف الطلب فورًا', lg_pt2_d: 'الطلبات بالترتيب على الشاشة، في الفطار والويكند كمان.',
+      lg_pt3_t: 'العميل يتابع طلبه', lg_pt3_d: 'لينك بيوريه الطلب وصل لفين.',
+      lg_pt4_t: 'إنتم تتحكموا في كل حاجة', lg_pt4_d: 'المنيو والأسعار بيتعدلوا من لوحة التحكم، مع الموظفين والأدوار وتقرير بأشهر صنف ووقت الزحمة.',
+      lg_foot: 'The Smith · كافيه آند كيتشن — أرض الجولف، مدينة نصر.'
+    },
+    en: {
+      brand_sub: 'Cafe & Kitchen',
+      table_word: 'Table', table_n: 'Table {n}',
+      currency: 'EGP',
+      back: 'Back', close: 'Close', save: 'Save', delete: 'Delete', edit: 'Edit', add: 'Add',
+      cancel: 'Cancel', all: 'All', yes: 'Yes', no: 'No',
+      st_new: 'New', st_cooking: 'In the kitchen', st_ready: 'Ready', st_served: 'Served', st_canceled: 'Cancelled',
+      role_manager: 'Manager', role_cashier: 'Cashier', role_kitchen: 'Kitchen', role_waiter: 'Waiter',
+
+      cu_pick_title: 'Where are you sitting?',
+      cu_pick_sub: 'Tap your table, or open the code on it. Faded tables have an order running right now.',
+      legend_free: 'Free', legend_busy: 'Order running', legend_mine: 'Your table',
+      cu_continue: 'Continue to the menu · Table {n}',
+      cu_search_ph: 'Search the menu',
+      cu_results: '{n} results',
+      cu_out: 'Sold out',
+      cu_cart_empty_t: 'Your cart is empty',
+      cu_cart_empty_s: 'Pick something from the menu first.',
+      cu_open_menu: 'Open the menu',
+      cu_change_table: 'Change table',
+      cu_note_label: 'A note for the kitchen (optional)',
+      cu_note_ph: 'e.g. no onion, and please send it all together',
+      cu_subtotal: 'Subtotal', cu_service: 'Service {n}%', cu_tax: 'VAT {n}%', cu_total: 'Total',
+      cu_send: 'Send to the kitchen', cu_choose_table: 'Choose your table first',
+      cu_more_items: 'Add more', cu_review: 'Review order', cu_items_n: '{n} items',
+      cu_order_again: 'Order something else', cu_view_kitchen: 'See the kitchen screen',
+      cu_track: 'Order tracking', cu_order_word: 'Order',
+      cu_opened: 'Opened {t}', cu_your_order: 'Your order', cu_service_and_tax: 'Service and VAT',
+      cu_not_found_t: 'We can\u2019t find that order',
+      cu_not_found_s: 'The link may be old, or the order was cleared on this device.',
+      cu_canceled: 'This order was cancelled. Ask a waiter if you need anything.',
+      st1_t: 'Order received', st1_d: 'It is with the kitchen',
+      st2_t: 'Being prepared', st2_d: 'The chef is on it',
+      st3_t: 'Ready', st3_d: 'On its way to your table',
+      st4_t: 'Served', st4_d: 'Enjoy',
+      cu_now: 'Now · {t}', cu_qty: 'Quantity', cu_add_cart: 'Add to cart',
+      cu_choose_up_to: 'Choose up to {n}', cu_menu: 'Menu', cu_cart: 'Cart',
+      cu_prices_note: 'Prices before service and VAT',
+      cu_added: 'Added to your cart',
+
+      kt_live: 'Live', kt_working: 'Running now: {n}', kt_tables: 'Tables {n}',
+      kt_start: 'Start cooking', kt_ready_btn: 'Mark ready', kt_serve: 'Served',
+      kt_none: 'No tickets here', kt_out: 'Recently served', kt_none_yet: 'Nothing yet',
+
+      ad_admin: 'Admin',
+      tab_orders: 'Orders', tab_menu: 'Menu', tab_staff: 'Team',
+      tab_tables: 'Tables', tab_stats: 'Insights', tab_settings: 'Settings',
+      kpi_open: 'Open orders', kpi_today: 'Orders today', kpi_revenue: 'Revenue today', kpi_avg: 'Average ticket',
+      ad_search_orders: 'Search by order number or table',
+      ad_n_orders: '{n} orders', ad_no_orders: 'No orders match this filter.',
+      ad_move_to: 'Move to {status}', ad_cancel_order: 'Cancel order', ad_movement: 'History',
+      ad_note_prefix: 'Note: {t}',
+      ad_add_cat: '+ Section', ad_add_item: '+ Item',
+      ad_menu_note: 'Every change here appears in the guest menu at once. Prices in EGP.',
+      ad_cats: 'Menu sections', ad_items_n: '{n} items',
+      ad_hide: 'Hide', ad_show: 'Show',
+      ad_new_cat: 'New section', ad_edit_cat: 'Edit section',
+      ad_name: 'Name', ad_name_en: 'English name', ad_desc: 'Description',
+      ad_price: 'Price', ad_section: 'Section',
+      ad_available: 'Available on the menu', ad_from: '"From" price (starts at)',
+      ad_extras: 'Options (optional)',
+      ad_extras_hint: 'One line per group: "name|max choices", then its options on indented lines: "name|price".',
+      ad_new_item: 'New item', ad_edit_item: 'Edit item',
+      ad_req: 'A name and a price are required.',
+      ad_delete_item_q: 'Delete "{name}"?',
+      ad_delete_cat_q: 'This section holds {n} items. Delete them too?',
+      ad_team: 'Team', ad_n_staff: '{n} people',
+      ad_add_staff: 'Add a team member', ad_role: 'Role', ad_active: 'Active',
+      ad_delete_staff_q: 'Remove {name}?',
+      ad_roles: 'Roles and permissions',
+      ad_roles_note: 'Permissions are stored with the site data. A real install enforces them with a server account, because anything in a browser is open to whoever holds the device.',
+      perm_orders: 'Orders', perm_menu: 'Menu', perm_staff: 'Team',
+      perm_tables: 'Tables', perm_stats: 'Insights', perm_settings: 'Settings',
+      ad_tables_title: 'Tables and QR codes',
+      ad_tables_hint: 'Each code opens that table\u2019s menu on a guest phone. Print them and put one on every table.',
+      ad_tables_note: 'The codes are generated inside this page, with no outside service, and point at the address the site is served from. Move the site to another domain and they regenerate on their own.',
+      ad_add_table: '+ Table', ad_open: 'Open', ad_link: 'Link', ad_copied: 'Copied',
+      ad_copy_prompt: 'Copy this link:', ad_delete_table_q: 'Delete table {n}?',
+      ad_busy: 'order running', ad_seats: '{n} seats',
+      ad_last7: 'Last 7 days', ad_orders_word: 'Orders',
+      ad_busiest: 'Busiest day: {n} orders.', ad_by_hour: 'Today by hour', ad_top: 'Best sellers',
+      ad_n_ordered: '{n} ordered',
+      ad_settings_note: 'This panel has no sign-in, because the site runs entirely in the browser with no server. A real install locks it behind an account and permissions.',
+      ad_account: 'Charges', ad_service_pct: 'Service %', ad_tax_pct: 'VAT %',
+      ad_auto: 'Kitchen advances tickets on its own',
+      ad_sec_new: 'Seconds in "New"', ad_sec_cook: 'Seconds in "In the kitchen"', ad_sec_ready: 'Seconds in "Ready"',
+      ad_data: 'Site data',
+      ad_data_note: 'Orders, menu and edits live in this browser only. Clearing them restores the starting menu.',
+      ad_reset: 'Reset the data', ad_reset_q: 'Clear every order and edit, and start over?',
+      ad_kitchen_link: 'Kitchen screen', ad_customer_link: 'Guest menu',
+      cu_from: 'from',
+      cu_entry: 'Entrance',
+      lg_more: 'more',
+      lg_next_t: 'For breakfast and brunch',
+      lg_next_d: 'Every day 9am to 1am. Mondays until midnight.',
+      lg_whatsapp: 'Message us on WhatsApp',
+      ad_out: 'hidden',
+      ad_empty_cat: 'This section is empty. Add an item.',
+      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      today: 'Today', yesterday: 'Yesterday',
+
+      lg_nav_menu: 'Menu', lg_nav_place: 'The place', lg_nav_gallery: 'Kitchen', lg_nav_where: 'Find us', lg_nav_app: 'The system',
+      lg_hero_t1: 'Breakfast here', lg_hero_t2: 'is a', lg_hero_em: 'ritual',
+      lg_hero_lead: 'Old British style, food at world level. In Ard El Golf.',
+      lg_hero_cta: 'See the menu', lg_hero_cta2: 'Order from your table',
+      lg_place_eyebrow: 'THE PLACE', lg_place_h: 'A room with a character',
+      lg_place_lead: 'The first cafe in Cairo to serve the British vintage idea with food at a world level. Dark wood, amber light, red on the wall.',
+      lg_place_p1: 'Morning: daylight, breakfast on the table, coffee without rushing.',
+      lg_place_p2: 'Evening: warm lamps, the bar, and plates to share.',
+      lg_place_q: 'Breakfast, brunch, and a full weekend.',
+      lg_menu_eyebrow: 'THE MENU', lg_menu_h: 'The menu',
+      lg_menu_lead: '{n} dishes across {c} sections, at our own prices.',
+      lg_menu_note: 'Prices before {s}% service and {t}% VAT.',
+      lg_gallery_eyebrow: 'FROM THE KITCHEN', lg_gallery_h: 'From the kitchen',
+      lg_where_eyebrow: 'FIND US', lg_where_h: 'Ard El Golf',
+      lg_address: 'Address', lg_address_v: '3 Samir Mokhtar St, Ard El Golf, Nasr City, Cairo',
+      lg_hours: 'Hours', lg_hours_v: 'Every day 9am to 1am. Mondays until midnight.',
+      lg_phone: 'Phone', lg_instagram: 'Instagram',
+      lg_call: 'Call us', lg_map: 'Open in maps',
+      lg_app_eyebrow: 'THE SYSTEM', lg_app_h: 'Ordering from the table',
+      lg_app_lead: 'Three screens: guests order from their phone, the kitchen receives it, and you run the menu, the tables and the numbers. Try them here.',
+      lg_door1_t: 'Guest menu', lg_door1_s: 'Pick a table, fill the cart, follow the order', lg_door1_go: 'Open the menu',
+      lg_door2_t: 'Kitchen screen', lg_door2_s: 'Tickets in three columns, one tap moves them', lg_door2_go: 'Open the kitchen',
+      lg_door3_t: 'Admin', lg_door3_s: 'Orders, menu, team, tables and codes, insights', lg_door3_go: 'Open admin',
+      lg_app_note: 'These screens are live on this site. State is kept in the browser, and tabs stay in step on the same device.',
+      lg_close_h: 'What you just saw, running in your cafe',
+      lg_pt1_t: 'Guests order from the table', lg_pt1_d: 'They open the menu from the code on the table, choose, and send. No waiting for anyone.',
+      lg_pt2_t: 'The kitchen sees it at once', lg_pt2_d: 'Tickets in order on the screen, breakfast rush and weekends included.',
+      lg_pt3_t: 'Guests follow their order', lg_pt3_d: 'A link that shows exactly where the order has got to.',
+      lg_pt4_t: 'You control all of it', lg_pt4_d: 'Menu and prices from the admin, with the team, roles, and a report of what sells and when it is busy.',
+      lg_foot: 'The Smith · Cafe & Kitchen — Ard El Golf, Nasr City.'
+    }
+  };
+
+  var KEY = 'smith.lang';
+  var listeners = [];
+  var lang = 'ar';
+  try { lang = localStorage.getItem(KEY) || 'ar'; } catch (e) {}
+  if (lang !== 'ar' && lang !== 'en') lang = 'ar';
+
+  function t(key, vars) {
+    var table = DICT[lang] || DICT.ar;
+    var s = table[key];
+    if (s === undefined) s = DICT.ar[key];
+    if (s === undefined) return key;
+    if (Array.isArray(s)) return s;
+    if (vars) Object.keys(vars).forEach(function (k) {
+      s = String(s).split('{' + k + '}').join(vars[k]);
+    });
+    return s;
+  }
+  function applyDir() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }
+  function set(l) {
+    if (l !== 'ar' && l !== 'en') return;
+    lang = l;
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    applyDir();
+    listeners.forEach(function (fn) { try { fn(l); } catch (e) { if (window.console) console.error(e); } });
+  }
+  applyDir();
+
+  window.I18N = {
+    t: t, set: set, get lang() { return lang; },
+    dir: function () { return lang === 'ar' ? 'rtl' : 'ltr'; },
+    onChange: function (fn) { listeners.push(fn); },
+    other: function () { return lang === 'ar' ? 'en' : 'ar'; }
+  };
+  /* a small, quiet switch: shows the language you are not reading */
+  window.langSwitch = function (cls) {
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'langsw ' + (cls || '');
+    el.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربية');
+    el.textContent = lang === 'ar' ? 'EN' : 'ع';
+    el.addEventListener('click', function () { set(lang === 'ar' ? 'en' : 'ar'); });
+    return el;
+  };
+})();

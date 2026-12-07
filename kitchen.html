@@ -7,20 +7,22 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#241a18">
-<title>The Smith · شاشة المطبخ</title>
+<title>The Smith</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="kt-app">
 <header class="kt-top">
-  <span class="wordmark kt-top__brand">The Smith</span>
-  <span class="kt-live"><i></i>LIVE</span>
+  <a class="wordmark kt-top__brand" href="index.html">The Smith</a>
+  <span class="kt-live"><i></i><span id="liveLbl">LIVE</span></span>
+  <span class="kt-top__lang" id="langSlot"></span>
   <span class="kt-clock" id="clock">--:--</span>
 </header>
 <div class="kt-stats" id="stats"></div>
 <main class="kt-cols" id="cols"></main>
 <section class="kt-served" id="served"></section>
+<script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="kitchen.js"></script>
