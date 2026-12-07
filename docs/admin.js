@@ -7,7 +7,7 @@
   var tabsEl = document.getElementById('tabs');
   var ui = { filter: 'all', q: '', cat: null };
 
-  var TABS = ['orders', 'menu', 'staff', 'tables', 'stats', 'settings'];
+  var TABS = ['orders', 'res', 'menu', 'staff', 'tables', 'stats', 'settings'];
   var PERMS = ['orders', 'menu', 'staff', 'tables', 'stats', 'settings'];
 
   function tab() {
@@ -169,6 +169,42 @@
   }
 
   /* ================= menu editor ================= */
+
+  /* ================= reservations ================= */
+  function resView(st) {
+    var all = (st.reservations || []).slice().sort(function (a, b) { return b.born - a.born; });
+    var counts = { new: 0, confirmed: 0, canceled: 0 };
+    all.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+    var filters = [['all', all.length], ['new', counts.new], ['confirmed', counts.confirmed], ['canceled', counts.canceled]];
+    var chips = h('div', { class: 'ad-listbar' }, filters.map(function (f) {
+      return h('button', {
+        type: 'button', class: 'cu-cat' + ((ui.resFilter || 'all') === f[0] ? ' is-on' : ''),
+        onclick: function () { ui.resFilter = f[0]; render(); }
+      }, [f[0] === 'all' ? T('all') : T('bk_st_' + f[0]) + ' · ' + f[1]]);
+    }));
+    var list = all.filter(function (r) { return (ui.resFilter || 'all') === 'all' || r.status === ui.resFilter; });
+    var rows = list.map(function (r) {
+      return h('div', { class: 'ad-row' }, [
+        h('div', { class: 'ad-row__main' }, [
+          h('b', { text: r.name + ' · ' + r.party + ' ' + T('bk_guests') }),
+          h('small', null, [r.date + ' ' + r.time + ' · ', h('a', { href: 'tel:' + r.phone, text: r.phone })])
+        ]),
+        h('span', { class: 'pill pill--' + r.status, text: T('bk_st_' + r.status) }),
+        h('div', { class: 'ad-row__act' }, [
+          r.status !== 'confirmed' ? h('button', { type: 'button', class: 'btn btn--sm btn--red', onclick: function () { S.resSet(r.id, 'confirmed'); } }, [T('bk_confirm')]) : null,
+          r.status !== 'canceled' ? h('button', { type: 'button', class: 'btn btn--sm btn--danger', onclick: function () { S.resSet(r.id, 'canceled'); } }, [T('bk_cancel')]) : null
+        ])
+      ]);
+    });
+    return [
+      h('div', { class: 'ad-card rise' }, [
+        h('div', { class: 'ad-card__h' }, [h('h2', { text: T('tab_res') }), h('span', { class: 'muted', text: T('ad_n_orders', { n: list.length }) })]),
+        chips,
+        list.length ? h('div', { class: 'ad-list' }, rows) : h('p', { class: 'ad-note', text: T('bk_none') })
+      ])
+    ];
+  }
+
   function menuView(st) {
     var cat = ui.cat && S.cat(st, ui.cat) ? ui.cat : (st.menu.cats[0] ? st.menu.cats[0].id : null);
     ui.cat = cat;
@@ -580,7 +616,8 @@
     var t = tab();
     renderTabs();
     var kids;
-    if (t === 'menu') kids = menuView(st);
+    if (t === 'res') kids = resView(st);
+    else if (t === 'menu') kids = menuView(st);
     else if (t === 'staff') kids = staffView(st);
     else if (t === 'tables') kids = tablesView(st);
     else if (t === 'stats') kids = statsView(st);

@@ -421,6 +421,101 @@
     }
   }
 
+
+  /* ---------- booking ---------- */
+  function todayISO(off) {
+    var d = new Date(); d.setDate(d.getDate() + (off || 0));
+    return d.toISOString().slice(0, 10);
+  }
+  function waText(r) {
+    return 'حجز جديد · The Smith\n' + T('bk_name') + ': ' + r.name + '\n' + T('bk_phone') + ': ' + r.phone +
+      '\n' + T('bk_party') + ': ' + r.party + '\n' + T('bk_date') + ': ' + r.date + '\n' + T('bk_time') + ': ' + r.time +
+      (r.note ? '\n' + T('bk_note') + ': ' + r.note : '');
+  }
+  function bookView(st) {
+    if (ui.book) {
+      var r = ui.book;
+      var wa = 'https://wa.me/201092215373?text=' + encodeURIComponent(waText(r));
+      return [
+        h('h2', { class: 'h2 rise' }, [T('bk_done_t')]),
+        h('p', { class: 'muted rise', 'data-d': '1' }, [T('bk_done_s')]),
+        h('div', { class: 'bk-sum rise', 'data-d': '2' }, [
+          h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_who') }), h('b', { text: r.name })]),
+          h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_phone') }), h('b', { text: r.phone })]),
+          h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_party') }), h('b', { text: r.party + ' ' + T('bk_guests') })]),
+          h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_when') }), h('b', { text: r.date + ' · ' + r.time })]),
+          r.note ? h('div', { class: 'bk-sum__r' }, [h('span', { text: T('bk_note') }), h('b', { text: r.note })]) : null
+        ]),
+        h('a', { class: 'btn btn--red btn--full', href: wa, target: '_blank', rel: 'noopener noreferrer' }, [T('bk_wa')]),
+        h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { ui.book = null; render(); } }, [T('bk_again')])
+      ];
+    }
+    var f = ui.bookForm || (ui.bookForm = { name: '', phone: '', party: '2', date: todayISO(0), time: '20:00', note: '' });
+    var errs = ui.bookErr || {};
+    function field(key, label, attrs, wrapCls) {
+      var id = 'bk_' + key;
+      return h('div', { class: 'bk-field' + (errs[key] ? ' is-bad' : ''), 'data-k': key }, [
+        h('label', { for: id, text: label }),
+        h('input', Object.assign({
+          id: id, value: f[key], 'aria-invalid': errs[key] ? 'true' : null,
+          'aria-describedby': errs[key] ? id + '_e' : null,
+          oninput: function (e) { f[key] = e.target.value; }
+        }, attrs || {})),
+        errs[key] ? h('span', { class: 'bk-err', id: id + '_e', text: errs[key] }) : null
+      ]);
+    }
+    var noteEl = h('textarea', {
+      id: 'bk_note', class: 'bk-area', rows: '2', placeholder: T('bk_note'),
+      oninput: function (e) { f.note = e.target.value; }
+    });
+    noteEl.value = f.note || '';
+
+    function submit() {
+      var e = {};
+      var name = (f.name || '').trim();
+      var phone = (f.phone || '').replace(/[\s-]/g, '');
+      var party = parseInt(f.party, 10);
+      if (name.length < 2) e.name = T('bk_err_name');
+      if (!/^(\+?20)?0?1[0-9]{9}$/.test(phone) && !/^[0-9]{8,15}$/.test(phone)) e.phone = T('bk_err_phone');
+      if (!(party >= 1 && party <= 20)) e.party = T('bk_err_party');
+      var dmin = todayISO(0), dmax = todayISO(60);
+      if (!f.date || f.date < dmin || f.date > dmax) e.date = T('bk_err_date');
+      var hm = /^([0-9]{2}):([0-9]{2})$/.exec(f.time || '');
+      var mins = hm ? (+hm[1]) * 60 + (+hm[2]) : -1;
+      if (mins < 540 && mins > 30) e.time = T('bk_err_time');
+      if (mins < 0) e.time = T('bk_err_time');
+      ui.bookErr = e;
+      var keys = Object.keys(e);
+      if (keys.length) {
+        render();
+        var first = document.querySelector('.bk-field.is-bad input, .bk-field.is-bad textarea');
+        if (first) first.focus();
+        return;
+      }
+      var rec = { name: name, phone: phone, party: party, date: f.date, time: f.time, note: (f.note || '').trim() };
+      S.resAdd(rec);
+      ui.bookErr = null;
+      ui.book = rec;
+      render();
+    }
+
+    return [
+      h('h2', { class: 'h2 rise' }, [T('bk_h')]),
+      h('p', { class: 'muted rise', 'data-d': '1' }, [T('bk_lead')]),
+      h('form', { class: 'bk-form rise', 'data-d': '2', novalidate: true, onsubmit: function (ev) { ev.preventDefault(); submit(); } }, [
+        field('name', T('bk_name'), { type: 'text', autocomplete: 'name', required: true }),
+        field('phone', T('bk_phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true }),
+        h('div', { class: 'bk-row2' }, [
+          field('party', T('bk_party'), { type: 'number', min: '1', max: '20', inputmode: 'numeric' }),
+          field('date', T('bk_date'), { type: 'date', min: todayISO(0), max: todayISO(60) })
+        ]),
+        field('time', T('bk_time'), { type: 'time', step: '900' }),
+        h('div', { class: 'bk-field' + (errs.note ? ' is-bad' : '') }, [h('label', { for: 'bk_note', text: T('bk_note') }), noteEl]),
+        h('button', { type: 'submit', class: 'btn btn--red btn--full' }, [T('bk_send')])
+      ])
+    ];
+  }
+
   /* ---------- cart ---------- */
   function cartView(st) {
     if (!cart.lines.length) {
@@ -483,7 +578,8 @@
         h('div', { class: 'cu-tot__r cu-tot__r--sum' }, [h('span', { text: T('cu_total') }), h('span', null, [S.moneyEl(t.total)])])
       ]),
       sendBtn,
-      h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { go('#/menu'); } }, [T('cu_more_items')])
+      h('button', { type: 'button', class: 'btn btn--ghost btn--full', onclick: function () { go('#/menu'); } }, [T('cu_more_items')]),
+      h('button', { type: 'button', class: 'btn btn--line btn--full', onclick: function () { go('#/book'); } }, [T('bk_h')])
     ];
   }
 
@@ -629,6 +725,7 @@
     if (r.name === 'table') kids = tableView(st);
     else if (r.name === 'cart') kids = cartView(st);
     else if (r.name === 'order') kids = orderView(st, r.id);
+    else if (r.name === 'book') kids = bookView(st);
     else kids = menuView(st);
     if (r.item) kids = kids.concat(sheetView(st, r.item));
     var wasOpen = !!ui.sheetFor;
