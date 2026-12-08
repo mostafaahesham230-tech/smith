@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Smith backend security tests: guest write paths, staff functions, rate limits.
-# Usage: PAT_FILE=/home/sandbox/.vault/<token>/password bash backend-tests-2.sh
+# Usage: SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=... bash backend-tests-2.sh
+# No personal access token and no management API: the two project keys come from
+# the environment, and the cleanup deletes through the REST API.
 set -uo pipefail
-REF=ehrbboimgerdtritguam
-PAT=$(cat "${PAT_FILE:-/home/sandbox/.vault/supabase-personal-access-token-5c4bfa/password}")
-U="https://$REF.supabase.co"
-KEYS=$(curl -s "https://api.supabase.com/v1/projects/$REF/api-keys?reveal=true" -H "Authorization: Bearer $PAT")
-ANON=$(printf '%s' "$KEYS" | jq -r '.[]|select(.name=="anon")|.api_key')
-SR=$(printf '%s' "$KEYS" | jq -r '.[]|select(.name=="service_role")|.api_key')
+: "${SUPABASE_URL:?set SUPABASE_URL}"; : "${SUPABASE_ANON_KEY:?set SUPABASE_ANON_KEY}"; : "${SUPABASE_SERVICE_ROLE_KEY:?set SUPABASE_SERVICE_ROLE_KEY}"
+U=$SUPABASE_URL
+ANON=$SUPABASE_ANON_KEY
+SR=$SUPABASE_SERVICE_ROLE_KEY
 pass=0; fail=0
 ok(){ pass=$((pass+1)); printf 'PASS  %s\n' "$1"; }
 no(){ fail=$((fail+1)); printf 'FAIL  %s\n' "$1"; }
@@ -23,7 +23,8 @@ call(){ # method path token [data]
   if [ -n "$d" ]; then HTTP=$(curl "${args[@]}" -d "$d"); else HTTP=$(curl "${args[@]}"); fi
   BODY=$(cat /tmp/_b)
 }
-sql(){ jq -n --arg q "$1" '{query:$q}' >/tmp/_q.json; curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $PAT" -H "Content-Type: application/json" -d @/tmp/_q.json; }
+del(){ curl -s -o /dev/null -w '%{http_code}' -X DELETE "$U/rest/v1/$1" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H 'Prefer: return=minimal'; }
+cnt(){ curl -s -D /tmp/_h -o /dev/null "$U/rest/v1/$1?select=*&limit=1" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H 'Prefer: count=exact'; tr -d '\r' </tmp/_h | awk -F/ '/^[Cc]ontent-[Rr]ange:/ {print $2}' | head -1; }
 staff(){ # email -> access token via magiclink
   local h t
   h=$(curl -s -X POST "$U/auth/v1/admin/generate_link" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H 'Content-Type: application/json' -d "{\"type\":\"magiclink\",\"email\":\"$1\"}" | jq -r '.hashed_token // empty')
@@ -178,7 +179,7 @@ call POST /rest/v1/rpc/my_role "$WT" '{}'
 chk "a deactivated account has no role" "$BODY" 'null'
 call GET /rest/v1/orders?select=id "$WT"
 chk "a deactivated account reads no orders" "$BODY" '[]'
-OWNER_ID=$(sql "select user_id from public.staff where role='owner' and active limit 1" | jq -r '.[0].user_id')
+OWNER_ID=$(curl -s -X POST "$U/rest/v1/rpc/staff_list" -H "apikey: $ANON" -H "Authorization: Bearer $OWNER" -H 'Content-Type: application/json' -d '{}' | jq -r '[.[] | select(.role=="owner" and .active==true)][0].user_id // empty')
 call POST /rest/v1/rpc/staff_set_active "$OWNER" "{\"p_user_id\":\"$OWNER_ID\",\"p_active\":false}"
 chk "the last owner cannot be deactivated" "$HTTP" 400
 
@@ -189,17 +190,17 @@ chk "  order keys are pinned" "$(printf '%s' "$BODY" | jq -r '.order|keys|join("
 chk "  item keys are pinned" "$(printf '%s' "$BODY" | jq -r '.items[0]|keys|join(",")')" "id,line_total,name,options,qty,unit_price"
 
 echo "--- cleanup ---"
-sql "delete from public.order_items where order_id in (select id from public.orders where note in ('suite','burst','normal','pre-fix probe'))" >/dev/null
-sql "delete from public.orders where note in ('suite','burst','normal','pre-fix probe')" >/dev/null
-sql "delete from public.reservations where note = 'suite' or name in ('burst','normal','ضيوف')" >/dev/null
-sql "delete from public.menu_items where name_ar = 'صنف اختبار'" >/dev/null
-sql "delete from public.staff where user_id = '$WUID'" >/dev/null
-sql "delete from auth.identities where user_id = '$WUID'" >/dev/null
-sql "delete from auth.users where id = '$WUID'" >/dev/null
+# deletes go through the REST API with the service_role key
+for o in $(curl -s "$U/rest/v1/orders?select=id&note=in.(suite,burst,normal)" -H "apikey: $SR" -H "Authorization: Bearer $SR" | jq -r '.[].id'); do
+  del "order_items?order_id=eq.$o" >/dev/null
+done
+del "orders?note=in.(suite,burst,normal)" >/dev/null
+del "reservations?note=eq.suite" >/dev/null
+del "reservations?name=in.(burst,normal)" >/dev/null
+[ -n "${MID:-}" ] && del "menu_items?id=eq.$MID" >/dev/null
+[ -n "${WUID:-}" ] && del "staff?user_id=eq.$WUID" >/dev/null
+[ -n "${WUID:-}" ] && curl -s -o /dev/null -X DELETE "$U/auth/v1/admin/users/$WUID" -H "apikey: $SR" -H "Authorization: Bearer $SR"
 printf 'cleanup: orders=%s reservations=%s staff=%s menu=%s\n' \
-  "$(sql 'select count(*) c from public.orders' | jq -r '.[0].c')" \
-  "$(sql 'select count(*) c from public.reservations' | jq -r '.[0].c')" \
-  "$(sql 'select count(*) c from public.staff' | jq -r '.[0].c')" \
-  "$(sql 'select count(*) c from public.menu_items' | jq -r '.[0].c')"
+  "$(cnt orders)" "$(cnt reservations)" "$(cnt staff)" "$(cnt menu_items)"
 
 printf '\npassed %d, failed %d\n' "$pass" "$fail"

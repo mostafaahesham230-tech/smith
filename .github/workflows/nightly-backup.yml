@@ -1,9 +1,10 @@
 name: nightly-backup
 # Dumps orders, order_items, reservations, the menu and staff once a day and keeps
 # the file as a build artifact, so a paused or lost free-tier project is recoverable.
-# Needs one repository secret: SUPABASE_PAT, the same personal access token the
-# backend tests use. No service-role key: nothing here bypasses row level security,
-# every statement is a SELECT through the management API.
+# Needs one repository secret: SUPABASE_SERVICE_ROLE_KEY, a project key from the
+# Supabase dashboard, so no personal access token is involved. Every request is a
+# GET against the REST API, paged past the 1000-row cap and checked against the
+# server's own exact row count before anything is uploaded.
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -17,15 +18,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the secret is present
         env:
-          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [ -z "${SUPABASE_PAT:-}" ]; then
-            echo "::error::SUPABASE_PAT is not set. Add a Supabase personal access token as a repository secret named SUPABASE_PAT."
+          if [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
+            echo "::error::SUPABASE_SERVICE_ROLE_KEY is not set. Add the project's service_role key as a repository secret named SUPABASE_SERVICE_ROLE_KEY."
             exit 1
           fi
       - name: Export the tables
         env:
-          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_URL: https://ehrbboimgerdtritguam.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: bash scripts/export-backup.sh backups
       - name: Keep the dump
         uses: actions/upload-artifact@v4
