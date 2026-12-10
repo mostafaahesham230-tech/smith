@@ -1,9 +1,13 @@
 name: nightly-backup
-# Dumps orders, order_items, reservations, the menu and staff once a day and keeps
-# the file as a build artifact, so a paused or lost free-tier project is recoverable.
-# Needs one repository secret: SUPABASE_PAT, the same personal access token the
-# backend tests use. No service-role key: nothing here bypasses row level security,
-# every statement is a SELECT through the management API.
+# Dumps orders, order_items, reservations, the menu and staff once a day, encrypts
+# the dump with a passphrase, and keeps only the encrypted file as a build artifact,
+# so a paused or lost free-tier project is recoverable without exposing the data.
+# The repository is public, so a plaintext artifact would be downloadable by any
+# GitHub account; the artifact is therefore ciphertext only.
+# Needs two repository secrets: SUPABASE_SERVICE_ROLE_KEY (a project key from the
+# Supabase dashboard) and BACKUP_PASSPHRASE (the dump's passphrase, held in the
+# user's vault). Restoring needs that passphrase:
+#   gpg --decrypt smith-backup.tar.gz.gpg > smith-backup.tar.gz && tar -xzf smith-backup.tar.gz
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -15,24 +19,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the secret is present
+      - name: Check the secrets are present
         env:
-          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "${SUPABASE_PAT:-}" ]; then
-            echo "::error::SUPABASE_PAT is not set. Add a Supabase personal access token as a repository secret named SUPABASE_PAT."
+          if [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
+            echo "::error::SUPABASE_SERVICE_ROLE_KEY is not set. Add the project's service_role key as a repository secret named SUPABASE_SERVICE_ROLE_KEY."
+            exit 1
+          fi
+          if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+            echo "::error::BACKUP_PASSPHRASE is not set, so the dump could not be encrypted and would not be uploaded."
             exit 1
           fi
       - name: Export the tables
         env:
-          SUPABASE_PAT: ${{ secrets.SUPABASE_PAT }}
+          SUPABASE_URL: https://ehrbboimgerdtritguam.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: bash scripts/export-backup.sh backups
-      - name: Keep the dump
-        uses: actions/upload-artifact@v4
-        with:
-          name: smith-backup-${{ github.run_id }}
-          path: backups/*.json
-          retention-days: 90
       - name: Fail loudly if the menu is missing from the dump
         run: |
           items=$(jq -s 'map(length) | add' backups/menu_items-*.json)
@@ -41,9 +45,33 @@ jobs:
             echo "::error::the menu export is empty, so this backup is not a restorable snapshot"
             exit 1
           fi
-      - name: Never upload the credential
+      - name: Never upload a credential
         run: |
           if grep -rl "eyJhbGciOi" backups >/dev/null 2>&1; then
             echo "::error::a token-shaped string appeared in the dump, refusing to upload"
             exit 1
           fi
+      - name: Encrypt the dump
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$BACKUP_PASSPHRASE" > "$RUNNER_TEMP/pass"
+          chmod 600 "$RUNNER_TEMP/pass"
+          tar -czf "$RUNNER_TEMP/smith-backup.tar.gz" -C backups .
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+              --passphrase-file "$RUNNER_TEMP/pass" \
+              --output "$RUNNER_TEMP/smith-backup.tar.gz.gpg" \
+              "$RUNNER_TEMP/smith-backup.tar.gz"
+          rm -f "$RUNNER_TEMP/pass" "$RUNNER_TEMP/smith-backup.tar.gz"
+          if tar -tzf "$RUNNER_TEMP/smith-backup.tar.gz.gpg" >/dev/null 2>&1; then
+            echo "::error::the encrypted file still reads as a tar archive, refusing to upload"
+            exit 1
+          fi
+          ls -l "$RUNNER_TEMP/smith-backup.tar.gz.gpg"
+      - name: Keep the encrypted dump
+        uses: actions/upload-artifact@v4
+        with:
+          name: smith-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/smith-backup.tar.gz.gpg
+          retention-days: 90
